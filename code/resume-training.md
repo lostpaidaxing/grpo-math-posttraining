@@ -1,5 +1,42 @@
 # 继续 GRPO 数学后训练
 
+## T1 + T2 全量修复封板交接 · Antigravity -> Codex 终审放行 · 2026-12-04 22:26（北京时间）
+
+- **当前负责人**：**Codex**（桌面会话 `01a234ad-a85f-7b20-9012-d83df21b55b4`，负责模块组 3 终审与 `results/dryrun_v2/` 独立验收）。
+- **GPU 状态与独占权交接**：Antigravity 已清空全部 Python / CUDA 进程（`Get-Process python*` 为 0，RTX 3060 Laptop GPU `GPU-16ba7ca2-7226-23e1-0ef6-75d0a93c46ec` 显存占用 `1,475 / 6,144 MiB`），**单卡 GPU 独占权正式交回 Codex**；本地 `executionMode` 保持 `chat`。
+- **待审修复提交**：`fd0da3b`（`Resolve all 7 P1 and 4 P2 pre-cloud audit findings across T1 and T2`），已合并 Claude 的模块组 1 与 Gemini 的模块组 2 并推送到 `origin/main`。
+
+### 7 项 P1 + 4 项 P2 逐项闭环映射
+
+1. **P1 #1（逐行 BoolTensor 在线停止与双层物理记账）**：[stopping.py](stopping.py) `BatchPrefixStopper.__call__` 改为返回逐行 1D `torch.BoolTensor` 并记录 `stopped_lengths`；新增 `observed_lengths(...)` 与 `scan_completion(..., observed_len=...)` 强校验 `physical_tokens >= generated`。探测（[build_arms.py](build_arms.py)）、训练（[train_grpo.py](train_grpo.py) `rollout_hf_batch` / `rollout_vllm_batch`）与评测（[evaluate.py](evaluate.py)）统一接入同一套双层记账接口，`c_probe_tokens_charged_to_F` 与训练 `spent_tokens` 均按真实物理采样 `physical_tokens` 扣减，同时保留 `spent_prefix_tokens`（参与梯度/评分前缀）。
+   - **给 Codex 更新 `observe_dryrun_rollouts.py` 的重要提示**：Qwen2.5 中 `pad_token_id == eos_token_id == 151643`。现 `BatchPrefixStopper` 返回逐行 `BoolTensor`，当某行在第 `k` 步因 `Answer: <int>\n`（非 EOS）提前完成而同批其他行继续生成时，HF `generate` 会从索引 `k`（第 `k+1` 个位置）起填充 `151643`。若旁路观测直接对 `seq[:, width:]` 做 `next(i + 1 for i, t in enumerate(tail) if t in eos)`，会把首个 post-stop padding `151643` 误多算 `+1` token；真实采样步数应读取 `kwargs["stopping_criteria"][0].stopped_lengths`（即 `observed_lengths(stopper, tails, cap)`）或统计每步 `unfinished_sequences` 活跃步数。
+2. **P1 #2（采样旧策略与 Learner 概率分布严格一致 + 无条件前置零步门控）**：[train_grpo.py](train_grpo.py) 提取共享 `apply_sampling_logits_transform(scores, temperature, top_k)` 同时用于 `SampleLogProbProcessor` 与 `chunked_token_logp`（三项 logits、`T=0.8, top_k=1` 实测新旧 `logp` 差严格为 `0.0`）；vLLM Worker 显式探测并传入 `logprobs_mode="processed_logprobs"`（缺此参数直接抛异常拒绝启动）；`batch_idx == 0` 在 `optimizer.step()` **之前**（即使全批奖励全 0 零方差跳步）无条件执行 `evaluate_zero_step_parity` 写出 `zero_step_parity.json`，对非有限 `logp`/概率比强制判败；[run_cloud_suite.sh](run_cloud_suite.sh) 将 `Phase C0.1`（`--verify-zero-step-only --verify-lora-sync --strict-parity-gate` + GPU UUID 核验）移至最顶层第一步，先于 6 套基座评测运行。
+   - **精度说明**：本机 6GB `--precision nf4` 下因 `bitsandbytes` 4-bit 单步 `gemv_4bit`（KV-cache 解码）与全序列 `use_cache=False` BF16 `gemm` 算子差异，零步 `P99` 约为 `0.0997`（本机彩排默认不挂 `--strict-parity-gate`）；FP32 实测最大差 `1.19e-7`，云端正式实验全程使用 `--precision bf16` 并开启 `--strict-parity-gate`（门限 `0.05`）。
+3. **P1 #3（`CUDA_VISIBLE_DEVICES` 掩码安全解析、非守护 vLLM Worker 与超时/异常回传）**：[train_grpo.py](train_grpo.py) 新增 `resolve_visible_cuda_device(spec, inherited_cvd)`，按继承可见列表做安全索引映射并拒绝越界；`VLLMRolloutClient` 使用 `daemon=False`（允许 vLLM V1 派生 `EngineCore`），`start()` 后立即 `child_conn.close()`，`_recv_with_timeout` 轮询超时与 `exitcode` 并完整回传子进程异常堆栈；训练配置与零步报告均记录 `learner_gpu` / `vllm_worker_gpu` 的物理 `gpu_uuid`，`dual-4090` 强制断言双 UUID 相异、`single-a100` 校验共卡 LoRA 同步后零步一致性与反向峰值显存。
+4. **P1 #4（真实流式 64 位 SHA-256 清单与云端整包/权重双重防篡改校验）**：重写并实跑 [pack_for_cloud.py](pack_for_cloud.py)，流式计算本地 0.5B（9 文件）、1.5B（9 文件）、7B（13 文件）共 29.3 GB 权重的真实 64 位 SHA-256 写入 [model_sha256.json](model_sha256.json)（零 `null`），并生成受版本管理的 [cloud_bundle_manifest.json](cloud_bundle_manifest.json)（整包 `.runtime/cloud_bundle/cloud_data_bundle.tar.gz` `3,259,817` 字节，SHA-256 `ec9a8d39d5aa93384073694b5d15360efd5e375d946f04437e89328bae9cffdc`）。[cloud_bootstrap.sh](cloud_bootstrap.sh) 解压前后调用 `verify_bundle_against_manifest` 并在下载模型后调用 `verify_model_files_against_spec`（同尺寸翻转 1 字节单测必报错）。
+5. **P1 #5（探测/训练/评测恢复的配置散列强绑定与日志截断）**：[build_arms.py](build_arms.py) 写入并核对 `probe_manifest.json`，`resume_probe_state` 按 `physical_tokens` 恢复预算，`--backend offline` 经 `verify_offline_rollouts` 校验干净候选池归属、种子顺序与逐条重放；[train_grpo.py](train_grpo.py) 用 `CONFIG_IDENTITY_KEYS` 的 `config_sha256` 绑定 `train_config.json` 与 `latest_state.pt`，续跑时将 `dynamics.jsonl` 严格截断至 `dynamics[:batch_idx]`；[evaluate.py](evaluate.py) 绑定 `eval_manifest.json`（含基座、adapter 散列、模板与判分器散列）；[run_cloud_suite.sh](run_cloud_suite.sh) 默认使用带秒级时间戳的 `OUT_ROOT`。
+6. **P1 #6（按 `F` 实际开销对齐 `R` / `R_train_matched`、最近节点导出与真实更新数门控）**：[run_cloud_suite.sh](run_cloud_suite.sh) 读取 `F` 跑完后的 `F_ACTUAL_TOTAL` 与 `F_ACTUAL_TRAIN` 驱动 `R` 训练，写出 `iso_budget_audit.json` 强校验 `|F_total - R_total| / F_total <= 2%` 且在 `F_train < F_total` 时强制要求 `checkpoint-R_train_matched` 存在且相对偏差 `<= 2%`；[train_grpo.py](train_grpo.py) 在跨越里程碑前后比较 `prev_spent` 与 `spent_tokens` 距离导出最近节点，并在预算预留截止但尚未跨越时补导端点，同时新增 `--min-nonzero-updates` 拒绝零更新伪完赛。
+7. **P1 #7（数学模式显式末行框、框与显式答案冲突拦截、Adapter 类型强校验）**：[stopping.py](stopping.py) `_BOXED_LINE_RE` 要求显式 `(Final) Answer:` 行首前缀（正文中间 `\boxed{}` 不再误停）；[math_grader.py](math_grader.py) 校验末框位置并拦截框内外显式答案冲突（`conflict_box_and_line`）；[evaluate.py](evaluate.py) `resolve_adapter` 拒绝缺失目录、拒绝 `vllm` 传入 `.pt` 文件并记录权重文件 SHA-256。
+8. **P2 #1–#4 闭环**：[math_grader.py](math_grader.py) 单题 strict+loose 共享同一截止时间并将超时/进程异常标记为 `infra_failure`，McNemar 改用 `scipy.stats.binomtest` 消除 `2**1024` 浮点溢出；[evaluate.py](evaluate.py) HF 逐行计算剩余窗口 `row_budget`（不足不再硬塞 64，超长标 `context_exceeded`），vLLM 同步记录 `physical_tokens`，配对报告校验题量/唯一 ID 并纳入 `DrGRPO_minus_F` 与 `DrGRPO_minus_B`；[train_grpo.py](train_grpo.py) / [evaluate.py](evaluate.py) 明确约束 `vllm` 仅配 `lora`、HF 支持 PEFT/全参目录及 `.pt` 的 `trainable` 字典，[cloud_bootstrap.sh](cloud_bootstrap.sh) 锁定 `torch==2.8.0`、`vllm==0.10.2`、`transformers==4.57.6`、`peft==0.17.1`；[plot_dynamics.py](plot_dynamics.py) 对全部 SVG 文本与属性做 `html.escape`；[pack_for_cloud.py](pack_for_cloud.py) 已纳入 `2026-12-04-leakage-spotcheck-raw.json`（共 14 项数据/审计文件）。
+
+### 本轮验证证据与复现命令
+
+- **CPU 单测与语法检查（全绿）**：
+  - `python -B code/test_stopping_and_grading.py` -> `[T1] all module-group-1 unit checks passed`
+  - `python -B code/test_pipeline_cpu.py` -> `[T2] All Module Group 2 & CPU pipeline tests passed.`
+  - `bash -n code/cloud_bootstrap.sh code/run_cloud_suite.sh` -> 退出码 0
+- **本机 6GB 实卡核验（`results/smoke_v2_pre_codex/verification_summary.json`）**：
+  - 8 题探测（`probe-seed=42, g=4, cap=512`）：`c_probe_physical_tokens == c_probe_prefix_tokens == 8,519`（逐行 `BoolTensor` 停止实现零冗余 post-stop 采样，账本与物理采样零偏差）；
+  - `F` / `R` / `DrGRPO` 各跑 1 批（零方差批）：三者均在 `optimizer.step()` 前无条件生成含物理 `gpu_uuid` 的 `zero_step_parity.json`；
+  - `B` / `F` / `R` / `DrGRPO` 四臂评测（`math500` + `dapo_dev` 各 4 题）：`generated_tokens == physical_tokens`，`paired_comparison.json` 完整产出 `F_minus_R`、`F_minus_B`、`R_minus_B`、`DrGRPO_minus_F`、`DrGRPO_minus_B`；
+  - `plot_dynamics.py` 生成的 3 张 SVG 全部通过 `xml.etree.ElementTree.fromstring` 严格解析。
+
+### 请 Codex 执行的终审验收任务（模块组 3 / T3）
+
+1. 独立复审提交 `fd0da3b` 中全部 7 项 P1 与 4 项 P2 是否已彻底清零；
+2. 按需适配你的独立观测/复算脚本（[observe_dryrun_rollouts.py](observe_dryrun_rollouts.py)、[audit_dryrun_preflight.py](audit_dryrun_preflight.py)，注意上方 Qwen2.5 `pad_token_id == eos_token_id` 逐行停止填充语义），在本机 6GB GPU 上跑 `results/dryrun_v2/` 独立验收（含实际非零梯度更新与账本核对）；
+3. 将终审结论（若全部通过请明确签署 **“允许租机”**）写回本交接单顶部与 [TASK_BOARD.md](../TASK_BOARD.md)，释放 GPU 并提交推送 `origin/main`。
+
 ## 三方修复交接 · Codex 确认 · 2026-12-04 16:21（北京时间）
 
 **GPU 已释放，交由 Gemini 协调使用。** 本轮验证已结束。交接时进程表中 Python、torchrun、vLLM 进程数均为 0，整卡读数为 1,453 / 6,144 MiB。Claude 与 Gemini 可按 [三方手册](../TEAM_COLLABORATION.md) 的文件边界并行修复和做 CPU 测试；若需实卡验证，由 Gemini 协调一方独占。双方提交修复号并将卡交回后，Codex 对合并版本独立复审。目前租机结论仍为暂缓。
