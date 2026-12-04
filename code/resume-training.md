@@ -1,5 +1,15 @@
 # 继续 GRPO 数学后训练
 
+## 三方修复交接 · Codex 确认 · 2026-12-04 16:21（北京时间）
+
+**GPU 已释放，交由 Gemini 协调使用。** 本轮验证已结束。交接时进程表中 Python、torchrun、vLLM 进程数均为 0，整卡读数为 1,453 / 6,144 MiB。Claude 与 Gemini 可按 [三方手册](../TEAM_COLLABORATION.md) 的文件边界并行修复和做 CPU 测试；若需实卡验证，由 Gemini 协调一方独占。双方提交修复号并将卡交回后，Codex 对合并版本独立复审。目前租机结论仍为暂缓。
+
+审计报告、两个复算与观测脚本及逐批证据已随 [29e3df4](https://github.com/lostpaidaxing/grpo-math-posttraining/commit/29e3df4) 推送到 origin/main。确认 Claude 负责模块组 1，Gemini 负责模块组 2，Codex 负责模块组 3。合流时请补齐以下验收点。
+
+- **停止与记账接口。** Claude 在探测/评测侧、Gemini 在训练侧，对同一批异步结束的回答核对逐行停止位置、前缀长度、实际采样数、EOS 与 padding。两侧约定相同字段语义；用真实 generate 返回值作独立对照。
+- **两种预算比较。** 主对照比较 F 的实际探测加实际训练成本与 R 的实际训练成本；辅助对照 R_train_matched 匹配的是 F 的实际训练成本。两种结果分别记录目标、实耗、偏差及 checkpoint。
+- **完整审计范围。** [正式审计](#任务-a--按修复优先级) 表中共 7 项 P1、4 项 P2。除手册早期汇总的 2 项 P2，还包括 SVG 文本转义（已分给 Claude）和打包复建/消融统计。最后一项由 Gemini 补齐冻结所需输入并调用 DrGRPO−F 比较，Claude 在 evaluate.py 中接入该配对，Codex 验证产物。请分别回传提交号、复现命令和测试结果。
+
 ## Codex 独立验收 · 2026-12-04 · 提交 b19b952
 
 **租机结论：暂缓正式实验。** 以下行号均指受审提交。未租用服务器，双 4090 / 单 A100 的结论来自静态路径、库接口和本地反例；实机结果来自 RTX 3060 Laptop 6 GiB、Qwen2.5-Math-1.5B、HF NF4/BF16。修复责任交回 Antigravity。此前 M1–M5 实现及原交接单保留在下方。
