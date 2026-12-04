@@ -15,6 +15,11 @@ fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${REPO_ROOT}"
 
+if [[ ! -f "${REPO_ROOT}/code/cloud_bundle_manifest.json" || ! -f "${REPO_ROOT}/code/model_sha256.json" ]]; then
+    echo "ERROR: Missing tracked manifest(s) code/cloud_bundle_manifest.json or code/model_sha256.json"
+    exit 1
+fi
+
 # Auto-detect AutoDL data disk (/root/autodl-tmp) so system disk (/) never fills up
 WORK_DISK="${CLOUD_WORK_ROOT:-/root/autodl-tmp}"
 if [[ ! -d "${WORK_DISK}" ]]; then
@@ -29,29 +34,76 @@ export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 export PYTHONUTF8=1
 export PYTHONDONTWRITEBYTECODE=1
 
-echo "[1/4] Extracting audited processed datasets and quarantine manifests..."
+echo "[1/4] Verifying cloud_data_bundle.tar.gz & extracted files against code/cloud_bundle_manifest.json..."
+PYTHONPATH="${REPO_ROOT}/code" python3 -B - "${BUNDLE_PATH}" "${REPO_ROOT}" <<'PY'
+import sys
+from pathlib import Path
+from pack_for_cloud import verify_bundle_against_manifest
+
+bundle = Path(sys.argv[1])
+root = Path(sys.argv[2])
+manifest_path = root / "code/cloud_bundle_manifest.json"
+verify_bundle_against_manifest(bundle, root, manifest_path, check_extracted=False)
+print("Pre-extraction tarball SHA-256 and archive member safety verified.")
+PY
+
 tar -xzf "${BUNDLE_PATH}" -C "${REPO_ROOT}"
 
-echo "[2/4] Installing pinned Python dependencies (vLLM, PEFT, Math-Verify 0.9.0)..."
+PYTHONPATH="${REPO_ROOT}/code" python3 -B - "${BUNDLE_PATH}" "${REPO_ROOT}" <<'PY'
+import sys
+from pathlib import Path
+from pack_for_cloud import verify_bundle_against_manifest
+
+bundle = Path(sys.argv[1])
+root = Path(sys.argv[2])
+manifest_path = root / "code/cloud_bundle_manifest.json"
+m = verify_bundle_against_manifest(bundle, root, manifest_path, check_extracted=True)
+print(f"Verified all {len(m['files_sha256'])} extracted bundle files against code/cloud_bundle_manifest.json.")
+PY
+
+echo "[2/4] Installing pinned Python dependencies (vLLM 0.10.2 w/ processed_logprobs, PEFT 0.17.1, Math-Verify 0.9.0)..."
 python3 -m pip install --upgrade pip -q
 python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
-    "vllm>=0.6.4" "peft==0.17.1" "bitsandbytes>=0.45.0" "accelerate>=1.2.0" \
-    "math-verify==0.9.0" "latex2sympy2_extended==1.11.0" \
-    "filelock>=3.16" "scikit-learn>=1.5" "pyarrow>=17.0" "huggingface_hub>=0.27"
+    "torch==2.8.0" \
+    "vllm==0.10.2" \
+    "transformers==4.57.6" \
+    "peft==0.17.1" \
+    "bitsandbytes==0.48.2" \
+    "accelerate==1.14.0" \
+    "math-verify==0.9.0" \
+    "latex2sympy2-extended==1.11.0" \
+    "filelock==3.32.2" \
+    "scikit-learn==1.9.0" \
+    "scipy==1.17.1" \
+    "pyarrow==25.0.0" \
+    "huggingface_hub==0.36.2" \
+    "numpy==1.26.4"
+
+python3 -B - <<'PY'
+import inspect
+from vllm.engine.arg_utils import EngineArgs
+assert "logprobs_mode" in inspect.signature(EngineArgs).parameters, (
+    "Installed vLLM EngineArgs does not support logprobs_mode='processed_logprobs'"
+)
+print("Verified vLLM EngineArgs supports logprobs_mode='processed_logprobs'.")
+PY
 
 # Symlink models directory onto large NVMe disk if not already present
 if [[ ! -e "${REPO_ROOT}/models" ]]; then
     ln -s "${WORK_DISK}/models" "${REPO_ROOT}/models"
 fi
 
-echo "[3/4] Downloading pinned Qwen weights and verifying exact SHA-256 against code/model_sha256.json..."
-python3 -B - "${WITH_7B}" <<'PY'
-import hashlib, json, os, sys
+echo "[3/4] Downloading pinned Qwen weights and verifying exact streamed SHA-256 against code/model_sha256.json..."
+PYTHONPATH="${REPO_ROOT}/code" python3 -B - "${WITH_7B}" <<'PY'
+import json
+import sys
 from pathlib import Path
 from huggingface_hub import hf_hub_download
+from pack_for_cloud import _assert_hex64, sha256_file, verify_model_files_against_spec
 
 with_7b = len(sys.argv) > 1 and sys.argv[1] == "--with-7b"
-spec = json.loads(Path("code/model_sha256.json").read_text(encoding="utf-8"))
+spec_path = Path("code/model_sha256.json")
+spec = json.loads(spec_path.read_text(encoding="utf-8"))
 targets = ["Qwen/Qwen2.5-Math-1.5B"]
 if with_7b:
     targets.append("Qwen/Qwen2.5-Math-7B")
@@ -63,14 +115,12 @@ for repo in targets:
     dest_dir.mkdir(parents=True, exist_ok=True)
     print(f"Fetching & verifying {repo} @ {rev} ...")
     for fname, meta in sorted(info["files"].items()):
+        expected_sha = _assert_hex64(meta.get("sha256"), f"{repo}/{fname}")
+        expected_size = int(meta["size"])
         out_file = dest_dir / fname
         need_dl = True
-        if out_file.is_file() and out_file.stat().st_size == meta["size"]:
-            if meta.get("sha256"):
-                h = hashlib.sha256(out_file.read_bytes()).hexdigest()
-                need_dl = (h != meta["sha256"])
-            else:
-                need_dl = False
+        if out_file.is_file() and out_file.stat().st_size == expected_size:
+            need_dl = (sha256_file(out_file) != expected_sha)
         if need_dl:
             hf_hub_download(
                 repo_id=repo,
@@ -78,19 +128,29 @@ for repo in targets:
                 revision=rev,
                 local_dir=str(dest_dir),
             )
-        assert out_file.stat().st_size == meta["size"], f"Size mismatch for {out_file}"
-        if meta.get("sha256"):
-            h = hashlib.sha256()
-            with out_file.open("rb") as fh:
-                for chunk in iter(lambda: fh.read(4 * 1024 * 1024), b""):
-                    h.update(chunk)
-            if h.hexdigest() != meta["sha256"]:
-                raise RuntimeError(f"SHA-256 mismatch on {out_file}: {h.hexdigest()} != {meta['sha256']}")
-    print(f"Verified all {len(info['files'])} files for {repo}!")
+
+counts = verify_model_files_against_spec(Path("models"), spec_path, targets)
+for repo, n_files in counts.items():
+    print(f"Verified all {n_files} files (size + streamed SHA-256) for {repo}!")
 PY
 
-echo "[4/4] Auditing clean pool SHA-256 & 1,919 benchmark golds with math-verify==0.9.0..."
+echo "[4/4] Auditing clean pool SHA-256, freeze inputs & 1,919 benchmark golds with math-verify==0.9.0..."
 PYTHONPATH="${REPO_ROOT}/code" python3 -B code/math_grader.py --audit-golds
-PYTHONPATH="${REPO_ROOT}/code" python3 -B -c "from build_arms import load_verified_clean_pools; t,c,m=load_verified_clean_pools(); print('Clean pool verified:', len(t), len(c), m['version'])"
+PYTHONPATH="${REPO_ROOT}/code" python3 -B - <<'PY'
+from pathlib import Path
+from build_arms import load_verified_clean_pools
+
+t, c, m = load_verified_clean_pools()
+for req in (
+    "results/research/2026-12-03-pass-2-audit.json",
+    "results/research/2026-12-03-power-audit.json",
+    "results/research/2026-12-03-prompt-controls.json",
+    "results/research/2026-12-04-leakage-spotcheck-raw.json",
+    "results/research/2026-12-04-clean-pool-audit.json",
+    "results/research/2026-12-04-benchmark-gold-audit.json",
+):
+    assert Path(req).is_file(), f"Missing freeze/audit input file after bundle extraction: {req}"
+print("Clean pool & freeze inputs verified:", len(t), len(c), m["version"])
+PY
 
 echo "Cloud bootstrap 100% verified and ready! Run: bash code/run_cloud_suite.sh --topology dual-4090 (or single-a100)"

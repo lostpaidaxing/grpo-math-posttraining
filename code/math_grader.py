@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from typing import Iterable
 
 import numpy as np
@@ -22,6 +23,45 @@ from answers import box_contents, dapo_final_line, final_answer, integer
 
 UNCLOSED_BOX_RE = re.compile(r"\\(?:boxed|fbox)\s*\{")
 PROBLEM_TURN_RE = re.compile(r"(?im)^\s*(?:problem|question)(?:\s+\d+)?\s*:")
+EXPLICIT_ANSWER_LINE_RE = re.compile(r"(?im)^[ \t]*(?:final[ \t]+)?answer[ \t]*:[ \t]*([^\r\n]*)")
+
+
+def _norm_answer(value: str) -> str:
+    v = value.strip().rstrip(".").strip()
+    if len(v) >= 2 and v.startswith("$") and v.endswith("$"):
+        v = v.strip("$").strip()
+    return re.sub(r"\s+", "", v)
+
+
+def _explicit_answer_values(clean: str) -> list[str]:
+    return [v.strip() for v in EXPLICIT_ANSWER_LINE_RE.findall(clean) if v.strip()]
+
+
+_ANSWER_LINE_HEAD_RE = re.compile(r"(?i)^[ \t]*(?:final[ \t]+)?answer[ \t]*:")
+_TRAILING_AFTER_BOX = " \t\r\n.$\\])"
+
+
+def _last_box_is_final(clean: str) -> bool:
+    """The last box is the agreed final answer only if it sits on an explicit `(Final) Answer:` line, or nothing but
+    closing punctuation (`.`, `$`, `\\]`, `)`) follows it. A box in the middle of the reasoning never counts."""
+    heads = list(UNCLOSED_BOX_RE.finditer(clean))
+    if not heads:
+        return False
+    head = heads[-1]
+    line_start = clean.rfind("\n", 0, head.start()) + 1
+    if _ANSWER_LINE_HEAD_RE.match(clean[line_start : head.start()]):
+        return True
+    depth = 1
+    for idx in range(head.end(), len(clean)):
+        if idx and clean[idx - 1] == "\\":
+            continue
+        if clean[idx] == "{":
+            depth += 1
+        elif clean[idx] == "}":
+            depth -= 1
+            if depth == 0:
+                return clean[idx + 1 :].strip(_TRAILING_AFTER_BOX) == ""
+    return False
 
 
 def extract_strict_symbolic(text: str, truncated: bool = False) -> tuple[str | None, str]:
@@ -41,7 +81,19 @@ def extract_strict_symbolic(text: str, truncated: bool = False) -> tuple[str | N
         return None, "conflict_box"
     if boxes:
         candidate = boxes[-1].strip()
-        return (candidate, "parsed_box") if candidate else (None, "empty_box")
+        if not candidate:
+            return None, "empty_box"
+        # An earlier/other box must never mask a conflicting explicit final line (audit P1 #7):
+        # e.g. "Intermediate value is \boxed{2}.\nFinal Answer: 3" -> conflict, not 2.
+        for line_val in _explicit_answer_values(clean):
+            if UNCLOSED_BOX_RE.search(line_val):
+                continue  # box on the answer line itself is already part of `boxes`
+            if _norm_answer(line_val) != _norm_answer(candidate):
+                return None, "conflict_box_and_line"
+        # Require the agreed final position (audit P1 #7): "... \boxed{2} ... then we continue" is not final.
+        if not _last_box_is_final(clean):
+            return None, "box_not_final"
+        return candidate, "parsed_box"
 
     # Check explicit 'Final Answer: <expr>' or 'Answer: <expr>' on the final non-empty line only
     lines = [ln.strip() for ln in clean.splitlines() if ln.strip()]
@@ -139,7 +191,10 @@ class MathVerifyClient:
     def __exit__(self, exc_type, exc, tb) -> None:
         self.close()
 
-    def _call(self, payload: dict) -> dict:
+    def _call(self, payload: dict, timeout: float | None = None) -> dict:
+        budget = self.timeout_seconds if timeout is None else float(timeout)
+        if budget <= 0:
+            return {"timeout": True, "deadline_exhausted": True}
         proc = self._ensure_proc()
         assert proc.stdin is not None and proc.stdout is not None
         result_holder: list[str | None] = [None]
@@ -155,7 +210,7 @@ class MathVerifyClient:
 
         thread = threading.Thread(target=reader, daemon=True)
         thread.start()
-        thread.join(self.timeout_seconds)
+        thread.join(budget)
         if thread.is_alive():
             self.close()
             return {"timeout": True}
@@ -164,11 +219,11 @@ class MathVerifyClient:
             return {"ok": False, "error": repr(err_holder[0]) if err_holder[0] else "worker_eof"}
         return json.loads(result_holder[0])
 
-    def check_gold(self, gold: str) -> dict:
-        return self._call({"op": "check_gold", "gold": gold})
+    def check_gold(self, gold: str, timeout: float | None = None) -> dict:
+        return self._call({"op": "check_gold", "gold": gold}, timeout=timeout)
 
-    def verify_pair(self, gold: str, pred: str) -> dict:
-        return self._call({"op": "verify", "gold": gold, "pred": pred})
+    def verify_pair(self, gold: str, pred: str, timeout: float | None = None) -> dict:
+        return self._call({"op": "verify", "gold": gold, "pred": pred}, timeout=timeout)
 
 
 def grade_integer_response(text: str, gold: str, truncated: bool = False) -> dict:
@@ -184,6 +239,8 @@ def grade_integer_response(text: str, gold: str, truncated: bool = False) -> dic
         "correct": strict_ans == gold_canon,
         "loose_answer": loose_ans,
         "loose_correct": loose_ans == gold_canon,
+        "infra_failure": False,
+        "infra_detail": None,
     }
 
 
@@ -192,17 +249,27 @@ def grade_math_response(
     gold: str,
     client: MathVerifyClient,
     truncated: bool = False,
+    timeout_seconds: float = 5.0,
 ) -> dict:
-    """Grade a general mathematical benchmark response (e.g. MATH-500) without leaking gold type."""
+    """Grade a general mathematical benchmark response (e.g. MATH-500) without leaking gold type.
+
+    A single wall-clock deadline (`timeout_seconds`) is shared by the strict and the loose math-verify calls.
+    Any timeout / worker error sets `infra_failure=True` (reported separately from wrong answers).
+    """
+    deadline = time.monotonic() + float(timeout_seconds)
+    infra: list[str] = []
+
     extracted, status = extract_strict_symbolic(text, truncated=truncated)
     strict_correct = False
     verify_detail = status
     if extracted is not None:
-        verdict = client.verify_pair(gold, extracted)
+        verdict = client.verify_pair(gold, extracted, timeout=deadline - time.monotonic())
         if verdict.get("timeout"):
             verify_detail = "verify_timeout"
+            infra.append("strict_timeout")
         elif not verdict.get("ok"):
             verify_detail = "verify_error"
+            infra.append("strict_error")
         elif not verdict.get("gold_parsed"):
             raise RuntimeError(f"Benchmark gold failed math-verify parsing: {gold!r}")
         elif not verdict.get("pred_parsed"):
@@ -215,8 +282,12 @@ def grade_math_response(
     loose_raw = final_answer(text, allow_bare=True)
     loose_correct = strict_correct
     if not strict_correct and loose_raw is not None and loose_raw != extracted:
-        l_verdict = client.verify_pair(gold, loose_raw)
-        if l_verdict.get("ok") and l_verdict.get("pred_parsed"):
+        l_verdict = client.verify_pair(gold, loose_raw, timeout=deadline - time.monotonic())
+        if l_verdict.get("timeout"):
+            infra.append("loose_deadline_exhausted" if l_verdict.get("deadline_exhausted") else "loose_timeout")
+        elif not l_verdict.get("ok"):
+            infra.append("loose_error")
+        elif l_verdict.get("pred_parsed"):
             loose_correct = bool(l_verdict["equal"])
 
     return {
@@ -226,7 +297,28 @@ def grade_math_response(
         "correct": strict_correct,
         "loose_answer": loose_raw,
         "loose_correct": loose_correct,
+        "infra_failure": bool(infra),
+        "infra_detail": ",".join(infra) if infra else None,
     }
+
+
+def exact_binomial_two_sided(k: int, n: int) -> float:
+    """Exact two-sided binomial(n, 0.5) p-value for k successes; overflow-safe for any n."""
+    if n <= 0:
+        return 1.0
+    try:
+        from scipy.stats import binomtest
+
+        return float(min(1.0, binomtest(int(k), int(n), 0.5).pvalue))
+    except ImportError:  # pragma: no cover - scipy is in the pinned env; log-space fallback
+        k_min = min(k, n - k)
+        log_terms = [
+            math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) - n * math.log(2.0)
+            for i in range(k_min + 1)
+        ]
+        m = max(log_terms)
+        log_tail = m + math.log(sum(math.exp(t - m) for t in log_terms))
+        return float(min(1.0, 2.0 * math.exp(log_tail)))
 
 
 def paired_comparison(
@@ -273,12 +365,7 @@ def paired_comparison(
         b_only = int(((a_bin == 0) & (b_bin == 1)).sum())
         both_0 = int(((a_bin == 0) & (b_bin == 0)).sum())
         discordant = a_only + b_only
-        if discordant == 0:
-            p_val = 1.0
-        else:
-            k_min = min(a_only, b_only)
-            tail = sum(math.comb(discordant, k) for k in range(k_min + 1)) / (2.0 ** discordant)
-            p_val = min(1.0, 2.0 * tail)
+        p_val = exact_binomial_two_sided(a_only, discordant) if discordant else 1.0
         out["mcnemar"] = {
             "both_correct": both_1,
             "a_only_win": a_only,

@@ -10,6 +10,7 @@ Zero external plotting library failure mode: writes crisp, publication-grade vec
 from __future__ import annotations
 
 import argparse
+import html
 import json
 from pathlib import Path
 
@@ -27,6 +28,11 @@ def smooth(values: list[float], window: int = 5) -> list[float]:
         seg = values[lo : i + 1]
         out.append(sum(seg) / len(seg))
     return out
+
+
+def esc(value) -> str:
+    """XML-escape any text/attribute value written into the SVG (audit P2: `&` in titles broke parsing)."""
+    return html.escape(str(value), quote=True)
 
 
 def render_svg_panel(
@@ -61,7 +67,7 @@ def render_svg_panel(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="#ffffff"/>',
         f'<text x="{width/2:.1f}" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
-        f'font-size="16" font-weight="600" fill="#111827">{title}</text>',
+        f'font-size="16" font-weight="600" fill="#111827">{esc(title)}</text>',
     ]
 
     # Grid lines
@@ -71,7 +77,7 @@ def render_svg_panel(
         lines.append(f'<line x1="{pad_l}" y1="{yp:.1f}" x2="{width - pad_r}" y2="{yp:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
         lines.append(
             f'<text x="{pad_l - 8}" y="{yp + 4:.1f}" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" '
-            f'font-size="11" fill="#4b5563">{yv:.2f}</text>'
+            f'font-size="11" fill="#4b5563">{esc(f"{yv:.2f}")}</text>'
         )
         xv = xmin + (xmax - xmin) * i / 4
         xp = sx(xv)
@@ -79,23 +85,23 @@ def render_svg_panel(
         lbl = f"{xv/1000:.1f}k" if xmax >= 2000 else f"{xv:.0f}"
         lines.append(
             f'<text x="{xp:.1f}" y="{height - pad_b + 18}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
-            f'font-size="11" fill="#4b5563">{lbl}</text>'
+            f'font-size="11" fill="#4b5563">{esc(lbl)}</text>'
         )
 
     lines.append(f'<rect x="{pad_l}" y="{pad_t}" width="{pw}" height="{ph}" fill="none" stroke="#9ca3af" stroke-width="1.2"/>')
     lines.append(
         f'<text x="{pad_l + pw/2:.1f}" y="{height - 14}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" '
-        f'font-size="12" fill="#374151">{x_label}</text>'
+        f'font-size="12" fill="#374151">{esc(x_label)}</text>'
     )
     lines.append(
         f'<text x="18" y="{pad_t + ph/2:.1f}" text-anchor="middle" transform="rotate(-90 18 {pad_t + ph/2:.1f})" '
-        f'font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#374151">{y_label}</text>'
+        f'font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#374151">{esc(y_label)}</text>'
     )
 
     palette = ["#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed"]
     for idx, s in enumerate(series_list):
-        color = s.get("color") or palette[idx % len(palette)]
-        dash = f' stroke-dasharray="{s["dash"]}"' if s.get("dash") else ""
+        color = esc(s.get("color") or palette[idx % len(palette)])
+        dash = f' stroke-dasharray="{esc(s["dash"])}"' if s.get("dash") else ""
         pts = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in zip(s["x"], s["y"]))
         if len(s["x"]) == 1:
             cx, cy = sx(s["x"][0]), sy(s["y"][0])
@@ -106,7 +112,7 @@ def render_svg_panel(
         ly = pad_t + 18
         lines.append(f'<line x1="{lx}" y1="{ly - 4}" x2="{lx + 20}" y2="{ly - 4}" stroke="{color}" stroke-width="2.5"{dash}/>')
         lines.append(
-            f'<text x="{lx + 25}" y="{ly}" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1f2937">{s["name"]}</text>'
+            f'<text x="{lx + 25}" y="{ly}" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1f2937">{esc(s["name"])}</text>'
         )
 
     lines.append("</svg>")
