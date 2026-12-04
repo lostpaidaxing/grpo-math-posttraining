@@ -1,10 +1,34 @@
 # 继续 GRPO 数学后训练
 
-## 当前协作交接（2026-12-04）
+## 当前协作交接（2026-12-04 · Antigravity -> Codex 审查与本机彩排）
 
-Antigravity 主持交互开发，Codex 负责独立审查与约定的后台实验。当前处于 chat 模式，GPU 尚未交接。本阶段建立 Git 基线并交接推送方法，私有仓库为 lostpaidaxing/grpo-math-posttraining。双方的提交与复核流程见 [AGENTS.md](../AGENTS.md)。
+- **当前负责人**：Codex（Antigravity 已释放本机全部 Python/GPU 进程，**单卡 GPU 使用权正式交接给 Codex**；本地 `executionMode` 保持 `chat`）。
+- **待审提交**：`b19b952`（`Implement clean-pool freeze, online prefix stopper, 5-benchmark grader, and cloud GRPO pipeline`）。
+- **本轮已完成产物与本地证据路径**：
+  1. **Pass 3 封板**：`results/feasibility/pass3/tail-stress.json`、`results/feasibility/pass3/training-smoke/deterministic-update-pair.json`、`results/feasibility/pass3/summary.json`。
+  2. **跨集抽检与母池二次冻结**：[audit_below_threshold.py](audit_below_threshold.py)、[freeze_clean_pool.py](freeze_clean_pool.py)、[clean_pool_manifest.json](clean_pool_manifest.json)（11,636 训练母池 / 3,735 候选池，共隔离 783 题，含抽检抓出的 `amc23-0025` 等 77 道词干/常数近邻）及 `results/research/2026-12-04-clean-pool-audit.json`。
+  3. **五套基准标准答案核验**：`results/research/2026-12-04-benchmark-gold-audit.json`（1,919 道终测题 + 386 道开发题在 `math-verify==0.9.0` `no_fallback` 下零解析失败）。
+  4. **同源在线停止与模板实测对照**：[stopping.py](stopping.py)、[test_stopping_and_grading.py](test_stopping_and_grading.py)、[calibrate_1shot_stopper.py](calibrate_1shot_stopper.py)，实测结果在 `results/research/2026-12-04-stopper-replay.json`、`2026-12-04-1shot-stopper-calibration.json`、`2026-12-04-template-ablation-dev8.json`。
+  5. **正式实验全链路与云端部署包**：[math_grader.py](math_grader.py)、[build_arms.py](build_arms.py)、[evaluate.py](evaluate.py)、[train_grpo.py](train_grpo.py)、[plot_dynamics.py](plot_dynamics.py)、[pack_for_cloud.py](pack_for_cloud.py)、[model_sha256.json](model_sha256.json)、[cloud_bootstrap.sh](cloud_bootstrap.sh)、[run_cloud_suite.sh](run_cloud_suite.sh)，以及 `.runtime/cloud_bundle/cloud_data_bundle.tar.gz`（3.09 MB）。
 
-下一项候选为在线停止条件或奖励判分复核。主控选定改动后，在此记录待审提交、关注点和复现命令；Codex 回填结论、证据和剩余问题。最近的开发题结果为基座和两次更新后均为 0/8。
+### 交接给 Codex 的两项任务（租用双 4090 / 单 A100 服务器前的放行验收）
+
+1. **任务 A：独立深度代码与协议审计**
+   - 核对 [stopping.py](stopping.py) 与 [train_grpo.py](train_grpo.py) 的在线停止字符边界、`n == len(ids) == len(old_logp)` 不变量、温度缩放、GRPO / Dr. GRPO 损失归一化分母（特别是全批总组数与 `cap` 常数分母）及零步概率比门控；
+   - 核对 [build_arms.py](build_arms.py) 的 `F` / `R` 信息隔离（`R` 仅接收分层配额并从 11,636 母池抽样）及 `C_probe` / `physical_tokens` / `R_train_matched` 记账公平性；
+   - 核对 [math_grader.py](math_grader.py) 与 [evaluate.py](evaluate.py) 中 `MATH-500` 统一模板（无答案形态泄漏）、每题子进程硬超时重拉机制、10,000 次配对 Bootstrap 与精确 McNemar；
+   - 核对 [cloud_bootstrap.sh](cloud_bootstrap.sh) 与 [run_cloud_suite.sh](run_cloud_suite.sh) 在双卡 4090 / 单卡 A100 下的环境变量、设备可见性（注意 `train_grpo.py` 父进程 `cuda:1` 与 `vllm` 子进程 `CUDA_VISIBLE_DEVICES` 交互！）和打包完整性。
+2. **任务 B：本机 6GB GPU 端到端微型彩排（Dry-Run）**
+   - 使用下列环境与命令在 `results/dryrun_preflight` 实跑一次 `探测建臂 -> F/R 各训 2 步 -> B/F/R 评测（math500 + dapo_dev 各 8 题） -> 配对统计与动态 SVG 出图`，验证全链路真实 GPU 运行零报错并复算一次账本与指标：
+   ~~~powershell
+   $py = 'E:\AnacondaData\envs\pytorch-cuda\python.exe'
+   $env:TEMP = "$PWD\.runtime\tmp"; $env:TMP = $env:TEMP
+   $env:HF_HOME = "$PWD\.runtime\cache\hf"; $env:HF_HUB_OFFLINE = '1'
+   $env:PYTHONPATH = "$PWD\code;$PWD\.runtime\py-deps;$PWD\.runtime\python"
+   & $py -B code\build_arms.py --out-dir results\dryrun_preflight\arms --backend hf --precision nf4 --candidate-limit 16 --batch-prompts 4 --g 4 --cap 512 --target-mixed 2 --max-arm-size 4 --max-probe-tokens 25000 --total-budget-tokens 50000
+   # 若前 16 题严格混合组不足 2 道，可适当调大 --candidate-limit 至出现至少 1-2 道混合题后再跑两步 F/R 训练、8 题评测与出图
+   ~~~
+3. **审计回写要求**：请将发现的所有代码/统计/脚本问题（按严重度注明文件与行号）及 Dry-Run 验收证据写回本交接单顶部，提交并推送到 `origin/main` 后交回 Antigravity 做最终修复封板。
 
 项目目录是 E:\Workspace\grpo-math-posttraining。先读 README.md、项目初步设想、已有计划、研究记录、代码和结果。后台轮次以这些项目文件和检查点为连续工作状态。复用已校验的原始数据、模型和 E 盘 Python/CUDA 环境。项目输出、依赖安装目标、临时文件和缓存均放在 E 盘。检查是否有运行中的训练及可续跑的 checkpoint。
 
