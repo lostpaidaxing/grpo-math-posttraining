@@ -1,0 +1,7 @@
+/.runtime/
+/models/
+/data/
+/results/
+__pycache__/
+*.pyc
+
