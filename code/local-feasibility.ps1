@@ -14,7 +14,12 @@ $env:TORCH_HOME = Join-Path $root '.runtime\cache\torch'
 $env:CUDA_CACHE_PATH = Join-Path $root '.runtime\cache\cuda'
 $env:TORCHINDUCTOR_CACHE_DIR = Join-Path $root '.runtime\cache\inductor'
 $env:TRITON_CACHE_DIR = Join-Path $root '.runtime\cache\triton'
-$env:PYTHONPATH = Join-Path $root '.runtime\train-deps'
+$deps = @(
+    (Join-Path $root '.runtime\py-deps'),
+    (Join-Path $root '.runtime\python'),
+    (Join-Path $root '.runtime\train-deps')
+) | Where-Object { Test-Path $_ }
+$env:PYTHONPATH = ($deps -join ';')
 $py = 'E:\AnacondaData\envs\pytorch-cuda\python.exe'
 switch ($Task) {
     calibrate { & $py -B (Join-Path $PSScriptRoot 'feasibility.py') }

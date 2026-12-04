@@ -2,6 +2,10 @@
 
 这个项目用可自动判分的数学题比较随机选题与按答题结果筛题两种策略。首轮使用 Qwen2.5-Math-1.5B Base，Qwen2.5-0.5B 用于流程冒烟，Qwen2.5-Math-7B 用于扩大实验。最初的项目范围见[项目初步设想](项目初步设想.md)。
 
+## 2026-12-04 第四轮租机前全链路就绪
+
+已完成 Pass 3 长尾压测与双进程确定性重放收尾，并通过 50+50 跨集抽检与词干归一化二次检索额外隔离 77 道改写近邻题（含 `amc23-0025` 同源题），在 [clean_pool_manifest.json](code/clean_pool_manifest.json) 冻结 **11,636** 道正式训练题与 **3,735** 道探测候选。全量 1,919 道评测题与 386 道开发题经 `math-verify==0.9.0`（`no_fallback`）核验零解析失败。新增同源在线停止器 [stopping.py](code/stopping.py)、母池等预算选题器 [build_arms.py](code/build_arms.py)、五套基准评测与配对统计管线 [evaluate.py](code/evaluate.py)、兼容本机 HF 与云端双 4090 / 单 A100 vLLM 的训练器 [train_grpo.py](code/train_grpo.py) 及云端部署脚本 [cloud_bootstrap.sh](code/cloud_bootstrap.sh) / [run_cloud_suite.sh](code/run_cloud_suite.sh)。当前已将代码审计与本机端到端微型彩排交接给 Codex（见 [resume-training.md](code/resume-training.md)）。
+
 ## 2026-12-03 第三轮单卡 GRPO 验证
 
 RTX 3060 Laptop 6 GB 已用 Qwen2.5-Math-1.5B 的 NF4 基座和 q/v LoRA 完成两次真实 GRPO 更新。单道工程题在线采样 4 组，每组 4 条，共 8,689 个输出 token。固定 8 道 DAPO 开发题的 greedy 严格正确数在更新前后均为 0。重载第 2 步后，固定提示末位置的全词表 logits 完全一致。等预算随机臂与筛选臂的准确率差仍待正式实验。[本轮方法、命令与结果](results/research/2026-12-03-pass-3.md) · [训练 checkpoint 与逐条奖励](results/feasibility/pass3/training-smoke/) · [中文计划](PROJECT_PLAN.md)

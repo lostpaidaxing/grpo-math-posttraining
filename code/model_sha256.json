@@ -1,0 +1,172 @@
+{
+  "Qwen/Qwen2.5-0.5B": {
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "files": {
+      "LICENSE": {
+        "size": 11343,
+        "sha256": null,
+        "git_oid": null
+      },
+      "README.md": {
+        "size": 3850,
+        "sha256": null,
+        "git_oid": null
+      },
+      "config.json": {
+        "size": 681,
+        "sha256": null,
+        "git_oid": null
+      },
+      "generation_config.json": {
+        "size": 138,
+        "sha256": null,
+        "git_oid": null
+      },
+      "merges.txt": {
+        "size": 1671839,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model.safetensors": {
+        "size": 988097824,
+        "sha256": null,
+        "git_oid": null
+      },
+      "tokenizer.json": {
+        "size": 7031645,
+        "sha256": null,
+        "git_oid": null
+      },
+      "tokenizer_config.json": {
+        "size": 7228,
+        "sha256": null,
+        "git_oid": null
+      },
+      "vocab.json": {
+        "size": 2776833,
+        "sha256": null,
+        "git_oid": null
+      }
+    }
+  },
+  "Qwen/Qwen2.5-Math-1.5B": {
+    "revision": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "files": {
+      "LICENSE": {
+        "size": 11343,
+        "sha256": null,
+        "git_oid": null
+      },
+      "README.md": {
+        "size": 3426,
+        "sha256": null,
+        "git_oid": null
+      },
+      "config.json": {
+        "size": 676,
+        "sha256": null,
+        "git_oid": null
+      },
+      "generation_config.json": {
+        "size": 138,
+        "sha256": null,
+        "git_oid": null
+      },
+      "merges.txt": {
+        "size": 1671839,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model.safetensors": {
+        "size": 3087467144,
+        "sha256": null,
+        "git_oid": null
+      },
+      "tokenizer.json": {
+        "size": 7031645,
+        "sha256": null,
+        "git_oid": null
+      },
+      "tokenizer_config.json": {
+        "size": 7318,
+        "sha256": null,
+        "git_oid": null
+      },
+      "vocab.json": {
+        "size": 2776833,
+        "sha256": null,
+        "git_oid": null
+      }
+    }
+  },
+  "Qwen/Qwen2.5-Math-7B": {
+    "revision": "b101308fe89651ea5ce025f25317fea6fc07e96e",
+    "files": {
+      "LICENSE": {
+        "size": 11343,
+        "sha256": null,
+        "git_oid": null
+      },
+      "README.md": {
+        "size": 3421,
+        "sha256": null,
+        "git_oid": null
+      },
+      "config.json": {
+        "size": 678,
+        "sha256": null,
+        "git_oid": null
+      },
+      "generation_config.json": {
+        "size": 138,
+        "sha256": null,
+        "git_oid": null
+      },
+      "merges.txt": {
+        "size": 1671839,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model-00001-of-00004.safetensors": {
+        "size": 3945441440,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model-00002-of-00004.safetensors": {
+        "size": 3864726352,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model-00003-of-00004.safetensors": {
+        "size": 3864726424,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model-00004-of-00004.safetensors": {
+        "size": 3556377672,
+        "sha256": null,
+        "git_oid": null
+      },
+      "model.safetensors.index.json": {
+        "size": 27752,
+        "sha256": null,
+        "git_oid": null
+      },
+      "tokenizer.json": {
+        "size": 7031645,
+        "sha256": null,
+        "git_oid": null
+      },
+      "tokenizer_config.json": {
+        "size": 7318,
+        "sha256": null,
+        "git_oid": null
+      },
+      "vocab.json": {
+        "size": 2776833,
+        "sha256": null,
+        "git_oid": null
+      }
+    }
+  }
+}

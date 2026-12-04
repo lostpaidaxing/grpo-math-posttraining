@@ -93,3 +93,9 @@
 **正式母池更新。** 复核中发现最高幂与指数的 gold 口径混用，以及从原始 Parquet 继承的公式控制字符。新探测共同排除跨集、两道题义歧义与控制字符题后，有 11,713 道训练题和 3,757 道探测候选。历史校准保留冻结题单，开发评测依然计入全部预选题，并标记受影响的题。正式 R/F 重新构造同一合格母池及匹配配额。[题面字节审计](results/research/2026-12-03-prompt-controls.json) · [幂与指数核对](results/research/2026-12-03-power-audit.json)
 
 **预算换算。** 单题 G=4 串行训练组的实际生成吞吐约 18.2 token/s，按相同形态每臂 1M 输出 token 仅生成约需 15.3 小时；另计反传、重载、评测与探测。多题分批探测吞吐单列。筛题臂扣除建立标签的全部候选实际开销，随机臂在同一上限内用于训练。本轮冒烟及冻结面板作为协议开发费用留账，若将面板结果直接用于正式选题须追计全部相应开销。两次更新宏观上可复现，第二次更新前 7/1,998 个 token 的实际概率比已越过裁剪边界，正式组继续记录越界率并核对缓存解码、整段重算的偏差。[逐组原始记录](results/feasibility/pass3/training-smoke/)
+
+## 10　第四轮租机前工程闭环与双层云端方案（2026-12-04）
+
+1. **Pass 3 收尾与母池二次冻结。** 本机补完 4 道长尾输入压测（`tail-stress.json`，长度 248–485，共 11,563 token）与双进程确定性重放（`deterministic-update-pair.json`）。对 11,713 题池做 50 对高相似未命中 + 50 对随机抽检，在 `0.677–0.700` 区间检出 5 对因 LaTeX 分隔符与答案改写后缀稀释余弦而漏网的同源题（含 `amc23-0025`）。新增词干归一化与带常数一元组检索后额外隔离 77 题，合计隔离 **783** 题，版本化冻结于 [clean_pool_manifest.json](code/clean_pool_manifest.json)（正式训练母池 **11,636** 题，探测候选 **3,735** 题）。
+2. **同源在线停止与模板实测对照。** 实现与 gold 无关的逐 token 前缀终止器 [stopping.py](code/stopping.py)，统一覆盖首个合规 `Answer: <integer>\n`、行首续题 `Problem:`/`Question:`、自然 EOS 与上限截断，并严格校验 `n == len(ids) == len(old_logp)`。在同一批 8 道 DAPO 开发题上实测三种模板：1-shot 补全模板配合在线停止仅耗 **1,266** token（较 Pass 3 的 6,529 降 80.6%），截断 `0/8`，可解析 `4/8`，严格与宽松正确均为 `1/8`；而 `<|im_start|>` 对话模板在未 SFT 基座上 `6/8` 触顶（耗 >7,100 token）。因此主实验锁定 1-shot 补全模板 + 在线前缀停止。
+3. **五套基准符号验证与等预算训练管线。** 全量核验五套终测集（1,919 题）及开发集（386 题）标准答案在 `math-verify==0.9.0`（`no_fallback`）下零解析失败。完成信息物理隔离的母池选题器 [build_arms.py](code/build_arms.py)、带每题独立进程超时的评测与配对统计管线 [evaluate.py](code/evaluate.py)、支持本地 HF 与云端双 4090 / 单 A100 vLLM 后端的 [train_grpo.py](code/train_grpo.py)（含零步概率比门控、`R_train_matched` 同训练量里程碑、`grpo`/`dr_grpo` 切换）以及 3.09 MB 云端数据包脚本 [pack_for_cloud.py](code/pack_for_cloud.py) 与 [run_cloud_suite.sh](code/run_cloud_suite.sh)。待 Codex 完成本轮代码审计与本机端到端微型彩排后即可租用云服务器启动正式实验。
