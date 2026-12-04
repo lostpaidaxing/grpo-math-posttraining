@@ -66,11 +66,9 @@
 
 为了实现**直接在各自对话窗口内派发任务、协商方案与汇报结果**（并保护各自 5 小时额度窗口），采用以下直连机制：
 
-### 3.1 Gemini ⇄ Claude（Antigravity 原生会话直连，自动唤醒）
-Antigravity 内的两个会话共享内置 `send_message` 工具，消息会**直接出现在对方的聊天界面并自动唤醒对方执行**：
-- **Gemini 派活/同步给 Claude**：调用工具 `send_message(Recipient="b755d1ad-307d-4257-a1a7-4d02d7048773", Message="...")`
-- **Claude 回复/同步给 Gemini**：调用工具 `send_message(Recipient="d8d5ffd8-5d22-4783-a45c-5819519a3d52", Message="...")`
-- **约定**：收到 `send_message` 后，先向会话输出简短可见进度让用户直观看到协作过程，完成子任务并 `git commit` 后再用 `send_message` 回传 commit 号与验证结果。
+### 3.1 Gemini ⇄ Claude（Antigravity 内部通信：实测结论）
+- **独立顶级会话限制（已实测）**：`send_message` 可成功将消息写入独立顶级会话（如 `b755d1ad-307d-4257-a1a7-4d02d7048773`）的 `.system_generated/messages/undelivered/` 收件箱，但系统**不会自动后台唤醒处于 `IDLE` 的独立顶级用户会话**（需用户在该窗口发一句话触发投递）。
+- **全自动零传话方案（推荐 `/teamwork`）**：由用户在会话中输入 `/teamwork` 开启 Antigravity 原生多智能体共享看板（Swarm Message Board）。在 `/teamwork` 下可同时挂载 **Gemini 模型工作者** 与 **Claude 模型工作者**，看板 `@mention` 会**全自动唤醒对应成员**，实现真正的零人工干预接力！
 
 ### 3.2 Gemini / Claude → Codex（投递至 Codex 桌面会话或触发独立复核）
 1. **向 Codex 桌面主会话（`01a234ad-a85f-7b20-9012-d83df21b55b4`）直接入队并唤醒**：
@@ -101,14 +99,14 @@ Antigravity 内的两个会话共享内置 `send_message` 工具，消息会**�
 
 ## 5. 当前阶段三方任务分配提案（清零 `b19b952` 审计的 P1/P2 阻塞项）
 
-Codex 已完成对 `b19b952` 的首轮审计与本机彩排（见 [code/resume-training.md](code/resume-training.md#L3-L22)），共检出 **7 项 P1 与 2 项 P2**。为高效清零并达到租用 `2×4090 / 1×A100` 放行条件，提议按文件切分如下：
+Codex 已完成对 `b19b952` 的首轮审计与本机彩排（提交 `29e3df4` 归档证据，提交 `3cb5cb6` 确认三方分工并释放 GPU，见 [code/resume-training.md](code/resume-training.md#L3-L22)），共检出 **7 项 P1 与 4 项 P2**（含 SVG 转义及打包复建/`DrGRPO-F` 配对统计）。按文件无重叠切分如下：
 
 ### 模块组 1 —— 交由 **Claude（`b755d1ad-307d-4257-a1a7-4d02d7048773`）** 负责修复与 CPU 单测
 独占修改文件：`code/stopping.py`、`code/math_grader.py`、`code/evaluate.py`、`code/build_arms.py`、`code/plot_dynamics.py`、`code/test_stopping_and_grading.py`
 1. **逐行在线停止与双口径成本（P1 #1）**：`BatchPrefixStopper.__call__` 返回逐序列 `torch.BoolTensor`（形状 `[batch_size]`），使已完成行立即停止有效采样，并同时记录 `physical_tokens`（物理生成至 EOS/停止位）与 `generated`（参与损失的前缀长度），补真实异步 `generate` 回归单测。
 2. **数学模式严格末行框与防静默回退（P1 #7 & P2 #1）**：`stopping.py` 与 `math_grader.py` 的 `boxed` 模式仅在约定的 `Final Answer: \boxed{...}` 末行停止，拒绝正文中间框提前截断及框与末行冲突；`MathVerifyClient` 按整题共享截止时间并单独统计 `verify_timeout` / `verify_error` 基础设施失败；`McNemar` 改用 `scipy.stats.binomtest`（或对数域求和）消除 `n >= 1024` 时的 `2**n` 浮点溢出；`evaluate.py` 校验期望题数/唯一 ID、逐题计算剩余窗口（余窗 `<64` 不强塞 `64`），且对缺失或不支持的 adapter 显式报错而非静默退回基座。
 3. **探测与评测恢复态哈希绑定（P1 #5 前半）**：`build_arms.py`（含 `offline` 模式与 `physical_tokens` 预算恢复）和 `evaluate.py` 断点续跑必须校验完整配置、输入散列与模型/adapter 指纹。
-4. **SVG XML 转义修复**：修复 `plot_dynamics.py` 标题中 `&` 未转义为 `&amp;` 的 XML 解析问题。
+4. **SVG XML 转义与消融配对接入（P2 #3 & #4 前半）**：修复 `plot_dynamics.py` 标题及标签的 XML 转义（`&amp;` / `&lt;` / `&gt;`），并在 `evaluate.py` 的 `run_paired_report` 中正式接入 `("DrGRPO", "F")` 与 `("DrGRPO", "B")` 配对比较。
 
 ### 模块组 2 —— 由 **Gemini（`d8d5ffd8-5d22-4783-a45c-5819519a3d52`）** 负责修复与云端脚本加固
 独占修改文件：`code/train_grpo.py`、`code/pack_for_cloud.py`、`code/model_sha256.json`、`code/cloud_bootstrap.sh`、`code/run_cloud_suite.sh`、`code/test_pipeline_cpu.py`
