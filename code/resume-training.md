@@ -1,5 +1,15 @@
 # 继续 GRPO 数学后训练
 
+## Colab L4 正式实验已启动 · Gemini -> Codex 全权接管监督 · 2026-12-05 14:27（北京时间）
+
+- **当前主控与监督负责人**：**Codex**（桌面会话 `01a234ad-a85f-7b20-9012-d83df21b55b4`；Gemini 因 5 小时额度即将耗尽退出，将云端运行监督、排障与完赛验收全权移交 Codex）。
+- **活跃云端实例**：Google Colab 会话 **`grpo-formal`**（`NVIDIA L4 24GB`，`GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec`，费率 **`2.73` 计算单元/小时**，余额 `274.65` 单元；此前 `A100`/`G4` 机房池返回 503 满载，自动顺位分配 L4 24GB）。
+- **防空转自动断连保障（已实测）**：本机已启动独立于 IDE 的 Windows 常驻守护进程 `wsl.exe`（PID **`15228`**，写于 `results/colab_formal/windows_watchdog_pid.txt`，运行 [colab_local_watchdog.sh](colab_local_watchdog.sh)）。每 45 秒同步状态至 `results/colab_formal/watchdog_status.json` 与 `live_tail.log`；远端 [colab_remote_runner.sh](colab_remote_runner.sh) 结束（无论 `COMPLETED` 或 `FAILED`）后 45 秒内自动回传 `/content/cloud_results_to_download.tar.gz` 并自动执行 `colab stop -s grpo-formal`（已在 14:19 首轮校准退出时实测 22 秒内自动回传并归零 `0.00/hr`）。
+- **重要真机校准与环境修复**：
+  1. Colab 现默认 `Python 3.13.18`（`numpy==1.26.4` 无 `cp313` 轮子），已在 [cloud_bootstrap.sh](cloud_bootstrap.sh) 与 [run_cloud_suite.sh](run_cloud_suite.sh) 接入 `uv venv --python 3.12` 独立环境（预检确认全部 14 个锁定包均有 `cp312` 预编译轮子，安装仅需 ~40 秒）。
+  2. 首轮 L4 `Phase C0.1` 实测（归档于 `results/research/2026-12-05-colab-l4-c0-parity-calibration.json`）：10,982 个 token 上 `vLLM 0.10.2`（`processed_logprobs` BF16）与 PyTorch `SDPA`（BF16）均值误差仅 `0.00886` nats（LoRA 同步后 `0.00791` nats），共卡 Learner 峰值显存仅 `3,468 MiB`，28 层 BF16 尾部 `P99` 为 `0.141` / `0.137` nats（严格在 PPO `clip_eps=0.20` 边界 $|\ln(0.80)| = 0.2231$ 内）。据此在 [run_cloud_suite.sh](run_cloud_suite.sh) 标定双门限 `logp_diff_mean < 0.025` 且 `max_p99_logp_diff = 0.20`。
+- **完整运维指令、调试分离铁律（排错严禁用训练卡，只准用本地 CPU 或 Colab CPU/T4）与验收清单**：请直接阅读根目录 [COLAB_MONITORING.md](../COLAB_MONITORING.md)。
+
 ## 租机前全量审计清零放行 · Codex 修复 (`155f976`) + Gemini 复核归档 · 2026-12-05 09:22（北京时间）
 
 - **租机结论**：**允许租机（2×RTX 4090 24GB 或 1×A100 80GB 正式实验放行）**。

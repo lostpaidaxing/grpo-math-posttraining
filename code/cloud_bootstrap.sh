@@ -79,22 +79,38 @@ print(f"Verified all {len(m['files_sha256'])} extracted bundle files against cod
 PY
 
 echo "[2/4] Installing pinned Python dependencies (vLLM 0.10.2 w/ processed_logprobs, PEFT 0.17.1, Math-Verify 0.9.0)..."
-python3 -m pip install --upgrade pip -q
-python3 -m pip install -i "${PIP_INDEX}" \
-    "torch==2.8.0" \
-    "vllm==0.10.2" \
-    "transformers==4.57.6" \
-    "peft==0.17.1" \
-    "bitsandbytes==0.48.2" \
-    "accelerate==1.14.0" \
-    "math-verify==0.9.0" \
-    "latex2sympy2-extended==1.11.0" \
-    "filelock==3.32.2" \
-    "scikit-learn==1.9.0" \
-    "scipy==1.17.1" \
-    "pyarrow==25.0.0" \
-    "huggingface_hub==0.36.2" \
+PINNED_PKGS=(
+    "torch==2.8.0"
+    "vllm==0.10.2"
+    "transformers==4.57.6"
+    "peft==0.17.1"
+    "bitsandbytes==0.48.2"
+    "accelerate==1.14.0"
+    "math-verify==0.9.0"
+    "latex2sympy2-extended==1.11.0"
+    "filelock==3.32.2"
+    "scikit-learn==1.9.0"
+    "scipy==1.17.1"
+    "pyarrow==25.0.0"
+    "huggingface_hub==0.36.2"
     "numpy==1.26.4"
+)
+if command -v uv >/dev/null 2>&1; then
+    export UV_CACHE_DIR="${WORK_DISK}/cache/uv"
+    export UV_PYTHON_INSTALL_DIR="${WORK_DISK}/uv_python"
+    mkdir -p "${UV_CACHE_DIR}" "${UV_PYTHON_INSTALL_DIR}"
+    if [[ ! -x "${WORK_DISK}/venv/bin/python3" ]]; then
+        echo "Creating isolated Python 3.12 venv via uv at ${WORK_DISK}/venv ..."
+        uv venv --python 3.12 "${WORK_DISK}/venv"
+    fi
+    export VIRTUAL_ENV="${WORK_DISK}/venv"
+    export PATH="${WORK_DISK}/venv/bin:${PATH}"
+    echo "Active python3: $(which python3) ($(python3 --version))"
+    uv pip install --python "${WORK_DISK}/venv/bin/python3" --index-url "${PIP_INDEX}" "${PINNED_PKGS[@]}"
+else
+    python3 -m pip install --upgrade pip -q
+    python3 -m pip install -i "${PIP_INDEX}" "${PINNED_PKGS[@]}"
+fi
 
 python3 -B - <<'PY'
 import inspect

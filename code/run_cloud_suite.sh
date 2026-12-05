@@ -17,6 +17,7 @@ MAX_PROBE_TOKENS=600000
 TARGET_MIXED=256
 SEEDS="42 73"
 MIN_UPDATES=2
+MAX_P99_DIFF="0.20"
 OUT_ROOT_OVERRIDE=""
 VLLM_MEM_OVERRIDE=""
 WITH_7B=0
@@ -29,6 +30,7 @@ while [[ $# -gt 0 ]]; do
         --target-mixed) TARGET_MIXED="$2"; shift 2 ;;
         --seeds) SEEDS="$2"; shift 2 ;;
         --min-updates) MIN_UPDATES="$2"; shift 2 ;;
+        --max-p99-logp-diff) MAX_P99_DIFF="$2"; shift 2 ;;
         --out-root) OUT_ROOT_OVERRIDE="$2"; shift 2 ;;
         --vllm-gpu-mem) VLLM_MEM_OVERRIDE="$2"; shift 2 ;;
         --with-7b) WITH_7B=1; shift 1 ;;
@@ -55,6 +57,10 @@ mkdir -p "${WORK_DISK}/tmp" "${WORK_DISK}/cache/hf"
 export TMPDIR="${WORK_DISK}/tmp"
 export HF_HOME="${WORK_DISK}/cache/hf"
 export HF_HUB_OFFLINE=1
+if [[ -x "${WORK_DISK}/venv/bin/python3" ]]; then
+    export VIRTUAL_ENV="${WORK_DISK}/venv"
+    export PATH="${WORK_DISK}/venv/bin:${PATH}"
+fi
 
 if [[ -n "${OUT_ROOT_OVERRIDE}" ]]; then
     OUT_ROOT="${OUT_ROOT_OVERRIDE}"
@@ -124,6 +130,7 @@ python3 -B code/train_grpo.py \
     --temperature 0.8 \
     --top-k 0 \
     --seed 42 \
+    --max-p99-logp-diff "${MAX_P99_DIFF}" \
     --verify-zero-step-only \
     --verify-lora-sync \
     --strict-parity-gate
@@ -136,6 +143,8 @@ rep = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 topo = sys.argv[2]
 assert rep["passed"] is True, f"Phase C0 parity report did not pass: {rep}"
 assert rep["lora_sync_parity"]["passed"] is True, f"Phase C0 LoRA sync parity did not pass: {rep}"
+assert rep["logp_diff_mean"] < 0.025, f"Phase C0 mean logp diff {rep['logp_diff_mean']} >= 0.025"
+assert rep["lora_sync_parity"]["logp_diff_mean"] < 0.025, f"Phase C0 LoRA sync mean logp diff >= 0.025: {rep}"
 l_uuid = (rep.get("learner_gpu") or {}).get("gpu_uuid")
 v_uuid = (rep.get("vllm_worker_gpu") or {}).get("gpu_uuid")
 assert l_uuid and v_uuid, f"Missing GPU UUIDs in parity report: learner={l_uuid}, vllm={v_uuid}"
@@ -207,6 +216,7 @@ for SEED in ${SEEDS}; do
         --lr 1e-5 \
         --seed "${SEED}" \
         --min-nonzero-updates "${MIN_UPDATES}" \
+        --max-p99-logp-diff "${MAX_P99_DIFF}" \
         --strict-parity-gate
 
     F_ACTUAL_TRAIN=$(python3 -c "import json; print(json.load(open('${SEED_DIR}/train_F/run_summary.json'))['spent_train_tokens'])")
@@ -238,6 +248,7 @@ for SEED in ${SEEDS}; do
         --lr 1e-5 \
         --seed "${SEED}" \
         --min-nonzero-updates "${MIN_UPDATES}" \
+        --max-p99-logp-diff "${MAX_P99_DIFF}" \
         --strict-parity-gate
 
     echo "=== [Phase C1 | Seed ${SEED}] Verifying actual-spend iso-budget gap <= 2% & R_train_matched checkpoint ==="
@@ -356,6 +367,7 @@ python3 -B code/train_grpo.py \
     --lr 1e-5 \
     --seed "${FIRST_SEED}" \
     --min-nonzero-updates "${MIN_UPDATES}" \
+    --max-p99-logp-diff "${MAX_P99_DIFF}" \
     --strict-parity-gate
 
 python3 -B - "${FIRST_DIR}" <<'PY'
@@ -417,6 +429,7 @@ if [[ "${WITH_7B}" -eq 1 ]]; then
         --temperature 0.8 \
         --top-k 0 \
         --seed 42 \
+        --max-p99-logp-diff "${MAX_P99_DIFF}" \
         --verify-zero-step-only \
         --verify-lora-sync \
         --strict-parity-gate
@@ -442,7 +455,7 @@ if [[ "${WITH_7B}" -eq 1 ]]; then
         --learner-device "${LEARNER_DEV}" --precision bf16 --train-mode lora \
         --lora-r 32 --lora-alpha 64 --lora-targets ${ALL_LINEAR} \
         --loss-type dr_grpo --batch-prompts 2 --g 8 --cap 1536 --temperature 0.8 --top-k 0 \
-        --lr 1e-5 --seed 42 --min-nonzero-updates "${MIN_UPDATES}" --strict-parity-gate
+        --lr 1e-5 --seed 42 --min-nonzero-updates "${MIN_UPDATES}" --max-p99-logp-diff "${MAX_P99_DIFF}" --strict-parity-gate
 
     CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B code/evaluate.py \
         --out-dir "${SCALE_DIR}/eval" --label F --base-model "${MODEL_7B}" \
