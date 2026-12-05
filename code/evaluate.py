@@ -526,14 +526,17 @@ def run_paired_report(
     for label in arm_labels:
         mp = eval_root / label / EVAL_MANIFEST_NAME
         if mp.exists():
-            manifests[label] = json.loads(mp.read_text(encoding="utf-8"))
+            manifest = json.loads(mp.read_text(encoding="utf-8"))
+            if manifest.get("label") != label or not manifest.get("base_model", {}).get("weight_file_sha256"):
+                raise ValueError(f"{mp}: missing weight digest or wrong arm label")
+            manifests[label] = manifest
         else:
-            report["unbound_arms"].append(label)
+            raise FileNotFoundError(f"Missing {mp}; cannot publish unbound paired results")
     if len(manifests) > 1:
         ref_label, ref = next(iter(manifests.items()))
         for label, m in manifests.items():
             bad = [k for k in _CONSISTENCY_KEYS if m.get(k) != ref.get(k)]
-            if m.get("base_model", {}).get("small_file_sha256") != ref.get("base_model", {}).get("small_file_sha256"):
+            if any(m["base_model"][key] != ref["base_model"][key] for key in ("small_file_sha256", "weight_file_sha256")):
                 bad.append("base_model")
             if bad:
                 raise ValueError(f"Arm {label} eval config differs from {ref_label} on {bad}; not comparable")
@@ -550,6 +553,9 @@ def run_paired_report(
                 raise ValueError(f"Arm {label!r} has duplicate IDs on {bname}")
             if not recs:
                 raise ValueError(f"Arm {label!r} has no predictions on {bname}")
+            failures = [r["id"] for r in recs if r.get("infra_failure")]
+            if failures:
+                raise ValueError(f"{bname}/{label}: infra_failure on {len(failures)} rows; regrade before pairing: {failures[:10]}")
             loaded[label] = recs
         ref_label = arm_labels[0]
         ref_ids = [r["id"] for r in loaded[ref_label]]
@@ -564,7 +570,7 @@ def run_paired_report(
         for label, m in manifests.items():
             bind = m.get("benchmarks", {}).get(bname)
             ref_bind = manifests[next(iter(manifests))].get("benchmarks", {}).get(bname)
-            if bind != ref_bind:
+            if not bind or bind != ref_bind:
                 raise ValueError(f"Arm {label!r} benchmark binding for {bname} differs across arms")
 
         bench_entry = {

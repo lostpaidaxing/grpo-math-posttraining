@@ -2,8 +2,16 @@
 
 from collections import Counter
 import json
+import sys
+import os
 from pathlib import Path
 import time
+
+# CPU tests must not initialize the Windows CUDA driver while checking availability.
+# A late NVIDIA callback can otherwise run after nvdxgdmal64.dll has unloaded.
+if sys.platform == "win32" and __name__ == "__main__":
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    os.environ["PYTORCH_NVML_BASED_CUDA_CHECK"] = "1"
 
 import torch
 from transformers import AutoTokenizer
@@ -238,6 +246,11 @@ def test_boxed_final_line_rules(tok):
     assert extract_strict_symbolic("Same \\boxed{3} again.\nFinal Answer: \\boxed{3}") == ("3", "parsed_box")
     assert extract_strict_symbolic("Final Answer: $3$.\nSo \\boxed{3}")[0] == "3"
     # Stopper in boxed mode fires exactly at the end of the Final Answer line.
+    retracted = "Final Answer: \\boxed{2} is incorrect; the answer is 3.\n"
+    assert extract_strict_symbolic(retracted) == (None, "box_not_final")
+    assert all(find_earliest_text_stop(retracted[:end], "boxed") is None for end in range(1, len(retracted) + 1))
+    wrapped = "Final Answer: $\\boxed{\\frac{1}{2}}$.\r\n"
+    assert find_earliest_text_stop(wrapped, "boxed") == ("boxed_line", len(wrapped))
     good = "Work.\nFinal Answer: \\boxed{3}\nProblem: next"
     hit = find_earliest_text_stop(good, mode="boxed")
     assert hit == ("boxed_line", good.index("Problem")), hit
@@ -421,6 +434,8 @@ def test_eval_and_arm_bindings():
         rows = [{"id": q, "answer": "1", "correct": (lbl != "B" and j % 2 == 0), "loose_correct": False,
                  "truncated": False, "stop_reason": "boxed_line", "status": "verified", "generated": 10,
                  "physical_tokens": 12} for j, q in enumerate(ids)]
+        ev.bind_eval_manifest(root / lbl, {**gb, "label": lbl, "base_model": {
+            "small_file_sha256": {}, "weight_file_sha256": {"toy": "f" * 64}}}, ["math500"])
         ba.write_jsonl(root / lbl / "math500_predictions.jsonl", rows)
     rep = ev.run_paired_report(root, ["math500"], ["B", "F", "DrGRPO"], root / "paired.json")
     assert {"DrGRPO_minus_F", "DrGRPO_minus_B", "F_minus_B"} <= set(rep["pairs_tested"]), rep["pairs_tested"]

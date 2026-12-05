@@ -30,7 +30,15 @@ def verify(root, run_dir):
     arms = root / "arms"
     ledger = load(arms / "budget_ledger.json")
     probes = rows(arms / "probe_rollouts.jsonl")
-    cost = sum(len(s["ids"]) for p in probes for s in p["samples"])
+    probe_samples = [s for p in probes for s in p["samples"]]
+    retained = sum(len(s["ids"]) for s in probe_samples)
+    current = ledger.get("c_probe_accounting") == "physical_tokens"
+    cost = retained
+    if current:
+        counts = [n for batch in rows(arms / "observed_generation.jsonl") for n in batch]
+        assert counts == [s["physical_tokens"] for s in probe_samples]
+        assert all(n >= len(s["ids"]) for n, s in zip(counts, probe_samples))
+        cost = sum(counts)
     assert cost == ledger["c_probe_tokens_charged_to_F"]
     f, r = (rows(arms / name) for name in ("F_mixed_arm.jsonl", "R_random_arm.jsonl"))
     mixed = []
@@ -50,8 +58,11 @@ def verify(root, run_dir):
         candidates = sorted((q for q in pool if stratum(q) == k), key=lambda q: digest(2042, q))
         expected.update(q["id"] for q in candidates[:count])
     assert expected == {q["id"] for q in r}
-    out = dict(clean_pool=len(pool), probed=len(probes), mixed=len(mixed), retained_probe_tokens=cost,
+    out = dict(clean_pool=len(pool), probed=len(probes), mixed=len(mixed), retained_probe_tokens=retained,
                arm_size=len(f), train={}, eval={})
+    if current:
+        out["physical_probe_tokens"] = cost
+        out["probe_rows_checked"] = len(counts)
     replay_path = root / "probe_replay/probe_rollouts.jsonl"
     if (root / "probe_replay/budget_ledger.json").exists():
         repeat = rows(replay_path)
@@ -62,24 +73,32 @@ def verify(root, run_dir):
         samples = [s for q in probes for s in q["samples"]]
         assert len(lengths) == len(samples) and all(n >= s["generated"] for n,s in zip(lengths,samples))
         out["physical_probe_tokens_replay"] = sum(lengths)
-    for arm in "FR":
+    train_arms = ["F", "R", "DrGRPO"] if current else ["F", "R"]
+    for arm in train_arms:
         dest = run_dir / f"train_{arm}"
         summary = load(dest / "run_summary.json")
         observed = rows(dest / "observed_groups.jsonl")
         physical = rows(dest / "observed_generation.jsonl")
         dynamics = rows(dest / "dynamics.jsonl")
         assert len(observed) == len(physical) == len(dynamics) == summary["batches_attempted"]
-        spent = updates = total_physical = 0
-        offset = cost if arm == "F" else 0
+        spent = prefix = updates = total_physical = 0
+        offset = 0 if arm == "R" else cost
         parity = []
+        gradients, deltas = [], []
         for groups, lengths, item in zip(observed, physical, dynamics):
             samples = [s for group in groups for s in group["samples"]]
             assert len(lengths) == len(samples)
             for s, actual in zip(samples, lengths):
                 assert len(s["ids"]) == len(s["old_logp"]) == s["generated"] <= actual
                 assert np.all(np.isfinite(s["old_logp"]))
+                if current:
+                    assert s["physical_tokens"] == actual
             tokens = sum(len(s["ids"]) for s in samples)
             total_physical += sum(lengths)
+            prefix += tokens
+            if current:
+                assert (tokens, prefix) == (item["batch_prefix_tokens"], item["spent_prefix_tokens"])
+                tokens = sum(lengths)
             spent += tokens
             updates += any(len({s["correct"] for s in g["samples"]}) > 1 for g in groups)
             assert (tokens, spent, updates, offset+spent) == (
@@ -87,25 +106,56 @@ def verify(root, run_dir):
             if item["update"]:
                 assert item["update"]["max_parameter_delta"] > 0 and item["update"]["grad_norm"] > 0
                 parity.append(item["update"]["pre_step_logp_diff_p99"])
+                gradients.append(item["update"]["grad_norm"])
+                deltas.append(item["update"]["max_parameter_delta"])
         assert summary["spent_train_tokens"] == spent and summary["nonzero_updates"] == updates
         assert offset + summary["train_budget_tokens"] == ledger["total_budget_tokens_per_arm"]
-        out["train"][arm] = dict(attempts=len(dynamics), updates=updates, prefix=spent, physical=total_physical,
+        out["train"][arm] = dict(attempts=len(dynamics), updates=updates, prefix=prefix, physical=total_physical,
                                  booked_total=offset+spent, pre_step_p99=parity)
+        if current:
+            assert summary["spent_prefix_tokens"] == prefix
+            out["train"][arm].update(grad_norms=gradients, max_parameter_deltas=deltas,
+                                     zero_step_p99=load(dest / "zero_step_parity.json")["logp_diff_p99"])
         if "physical_probe_tokens_replay" in out:
             out["train"][arm]["physical_total"] = total_physical + (out["physical_probe_tokens_replay"] if arm == "F" else 0)
-    reports = load(run_dir / "eval/paired_comparison.json")["benchmarks"]
+    comparison = load(run_dir / "eval/paired_comparison.json")
+    reports = comparison["benchmarks"]
+    eval_arms = ["B", *train_arms]
+    if current:
+        assert any(out["train"][arm]["updates"] for arm in train_arms)
+        assert comparison["unbound_arms"] == []
+        for arm in eval_arms:
+            dest = run_dir / "eval" / arm
+            observed = [n for batch in rows(dest / "observed_generation.jsonl") for n in batch]
+            predictions = [p for bench in ("math500", "dapo_dev") for p in rows(dest / f"{bench}_predictions.jsonl")]
+            assert observed == [p["physical_tokens"] for p in predictions if p["physical_tokens"]]
+            assert all(p["physical_tokens"] >= p["generated"] for p in predictions)
+            out.setdefault("eval_physical_tokens", {})[arm] = sum(observed)
     for bench in ("math500", "dapo_dev"):
-        data = {arm: rows(run_dir / f"eval/{arm}/{bench}_predictions.jsonl") for arm in "BFR"}
+        data = {arm: rows(run_dir / f"eval/{arm}/{bench}_predictions.jsonl") for arm in eval_arms}
         ids = [q["id"] for q in data["B"]]
         assert len(set(ids)) == len(ids) == 8
         results = dict(counts={}, paired={})
+        if current:
+            lookup = {"math500": "eval/math500.jsonl", "dapo_dev": "rl/dapo_en_dev.jsonl"}
+            target = rows(Path("data/processed") / lookup[bench])[:8]
+            assert ids == [p["id"] for p in target]
+            assert set(ids).isdisjoint(row["id"] for row in [*f, *r, *probes])
+            for predictions in data.values():
+                assert [p["gold"] for p in predictions] == [p["answer"] for p in target]
+            results["infra_failures"] = {arm: sum(bool(p.get("infra_failure")) for p in predictions)
+                                         for arm, predictions in data.items()}
         for key, report in (("correct", "paired_strict"), ("loose_correct", "paired_loose")):
             scores = {}
             for arm, answers in data.items():
                 assert [q["id"] for q in answers] == ids
                 scores[arm] = np.array([int(q[key]) for q in answers])
             results["counts"][key] = {k:int(v.sum()) for k,v in scores.items()}
-            for a,b in (("F","R"),("F","B"),("R","B")):
+            pairs = [("F","R"),("F","B"),("R","B")]
+            if current:
+                pairs.extend([("DrGRPO","F"), ("DrGRPO","B")])
+                assert set(reports[bench][report]) == {f"{a}_minus_{b}" for a,b in pairs}
+            for a,b in pairs:
                 delta = scores[a] - scores[b]
                 w, l = int((delta==1).sum()), int((delta==-1).sum())
                 p = binomtest(w,w+l,.5).pvalue if w+l else 1.
@@ -127,6 +177,8 @@ def verify(root, run_dir):
             xml = ElementTree.fromstring(markup)
             out["plots"][p.name] = "valid"
         except ElementTree.ParseError as exc:
+            if current:
+                raise
             title = "Nonzero-Variance Group & Self-Verification Rate"
             if p.name != "variance_and_emergence.svg" or markup.count(title) != 1:
                 raise

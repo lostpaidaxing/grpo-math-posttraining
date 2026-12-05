@@ -34,6 +34,8 @@ CODE_DIR = Path(__file__).resolve().parent
 PROBE_MANIFEST_NAME = "probe_manifest.json"
 MODEL_SMALL_FILES = (
     "config.json",
+    "model.safetensors.index.json",
+    "pytorch_model.bin.index.json",
     "generation_config.json",
     "tokenizer.json",
     "tokenizer_config.json",
@@ -91,7 +93,7 @@ def code_sha256(name: str) -> str:
 
 
 def model_fingerprint(model_path: Path) -> dict:
-    """Bind a run to a model directory: resolved path, SHA-256 of config/tokenizer files, weight file sizes,
+    """Bind a run to a model directory: resolved path, SHA-256 of config/tokenizer files, weight file hashes,
     and the pinned HF revision from `code/model_sha256.json` when the directory name matches a recorded repo."""
     model_path = Path(model_path)
     if not model_path.is_dir():
@@ -100,10 +102,12 @@ def model_fingerprint(model_path: Path) -> dict:
     if "config.json" not in small:
         raise FileNotFoundError(f"{model_path} has no config.json")
     weights = {
-        p.name: p.stat().st_size
+        p.name: file_sha256(p)
         for p in sorted(model_path.iterdir())
         if p.is_file() and p.suffix in {".safetensors", ".bin"}
     }
+    if not weights:
+        raise FileNotFoundError(f"{model_path} has no local model weight files")
     repo_key = f"{model_path.parent.name}/{model_path.name}"
     revision = None
     pinned = CODE_DIR / "model_sha256.json"
@@ -114,7 +118,7 @@ def model_fingerprint(model_path: Path) -> dict:
         "repo_key": repo_key,
         "revision": revision,
         "small_file_sha256": small,
-        "weight_file_sizes": weights,
+        "weight_file_sha256": weights,
     }
 
 
@@ -236,8 +240,9 @@ def verify_offline_rollouts(
             bad = {k: v for k, v in checks.items() if v[0] != v[1]}
             if bad:
                 raise RuntimeError(f"Record {rec['id']} sample {s.get('sample')} fails replay: {bad}")
-            if not int(s["physical_tokens"]) >= int(s["generated"]) > 0:
-                raise RuntimeError(f"Record {rec['id']} sample {s.get('sample')} violates physical >= generated > 0")
+            physical = s["physical_tokens"]
+            if type(physical) is not int or not 0 < s["generated"] <= physical <= cap:
+                raise RuntimeError(f"Record {rec['id']} sample {s.get('sample')} violates generated <= physical_tokens <= cap")
             strict_c += int(gr["correct"])
             loose_c += int(gr["loose_correct"])
             replayed_samples += 1

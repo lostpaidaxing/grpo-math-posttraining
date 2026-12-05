@@ -37,20 +37,15 @@ def _explicit_answer_values(clean: str) -> list[str]:
     return [v.strip() for v in EXPLICIT_ANSWER_LINE_RE.findall(clean) if v.strip()]
 
 
-_ANSWER_LINE_HEAD_RE = re.compile(r"(?i)^[ \t]*(?:final[ \t]+)?answer[ \t]*:")
 _TRAILING_AFTER_BOX = " \t\r\n.$\\])"
 
 
 def _last_box_is_final(clean: str) -> bool:
-    """The last box is the agreed final answer only if it sits on an explicit `(Final) Answer:` line, or nothing but
-    closing punctuation (`.`, `$`, `\\]`, `)`) follows it. A box in the middle of the reasoning never counts."""
+    """Allow only formatting and closing punctuation after the final box."""
     heads = list(UNCLOSED_BOX_RE.finditer(clean))
     if not heads:
         return False
     head = heads[-1]
-    line_start = clean.rfind("\n", 0, head.start()) + 1
-    if _ANSWER_LINE_HEAD_RE.match(clean[line_start : head.start()]):
-        return True
     depth = 1
     for idx in range(head.end(), len(clean)):
         if idx and clean[idx - 1] == "\\":

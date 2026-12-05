@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import math
 from pathlib import Path
 import shutil
@@ -10,11 +11,17 @@ import subprocess
 import sys
 from xml.etree import ElementTree
 
+# CPU tests must not initialize the Windows CUDA driver while checking availability.
+# A late NVIDIA callback can otherwise run after nvdxgdmal64.dll has unloaded.
+if sys.platform == "win32" and __name__ == "__main__":
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    os.environ["PYTORCH_NVML_BASED_CUDA_CHECK"] = "1"
+
 import torch
 from transformers import AutoTokenizer, Qwen2Config, Qwen2ForCausalLM
 
 from build_arms import build_arms_from_probed, load_verified_clean_pools, write_jsonl
-from evaluate import run_paired_report
+from evaluate import bind_eval_manifest, run_paired_report
 from pack_for_cloud import (
     HEX64_RE,
     PINNED_MODEL_REPOS,
@@ -560,6 +567,8 @@ def test_plot_and_paired_eval_cli():
             for i in range(10)
         ]
         (scratch / "eval" / lbl).mkdir(parents=True)
+        bind_eval_manifest(scratch / "eval" / lbl, {"label": lbl, "base_model": {
+            "small_file_sha256": {}, "weight_file_sha256": {"toy": "f" * 64}}}, ["math500"])
         (scratch / "eval" / lbl / "math500_predictions.jsonl").write_text(
             "\n".join(json.dumps(x) for x in preds) + "\n", encoding="utf-8"
         )

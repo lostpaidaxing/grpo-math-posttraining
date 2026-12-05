@@ -32,7 +32,7 @@ from transformers import (
     StoppingCriteriaList,
 )
 
-from build_arms import hash_order, read_jsonl, save_json, write_jsonl
+from build_arms import hash_order, model_fingerprint, read_jsonl, save_json, write_jsonl
 from math_grader import grade_integer_response
 from stopping import BatchPrefixStopper, DAPO_1SHOT_PROMPT, observed_lengths, render_prompt, scan_completion
 
@@ -47,6 +47,8 @@ CONFIG_IDENTITY_KEYS = (
     "arm_label",
     "data_sha256",
     "base_model",
+    "base_model_fingerprint",
+    "strict_parity_threshold",
     "train_budget_tokens",
     "initial_cost_offset",
     "extra_milestone_tokens",
@@ -709,6 +711,7 @@ def grpo_step_update(
     inner_epochs: int,
     device: torch.device,
     is_peft: bool,
+    strict_parity_threshold: float | None = None,
 ) -> dict | None:
     """Apply GRPO or Dr. GRPO gradient update across active groups; skip optimizer if all groups zero-variance."""
     active_groups = []
@@ -736,6 +739,8 @@ def grpo_step_update(
     total_tokens = 0
     last_grad_norm = 0.0
 
+    if inner_epochs < 1:
+        raise ValueError("inner_epochs must be positive")
     for epoch in range(inner_epochs):
         optimizer.zero_grad(set_to_none=True)
         for grp, rewards in active_groups:
@@ -791,13 +796,20 @@ def grpo_step_update(
                     loss = -token_obj.sum() / (total_groups * g_size * cap)
                 loss.backward()
 
+        if epoch == 0:
+            flat_diffs = torch.cat(first_epoch_logp_diffs)
+            p99 = float(np.percentile(flat_diffs.numpy(), 99))
+            if strict_parity_threshold is not None and not (
+                torch.isfinite(flat_diffs).all().item() and p99 < strict_parity_threshold
+            ):
+                optimizer.zero_grad(set_to_none=True)
+                raise RuntimeError(f"Pre-step parity gate failed: P99={p99:.5f}, threshold={strict_parity_threshold}")
         last_grad_norm = float(
             torch.nn.utils.clip_grad_norm_(trainable_params, max_norm=1.0, error_if_nonfinite=True).item()
         )
         optimizer.step()
 
     max_delta = max(float((p.detach() - b).abs().max().item()) for p, b in zip(trainable_params, before))
-    flat_diffs = torch.cat(first_epoch_logp_diffs) if first_epoch_logp_diffs else torch.zeros(1)
     if device.type == "cuda":
         torch.cuda.synchronize(device)
         peak_alloc = round(torch.cuda.max_memory_allocated(device) / (1024**2), 2)
@@ -814,7 +826,7 @@ def grpo_step_update(
         "ratio_max": all_ratios_max,
         "clip_fraction": total_clipped / max(1, total_tokens),
         "pre_step_logp_diff_max": float(flat_diffs.max().item()),
-        "pre_step_logp_diff_p99": float(np.percentile(flat_diffs.numpy(), 99)),
+        "pre_step_logp_diff_p99": p99,
         "pre_step_clip_fraction": first_epoch_clipped / max(1, first_epoch_tokens),
         "peak_allocated_mib": peak_alloc,
         "peak_reserved_mib": peak_res,
@@ -1007,6 +1019,8 @@ def main() -> None:
             "data_path": str(args.data),
             "data_sha256": hashlib.sha256(args.data.read_bytes()).hexdigest(),
             "base_model": str(args.base_model),
+            "base_model_fingerprint": model_fingerprint(args.base_model),
+            "strict_parity_threshold": args.max_p99_logp_diff if args.strict_parity_gate else None,
             "train_budget_tokens": args.train_budget_tokens,
             "initial_cost_offset": args.initial_cost_offset,
             "extra_milestone_tokens": args.extra_milestone_tokens,
@@ -1403,6 +1417,7 @@ def main() -> None:
                     top_k=args.top_k,
                     clip_eps=args.clip_eps,
                     inner_epochs=args.inner_epochs,
+                    strict_parity_threshold=args.max_p99_logp_diff if args.strict_parity_gate else None,
                     device=learner_dev,
                     is_peft=is_peft,
                 )
@@ -1410,16 +1425,6 @@ def main() -> None:
                 if upd_info is None:
                     zero_var_batches += 1
                 else:
-                    if args.strict_parity_gate:
-                        if (
-                            not math.isfinite(upd_info["pre_step_logp_diff_p99"])
-                            or upd_info["pre_step_logp_diff_p99"] >= args.max_p99_logp_diff
-                        ):
-                            raise RuntimeError(
-                                f"Pre-step parity gate failed at update_step={update_step}: "
-                                f"P99 |log pi - log mu| = {upd_info['pre_step_logp_diff_p99']:.5f} "
-                                f">= {args.max_p99_logp_diff}"
-                            )
                     update_step += 1
 
                 all_s = [s for grp in groups for s in grp["samples"]]
