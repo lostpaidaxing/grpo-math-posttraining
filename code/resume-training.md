@@ -1,5 +1,19 @@
 # 继续 GRPO 数学后训练
 
+## P5 全量收尾完结 · 双卡归零与纯 CPU 独立终验通过 · 2026-12-05 22:25（北京时间）
+
+- **当前状态与负责人**：**全阶段（P0–P5）已完结归档**（收尾负责人：Antigravity Gemini，无挂起后台任务，无待执行 GPU 队列）。
+- **云端与本地算力状态**：
+  - Google Colab 会话 `job2`（A100-40GB：`Seed 73`）已于 `19:43:29` 完赛（`exit_code=0`）并自动 `colab stop`；
+  - Google Colab 会话 `grpo-formal`（L4 24GB：`Seed 42` + `Phase C2 Dr. GRPO`）已于 `20:48:29` 完赛（`exit_code=0`）并自动 `colab stop`；
+  - 当前 Colab `Active assignments: 0`、`Usage rate: 0.00/hr`（剩余 `227.72` CU）；本机未使用任何 GPU。
+- **本地产物与独立复核复现命令（纯 CPU）**：
+  - `Seed 42` + `Dr. GRPO` 产物：`results/colab_formal/extracted_results/`
+  - `Seed 73` 产物：`results/colab_job2_seed73/extracted_results/`
+  - 独立终验输出：`results/research/2026-12-05-p5-independent-audit.json`
+  - 复现命令：`CUDA_VISIBLE_DEVICES="" PYTORCH_NVML_BASED_CUDA_CHECK=1 python -B code/verify_formal_p5.py` -> `[P5 AUDIT] ALL_P5_ASSERTIONS_PASSED`
+- **正式交付文档**：[TECHNICAL_REPORT.md](../TECHNICAL_REPORT.md) · [INTERVIEW_GUIDE.md](../INTERVIEW_GUIDE.md) · [PROJECT_PLAN.md](../PROJECT_PLAN.md)
+
 ## Codex 接管实测 · 2026-12-05 14:35（北京时间）
 
 正式 PID 616 的日志确认 C0.1 已通过，基座 P99 为 0.133267，LoRA 同步后 P99 为 0.134527。六套基座评测完成后已进入 C1 seed 42 选题。尚待双种子训练、消融、回传、停机和独立验收。原守护的 notebook exec 在连接丢失后曾连续挂起数分钟；已在本机为轮询添加超时、文件服务回退与剩余轮询间隔计算，并保留原八小时截止时间。当前守护 PID 请读取 results/colab_formal/windows_watchdog_pid.txt。

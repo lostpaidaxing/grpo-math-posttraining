@@ -44,22 +44,28 @@
 2. **三轮独立红队代码审计全清零（2026-12-04 ~ 12-05）**：由 Codex 对照实验契约完成两轮 11 项 P1/P2 审查与 T3 终审 4 项边界反例压测（commit `155f976` / `63d90ad`），修复了多行字符串停止回退泄漏、离线建臂双层物理 token 记账、Step-0 `optimizer.step()` 前概率比硬门禁、真实 safetensors 权重哈希绑定与 `\boxed{}` 尾随文本防作弊，签署正式租机放行。
 3. **Colab 真机环境适配与 `vLLM` 概率比实测标定（2026-12-05）**：针对 Colab 默认 `Python 3.13` 缺少固定版 `numpy==1.26.4` wheel 的问题，通过 `uv venv --python 3.12` 40 秒构建纯净隔离环境；在 L4 真机上对 `10,982` 个 base tokens 与 `10,663` 个 LoRA 同步后 tokens 实测 `vLLM 0.10.2` vs PyTorch `SDPA` `BF16` 对数概率差，测得均值 `0.0089` / `0.0079` nats、`P99 = 0.141` / `0.137` nats（严格落在 PPO `clip_eps = 0.20` 边界 $|\ln 0.80| \approx 0.2231$ nats 之内），双门禁固化于 [run_cloud_suite.sh](code/run_cloud_suite.sh)（证据见 [2026-12-05-colab-l4-c0-parity-calibration.json](results/research/2026-12-05-colab-l4-c0-parity-calibration.json)）。
 
-### 4. 当前云端实验进度与推荐阅读路线（截至 2026-12-05）
+### 4. 正式实验终测结论与推荐阅读路线（P0–P5 全部收尾完结）
 
-当前正采用 **Google Colab `1×L4 + 1×A100` 双会话按随机种子独立并行**执行正式实验（每个种子内部的所有对照臂均在同一张卡上闭环完成，消除跨硬件混杂）：
-- **`grpo-formal`（NVIDIA L4 24GB）**：负责 **`Seed 42` 主对照全套（`B` / `F` / `R` / `R_train_matched`）+ `Phase C2 (Dr. GRPO)`**。已通过 `C0` 真机门禁、完成 `eval_15b_base`、`Seed 42` 候选探测（筛出 `54` 道混合难度题，$C_{\text{probe}} = 385{,}860$ tokens，剩余训练预算 `1,614,140` tokens）及 **`train_F` 全程训练**（训练期间 >93% 批次具备非零奖励方差，批内采样准确率由初段 `6.2%–12.5%` 稳步升至后段 `50%–71.9%`），目前 `train_R` 已过半程，随后自动接力评测与 `Dr. GRPO` 消融。
-- **`job2`（NVIDIA A100-SXM4-40GB）**：负责 **`Seed 73` 独立复现全套（`B` / `F` / `R` / `R_train_matched`）**。已通过 `C0` 门禁、A100 同机 `eval_15b_base` 与 `Seed 73` 探测，`train_F` 已过半程。
-- **零额度静默值守**：两台云端实例均由本机独立 OS 守护进程监控，跑完自动回传至 `results/colab_formal/` 与 `results/colab_job2_seed73/` 并立即 `colab stop` 退卡。**除非用户明确要求检查进度，任何 Agent 请勿主动轮询云端会话。**
+两台 Google Colab 实例（`grpo-formal` L4 与 `job2` A100-40GB）已 **100% 完成双随机种子（`Seed 42`、`Seed 73`）全套主对照及 `Phase C2 (Dr. GRPO)` 算法消融**，全自动回传本地并执行 `colab stop` 退卡归零（`Active assignments: 0`，`Usage rate: 0.00/hr`），且全部原始预测与物理账本已通过本地纯 CPU 独立终验脚本 [code/verify_formal_p5.py](code/verify_formal_p5.py) 零误差复算（`ALL_P5_ASSERTIONS_PASSED`，所有臂预算偏差 `0.05%–0.40% ≤ 2%`，`infra_failure = 0`）：
+
+- **机制验证（在线非零优势组密度提升 $2.0\times \sim 2.8\times$）**：筛选臂 `F` 的在线单题组混合方差率达 **82.0%**（`Seed 42`）与 **81.0%**（`Seed 73`），有效梯度批率达 **99.2%–99.6%**；而同配额盲抽随机臂 `R` 单题组混合方差率仅为 **29.2%** 与 **40.7%**。
+- **主指标 MATH-500（双种子题级聚类合并，500 题）**：`Base (44.70%)` $\rightarrow$ `R_train_matched (53.00%)` $\rightarrow$ `R (54.60%)` $\rightarrow$ **`F (57.20%)`**。同训练量下纯数据质量增益 `F - R_train_matched` 为 **`+4.20 pp`（95% CI `[+1.50, +7.00]`）**；扣除约 18% 探测机会成本（`1.60 pp`）后，等总预算净差值 `F - R` 为 **`+2.60 pp`（95% CI `[0.00, +5.30]`**，其中 `Seed 73` 显著胜出 **`+4.80 pp`**，$p=0.0079$，宽松数学等价口径 **`+5.00 pp`**；`Seed 42` 为 `+0.40 pp`）。
+- **跨分布迁移 GSM8K（1,319 题）**：双种子一致显著胜出，严格口径均值 `F (76.12%)` vs `R (67.36%)` 净增 **`+8.76 pp`（95% CI `[+7.09, +10.39]`）**，不依赖框格式的宽松数学等价口径净增 **`+3.41 pp`（95% CI `[+2.05, +4.78]`）**。
+- **`Dr. GRPO` 错题长度偏置消除（`Seed 42` 同题池）**：`Dr. GRPO` 在 MATH-500（`53.6%` vs `54.4%`，$p=0.73$）与 GSM8K（`77.6%` vs `77.0%`，$p=0.56$）上准确率与标准 `GRPO` 统计持平，但将 **MATH-500 答错样本均长从 `280.6` tokens 压降至 `215.4` tokens（缩短 `23.2%`）**。
 
 **推荐文档阅读顺序**：
-1. **全局设计与实验契约**：[PROJECT_PLAN.md](PROJECT_PLAN.md)（完整假设、预算公式、审计历史与第 11 节双卡执行记录）
-2. **云端查卡与运维手册**：[COLAB_MONITORING.md](COLAB_MONITORING.md)（如何用单条命令查看当前租卡、GPU 利用率、训练阶段与本地看门狗状态）
-3. **多 Agent 协作与交接台账**：[AGENTS.md](AGENTS.md) · [TASK_BOARD.md](TASK_BOARD.md) · [code/resume-training.md](code/resume-training.md)
-4. **阶段性研究报告**：[pass-1](results/research/2026-12-03-pass-1.md) $\rightarrow$ [pass-2](results/research/2026-12-03-pass-2.md) $\rightarrow$ [pass-3](results/research/2026-12-03-pass-3.md) $\rightarrow$ [L4 C0 标定](results/research/2026-12-05-colab-l4-c0-parity-calibration.json)
+1. **最终技术报告（完整表格与机制解读）**：[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)
+2. **简历项目要点与高频面试 10 问**：[INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md)
+3. **全局设计与预注册实验契约**：[PROJECT_PLAN.md](PROJECT_PLAN.md)
+4. **云端运维手册与多 Agent 协作记录**：[COLAB_MONITORING.md](COLAB_MONITORING.md) · [AGENTS.md](AGENTS.md) · [TASK_BOARD.md](TASK_BOARD.md) · [code/resume-training.md](code/resume-training.md)
 
 ---
 
 ## 历史阶段记录
+
+## 2026-12-05 第六轮双卡完赛自动退卡与 P5 独立终验归档
+
+`job2`（A100：`Seed 73`）与 `grpo-formal`（L4：`Seed 42` + `Dr. GRPO`）先后于 `19:43` 与 `20:48` 自动回传解压并执行 `colab stop` 归零计费。新增纯 CPU 终验脚本 [verify_formal_p5.py](code/verify_formal_p5.py) 独立核验两会话 `C0` 概率比门禁、干净母池零泄漏、双层物理 token 账本、六套评测集精确 McNemar 与 10,000 次配对 Bootstrap 及 SVG 曲线完整性，全部断言零误差通过；正式产出 [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md) 与 [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md)。
 
 ## 2026-12-05 第五轮审计放行与 Colab 双卡（L4 + A100）正式开跑
 
