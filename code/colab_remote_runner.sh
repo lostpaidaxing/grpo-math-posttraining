@@ -112,6 +112,10 @@ PY
         echo '{"smoke_cpu": "passed"}' > "${OUT_ROOT}/smoke_cpu_ok.json"
         echo "[smoke-cpu] All CPU smoke checks passed!"
     elif [[ "${MODE}" == "formal" ]]; then
+        if [[ -f "/content/shared_c0_s42arms.tar.gz" ]]; then
+            echo "Unpacking pre-evaluated Base & Seed 42 arms into ${OUT_ROOT}..."
+            tar -xzf /content/shared_c0_s42arms.tar.gz -C "${OUT_ROOT}"
+        fi
         bash code/colab_launch.sh /content/cloud_data_bundle.tar.gz --out-root "${OUT_ROOT}" "$@"
     else
         echo "ERROR: Unknown --mode ${MODE}"

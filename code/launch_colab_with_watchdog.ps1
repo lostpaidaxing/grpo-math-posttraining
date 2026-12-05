@@ -5,18 +5,36 @@ param(
     [ValidateSet("smoke-cpu", "formal")]
     [string]$Mode = "formal",
     [string]$VllmGpuMem = "0.42",
+    [string[]]$ExtraSuiteArgs = @(),
+    [string]$SharedTarRel = "",
+    [string]$ColabConfigWsl = "",
     [int]$MaxHours = 8,
     [int]$PollSeconds = 45,
     [string]$LocalOutDir = "E:\Workspace\grpo-math-posttraining\results\colab_formal"
 )
 
 $ErrorActionPreference = "Stop"
-$repoWin = "E:\Workspace\grpo-math-posttraining"
 $repoWsl = "/mnt/e/Workspace/grpo-math-posttraining"
 $outWsl = $LocalOutDir.Replace("E:\", "/mnt/e/").Replace("\", "/")
 
 $gpuFlag = if ($Gpu -eq "CPU") { "" } else { "--gpu $Gpu" }
-$extraFlags = if ($Mode -eq "formal") { "--vllm-gpu-mem $VllmGpuMem" } else { "" }
+$cfgFlag = if ($ColabConfigWsl) { "--config '$ColabConfigWsl'" } else { "" }
+
+$pyArgsList = @()
+if ($Mode -eq "formal") {
+    $pyArgsList += @("--vllm-gpu-mem", $VllmGpuMem)
+}
+foreach ($a in $ExtraSuiteArgs) {
+    if ($a) { $pyArgsList += $a }
+}
+$pyArgsJson = ($pyArgsList | ConvertTo-Json -Compress)
+if (-not $pyArgsJson) { $pyArgsJson = "[]" }
+if ($pyArgsList.Count -eq 1) { $pyArgsJson = "[$pyArgsJson]" }
+
+$uploadSharedLine = ""
+if ($SharedTarRel) {
+    $uploadSharedLine = "colab $cfgFlag upload -s '$Session' '$SharedTarRel' /content/shared_c0_s42arms.tar.gz"
+}
 
 $wslCmd = @"
 set -euo pipefail
@@ -27,16 +45,17 @@ bash -n code/*.sh
 tar -czf .runtime/cloud_bundle/code_repo.tar.gz code README.md PROJECT_PLAN.md TEAM_COLLABORATION.md TASK_BOARD.md AGENTS.md COLAB_MONITORING.md
 
 echo "=== [1/3] Allocating Colab session '$Session' ($Gpu) ==="
-colab new $gpuFlag -s '$Session'
-colab url -s '$Session' || true
+colab $cfgFlag new $gpuFlag -s '$Session'
+colab $cfgFlag url -s '$Session' || true
 
 echo "=== [2/3] Uploading code_repo.tar.gz & cloud_data_bundle.tar.gz ==="
-colab upload -s '$Session' .runtime/cloud_bundle/code_repo.tar.gz /content/code_repo.tar.gz
-colab upload -s '$Session' .runtime/cloud_bundle/cloud_data_bundle.tar.gz /content/cloud_data_bundle.tar.gz
+colab $cfgFlag upload -s '$Session' .runtime/cloud_bundle/code_repo.tar.gz /content/code_repo.tar.gz
+colab $cfgFlag upload -s '$Session' .runtime/cloud_bundle/cloud_data_bundle.tar.gz /content/cloud_data_bundle.tar.gz
+$uploadSharedLine
 
 echo "=== [3/3] Starting detached remote runner ($Mode) ==="
-cat << 'PY' | colab exec -s '$Session'
-import os, subprocess
+cat << 'PY' | colab $cfgFlag exec -s '$Session'
+import json, os, subprocess
 if os.path.exists("/usr/bin/nvidia-smi") or os.path.exists("/bin/nvidia-smi"):
     try:
         print("GPU:", subprocess.check_output(["nvidia-smi", "--query-gpu=name,uuid,memory.total,compute_cap", "--format=csv,noheader"], text=True).strip())
@@ -44,9 +63,12 @@ if os.path.exists("/usr/bin/nvidia-smi") or os.path.exists("/bin/nvidia-smi"):
         pass
 os.makedirs("/content/grpo-math-posttraining", exist_ok=True)
 subprocess.run(["tar", "-xzf", "/content/code_repo.tar.gz", "-C", "/content/grpo-math-posttraining"], check=True)
+extra_args = json.loads('''$pyArgsJson''')
+cmd = ["bash", "/content/grpo-math-posttraining/code/colab_remote_runner.sh", "--mode", "$Mode"] + extra_args
+print("Launching command:", cmd)
 with open("/content/launcher_boot.log", "w") as lf:
     proc = subprocess.Popen(
-        ["bash", "/content/grpo-math-posttraining/code/colab_remote_runner.sh", "--mode", "$Mode"] + "$extraFlags".split(),
+        cmd,
         cwd="/content/grpo-math-posttraining",
         start_new_session=True,
         stdin=subprocess.DEVNULL,
@@ -65,7 +87,8 @@ if ($LASTEXITCODE -ne 0) { throw "Colab launch failed with exit code $LASTEXITCO
 if (Test-Path $LocalOutDir) { Remove-Item -Recurse -Force $LocalOutDir }
 New-Item -ItemType Directory -Force -Path $LocalOutDir | Out-Null
 
-$cmdLine = "C:\Windows\System32\wsl.exe -d Ubuntu-Colab -- bash $repoWsl/code/colab_local_watchdog.sh $Session $outWsl $MaxHours $PollSeconds"
+$cfgArgForWatchdog = if ($ColabConfigWsl) { " $ColabConfigWsl" } else { "" }
+$cmdLine = "C:\Windows\System32\wsl.exe -d Ubuntu-Colab -- bash $repoWsl/code/colab_local_watchdog.sh $Session $outWsl $MaxHours $PollSeconds$cfgArgForWatchdog"
 $si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
 $res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
     CommandLine = $cmdLine

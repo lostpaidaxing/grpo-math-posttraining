@@ -11,6 +11,13 @@ SESSION="${1:-}"
 LOCAL_OUT="${2:-}"
 MAX_HOURS="${3:-6}"
 POLL_SEC="${4:-45}"
+COLAB_CFG="${5:-${COLAB_CONFIG_FILE:-}}"
+
+COLAB_CMD=(colab)
+if [[ -n "${COLAB_CFG}" ]]; then
+    mkdir -p "$(dirname "${COLAB_CFG}")"
+    COLAB_CMD=(colab --config "${COLAB_CFG}")
+fi
 
 if [[ -z "${SESSION}" || -z "${LOCAL_OUT}" ]]; then
     echo "Usage: bash code/colab_local_watchdog.sh <session_name> <local_out_dir> [max_hours=6] [poll_sec=45]"
@@ -32,29 +39,29 @@ stop_vm_safely() {
     local reason="$1"
     log "Triggering automatic VM disconnect (reason=${reason}) for session '${SESSION}'..."
     for attempt in 1 2 3; do
-        if timeout -k 3 20 colab stop -s "${SESSION}" >> "${WLOG}" 2>&1; then
+        if timeout -k 3 20 "${COLAB_CMD[@]}" stop -s "${SESSION}" >> "${WLOG}" 2>&1; then
             log "colab stop -s '${SESSION}' succeeded on attempt ${attempt}."
             break
         fi
         sleep 3
     done
     local active_after
-    active_after="$(timeout -k 3 15 colab sessions 2>&1 || true)"
+    active_after="$(timeout -k 3 15 "${COLAB_CMD[@]}" sessions 2>&1 || true)"
     local usage_after
-    usage_after="$(timeout -k 3 15 colab usage 2>&1 || true)"
+    usage_after="$(timeout -k 3 15 "${COLAB_CMD[@]}" usage 2>&1 || true)"
     log "Post-stop sessions check: ${active_after}"
     log "Post-stop compute unit balance: ${usage_after}"
-    python3 - "${WSTATUS}" "${reason}" "${active_after}" "${usage_after}" <<'PY'
+    python3 - "${WSTATUS}" "${reason}" "${active_after}" "${usage_after}" "${SESSION}" <<'PY'
 import json, os, sys, time
-path, reason, sessions_txt, usage_txt = sys.argv[1:]
+path, reason, sessions_txt, usage_txt, session_name = sys.argv[1:]
 data = {}
 if os.path.isfile(path):
     try:
         data = json.loads(open(path, encoding="utf-8").read())
     except Exception:
         data = {}
-data["watchdog_state"] = ("STOPPED_VM" if "No active sessions" in sessions_txt and
-                          "Usage rate: 0.00/hr" in usage_txt else "CHECK_STOP")
+session_gone = ("No active sessions" in sessions_txt) or (f"[{session_name}]" not in sessions_txt)
+data["watchdog_state"] = ("STOPPED_VM" if session_gone else "CHECK_STOP")
 data["stop_reason"] = reason
 data["stopped_at_local"] = time.strftime("%Y-%m-%d %H:%M:%S")
 data["sessions_after_stop"] = sessions_txt.strip()
@@ -69,9 +76,9 @@ PY
 
 download_final_artifacts() {
     log "Downloading final logs & results archive from session '${SESSION}'..."
-    timeout -k 3 15 colab download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/remote_run_status.json" >> "${WLOG}" 2>&1 || true
-    timeout -k 3 25 colab download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/formal_suite.log" >> "${WLOG}" 2>&1 || true
-    if timeout -k 3 120 colab download -s "${SESSION}" /content/cloud_results_to_download.tar.gz "${LOCAL_OUT}/cloud_results_to_download.tar.gz" >> "${WLOG}" 2>&1; then
+    timeout -k 3 15 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/remote_run_status.json" >> "${WLOG}" 2>&1 || true
+    timeout -k 3 25 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/formal_suite.log" >> "${WLOG}" 2>&1 || true
+    if timeout -k 3 120 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/cloud_results_to_download.tar.gz "${LOCAL_OUT}/cloud_results_to_download.tar.gz" >> "${WLOG}" 2>&1; then
         log "Downloaded cloud_results_to_download.tar.gz ($(stat -c%s "${LOCAL_OUT}/cloud_results_to_download.tar.gz" 2>/dev/null || echo 0) bytes). Extracting..."
         tar -xzf "${LOCAL_OUT}/cloud_results_to_download.tar.gz" -C "${LOCAL_OUT}/extracted_results" >> "${WLOG}" 2>&1 || true
     else
@@ -93,7 +100,7 @@ while true; do
         exit 124
     fi
 
-    PROBE_OUT="$(cat <<'PY' | timeout -k 3 12 colab exec -s "${SESSION}" 2>>"${WLOG}"
+    PROBE_OUT="$(cat <<'PY' | timeout -k 3 12 "${COLAB_CMD[@]}" exec -s "${SESSION}" 2>>"${WLOG}"
 import glob, json, os, subprocess, time
 st = {}
 if os.path.isfile("/content/run_status.json"):
@@ -148,8 +155,8 @@ PY
 )"
 
     if [[ "${PROBE_OUT}" != *WATCHDOG_JSON_END* ]]; then
-        if timeout -k 3 12 colab download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/status_fallback.json" >>"${WLOG}" 2>&1; then
-            timeout -k 3 12 colab download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/fallback.log" >>"${WLOG}" 2>&1 || true
+        if timeout -k 3 12 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/status_fallback.json" >>"${WLOG}" 2>&1; then
+            timeout -k 3 12 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/fallback.log" >>"${WLOG}" 2>&1 || true
             PROBE_OUT="$(python3 - "${LOCAL_OUT}" <<'PY'
 import json, sys
 from pathlib import Path

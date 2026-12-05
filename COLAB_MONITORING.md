@@ -1,63 +1,85 @@
-# Google Colab 正式实验运行与 Codex 全权接管监督手册
+# Colab CLI 本机配置与多卡任务状态查询指南（供任意 Agent / 用户查阅）
 
-> 更新时间：2026-12-05 14:27（北京时间）  
-> 当前活跃会话：**`grpo-formal`**（Google Colab `NVIDIA L4 24GB`，`GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec`，SM89 原生 `BF16`）  
-> 费率与余额：**`2.73` 计算单元 / 小时**（当前余额约 `274.65` 单元，足够跑 >95 小时 L4）  
-> 当前接管负责人：**OpenAI Codex 桌面端会话**（`01a234ad-a85f-7b20-9012-d83df21b55b4`，Gemini 因额度即将触顶退出，全权移交 Codex 接管）
+> 更新时间：2026-12-05 16:52（北京时间）  
+> **重要铁律**：未收到用户明确查询指令时，任何 Agent **严禁循环轮询盯盘消耗额度**；防空转停机已由本机零 AI 额度的操作系统常驻脚本自动托管。
 
 ---
 
-## 1. 当前线上状态与本机自动断连守护（已实测有效）
+## 1. 本机 Colab CLI 环境与配置位置
 
-1. **正在运行的正式任务**：
-   - 会话名：`grpo-formal`（后端 ID：`gpu-l4-s-ass1a1-3g5iqbd29tdaz`，远端主控脚本 PID：`616`）。
-   - 执行入口：`/content/grpo-math-posttraining/code/colab_remote_runner.sh --mode formal --vllm-gpu-mem 0.42`（自动建 `uv venv --python 3.12`，装锁定版 `vllm==0.10.2` + `torch==2.8.0`，依次执行 `Phase C0.1` $\rightarrow$ `Phase C0.2` 基座 6 基准评测 $\rightarrow$ `Phase C1` 双种子 `42 / 73` 等预算 2M tokens 训练与评测 $\rightarrow$ `Phase C2` `Dr. GRPO` 消融）。
-   - **首轮 L4 `Phase C0.1` 实测标定记录**：已保存在 `results/research/2026-12-05-colab-l4-c0-parity-calibration.json`。实测 10,982 个 token 上 `vLLM 0.10.2`（`processed_logprobs` BF16）与 PyTorch `SDPA`（BF16）均值误差仅 `0.00886` nats（LoRA 同步后 `0.00791` nats），28 层 BF16 尾部 `P99` 为 `0.141` / `0.137` nats（严格小于 PPO `clip_eps=0.20` 边界 $|\ln(0.80)| = 0.2231$），共卡 Learner 峰值显存仅 `3,468 MiB`。因此 [code/run_cloud_suite.sh](code/run_cloud_suite.sh) 已标定双门控：`logp_diff_mean < 0.025` 且 `max_p99_logp_diff = 0.20`。
-2. **本机常驻自动回传 + 自动断连守护（零空转保障）**：
-   - 已通过 `Win32_Process.Create` 启动独立于 IDE 生命周期的常驻 Windows 进程 `wsl.exe`（Windows PID 见 `results/colab_formal/windows_watchdog_pid.txt`，当前为 **`15228`**），运行 [code/colab_local_watchdog.sh](code/colab_local_watchdog.sh)。
-   - 每 **45 秒**自动轮询远端并刷新本地文件；一旦远端变为 `COMPLETED` 或 `FAILED`（或超 8 小时硬上限），**45 秒内自动下载 `/content/cloud_results_to_download.tar.gz` 与完整日志到 `results/colab_formal/` 并立即执行 `colab stop -s grpo-formal` 断开计费**（该机制已在 14:19 首轮校准退出时实测验证：22 秒内自动回传并归零 `0.00/hr`）。
+官方 `google-colab-cli` 仅支持 Linux，本机通过 **E 盘独立 WSL2 发行版**运行（不占 C 盘）：
 
----
+| 配置项 | 本机路径 / 值 |
+|---|---|
+| **WSL2 发行版名称** | `Ubuntu-Colab`（Ubuntu 24.04 LTS） |
+| **WSL2 虚拟磁盘位置** | `E:\Workspace\wsl-ubuntu\rootfs\ext4.vhdx` |
+| **`colab` 可执行文件** | WSL 内 `/root/.local/bin/colab`（版本 `0.8.1`，由 `uv` 安装） |
+| **登录凭据与会话缓存** | WSL 内 `/root/.config/colab-cli/sessions.json` 及 `/root/.local/share/python_keyring/`（已登录算力账号，无需重复鉴权） |
+| **项目在 WSL 内的映射路径** | `/mnt/e/Workspace/grpo-math-posttraining`（对应 Windows `E:\Workspace\grpo-math-posttraining`） |
 
-## 2. 三条硬性铁律（Codex 接管期间必守）
-
-1. **跑完即断、严防空转**：任何时候任务结束或中止，必须确认 `colab sessions` 显示 `No active sessions found on server.` 且 `colab usage` 显示 `Usage rate: 0.00/hr`。
-2. **调试与训练严格分离（写代码/排错只用本地 CPU 或 Colab CPU/T4）**：
-   - 若线上运行遇到任何报错，守护进程会自动停掉 L4；**在定位修复完成前严禁直接重开 L4/A100 调试**！
-   - 改代码、跑单测一律在本机 CPU 执行；若需测 Colab 环境，只用 [code/launch_colab_with_watchdog.ps1](code/launch_colab_with_watchdog.ps1) 加 `-Gpu CPU -Mode smoke-cpu` 或 `-Gpu T4` 测试，测完自动断连，确认无误后再开 `-Gpu L4`（或 `A100`）跑正式训练。
-3. **E 盘铁律**：所有日志、增量产物与结果归档全部放在 `E:\Workspace\grpo-math-posttraining\results\colab_formal\`。
+*(注：若未来需切换 Google 账号，在 `wsl -d Ubuntu-Colab` 内执行 `export PATH="$HOME/.local/bin:$PATH" && colab logout && colab usage`，复制输出的 URL 到浏览器无痕窗口登录授权即可。)*
 
 ---
 
-## 3. Codex 监督与运维常用命令速查
+## 2. 当前租用的 GPU 实例与各自运行的任务
 
-### 3.1 零开销读取本机实时同步状态（首选）
+| 会话名 (`-s`) | 硬件规格与费率 | 当前承担的任务范围 | 本机实时同步目录（E 盘） | 本机自动断连守护进程 |
+|---|---|---|---|---|
+| **`grpo-formal`** | **NVIDIA L4 (24GB)**<br>`2.73` 单元/小时 | **`Seed 42` 主实验（`B / F / R / R_train_matched` 六套基准评测）** $\rightarrow$ 完赛后由远端接力脚本 `skip_s73_run_c2.py`（PID `39479`）自动跳过 `Seed 73`，直接跑同卡 **`Dr. GRPO` 消融与五臂配对统计** | `E:\Workspace\grpo-math-posttraining\results\colab_formal\` | Windows `wsl.exe` PID **`26176`**<br>（`windows_watchdog_pid.txt`，上限 14h，60s 轮询） |
+| **`job2`** | **NVIDIA A100 (40GB)**<br>`9.59` 单元/小时 | **独立跑完整套 `Seed 73`**（同卡 A100 `Phase C0` 基座评测 + `Seed 73` 探测建臂 + `F / R / R_train_matched` 训练与六套基准配对评测，跳过 `Dr. GRPO`） | `E:\Workspace\grpo-math-posttraining\results\colab_job2_seed73\` | Windows `wsl.exe` PID **`16708`**<br>（`windows_watchdog_pid.txt`，上限 5h，45s 轮询） |
+
+- **完赛自动断连机制**：每张卡跑完（`COMPLETED`）或报错退出（`FAILED`）后，对应守护进程会在 **45–60 秒内**自动将 `/content/cloud_results_to_download.tar.gz` 拉回各自 E 盘目录并解压至 `extracted_results/`，随即自动执行 `colab stop -s <会话名>` 释放该卡计费。
+
+---
+
+## 3. 如何快速查看进度（推荐顺序：先读本地同步文件，再按需连远端）
+
+### 方式 A：零延迟读取本地自动同步文件（PowerShell 直接运行，最推荐）
+
 ```powershell
+# 1. 一眼查看两张卡的守护状态、当前显存与已生成里程碑文件
 Get-Content E:\Workspace\grpo-math-posttraining\results\colab_formal\watchdog_status.json
-Get-Content E:\Workspace\grpo-math-posttraining\results\colab_formal\watchdog.log -Tail 20
-Get-Content E:\Workspace\grpo-math-posttraining\results\colab_formal\live_tail.log -Tail 40
-Get-Process -Id (Get-Content E:\Workspace\grpo-math-posttraining\results\colab_formal\windows_watchdog_pid.txt) -ErrorAction SilentlyContinue
-```
+Get-Content E:\Workspace\grpo-math-posttraining\results\colab_job2_seed73\watchdog_status.json
 
-### 3.2 通过 WSL `Ubuntu-Colab` 直接调用 `colab` CLI
+# 2. 查看两张卡最新同步的训练批次进度（最后 20 行关键训练日志）
+Get-Content E:\Workspace\grpo-math-posttraining\results\colab_formal\live_tail.log | Select-String -Pattern "^\[(F|R|DrGRPO|probe)\]|=== \[" | Select-Object -Last 20
+Get-Content E:\Workspace\grpo-math-posttraining\results\colab_job2_seed73\live_tail.log | Select-String -Pattern "^\[(F|R|DrGRPO|probe)\]|=== \[" | Select-Object -Last 20
+
+# 3. 检查两个本地自动断连守护进程是否存活（完赛停卡后进程会自动正常退出）
+Get-Process -Id 26176, 16708 -ErrorAction SilentlyContinue | Format-Table Id, ProcessName, StartTime
+```
+- **状态判读**：
+  - `watchdog_state == "MONITORING"` 且 `remote_state == "RUNNING"`：正在正常训练/评测；
+  - `watchdog_state == "STOPPED_VM"`：该卡任务已结束、结果已落盘至 `extracted_results\`，且远端 GPU 已自动断开停止计费。
+
+---
+
+### 方式 B：通过 `colab` CLI 直连 Google 服务器实时核查（PowerShell 调用 WSL）
+
 ```powershell
-# 查看当前活跃会话与算力消耗速率
+# 1. 查询当前账号下所有活跃租卡列表、实时扣费速率与剩余算力单元
 wsl -d Ubuntu-Colab -- bash -lc 'export PATH="$HOME/.local/bin:$PATH"; colab sessions; colab usage'
 
-# 直接查看远端最新 60 行训练日志与 L4 显存利用率
-wsl -d Ubuntu-Colab -- bash -lc 'export PATH="$HOME/.local/bin:$PATH"; echo "!tail -n 60 /content/formal_suite.log && nvidia-smi" | colab exec -s grpo-formal'
+# 2. 实时查看 1 号卡（L4: grpo-formal）末尾日志与 nvidia-smi
+wsl -d Ubuntu-Colab -- bash -lc 'export PATH="$HOME/.local/bin:$PATH"; echo "!tail -n 30 /content/formal_suite.log && nvidia-smi" | colab exec -s grpo-formal'
 
-# 如需重新一键开卡并自动挂载防空转守护进程：
-pwsh -NoProfile -File E:\Workspace\grpo-math-posttraining\code\launch_colab_with_watchdog.ps1 -Gpu L4 -Session grpo-formal -Mode formal -VllmGpuMem 0.42 -MaxHours 8 -PollSeconds 45
+# 3. 实时查看 2 号卡（A100: job2）末尾日志与 nvidia-smi
+wsl -d Ubuntu-Colab -- bash -lc 'export PATH="$HOME/.local/bin:$PATH"; echo "!tail -n 30 /content/formal_suite.log && nvidia-smi" | colab exec -s job2'
 ```
-
-- **Colab 浏览器实时查看同一实例 URL**（不新建实例）：
-  `https://colab.research.google.com/notebooks/empty.ipynb?dbu=%2Ftun%2Fm%2Fgpu-l4-s-ass1a1-3g5iqbd29tdaz#datalabBackendUrl=https://colab.research.google.com/tun/m/gpu-l4-s-ass1a1-3g5iqbd29tdaz`
 
 ---
 
-## 4. Codex 接管后的职责清单
+### 方式 C：浏览器网页直连查看（在已登录该算力账号的窗口打开，不会新建实例）
 
-1. **近期检查（前 10 分钟）**：读取 `results/colab_formal/watchdog_status.json` 与 `live_tail.log`，确认 `Phase C0.1` 放行通过并顺利进入 `Phase C0.2` 基座评测与 `Phase C1` 训练；确认守护进程正常刷新。
-2. **巡检与异常处理**：训练全程预计约 3.5–5.5 小时（总耗约 10–15 计算单元）。若中途发生异常停机，先读 `results/colab_formal/formal_suite.log` 在本地 CPU / Colab CPU 或 T4 排障修复，再调用 `launch_colab_with_watchdog.ps1` 重启或续跑。
-3. **完赛验收与归档**：当 `watchdog_status.json` 显示 `"watchdog_state": "STOPPED_VM"` 且 `"remote_state": "COMPLETED"` 时，核验：① `colab sessions` 已清零无空转；② `results/colab_formal/extracted_results/` 中 `iso_budget_audit.json`（`<= 2%`）、6 套基准 `paired_comparison.json`（含 `DrGRPO` 配对）与 SVG 曲线齐全有效；③ 更新 `code/resume-training.md` 与 `TASK_BOARD.md` 并推送 `origin/main`。
+- **1 号卡 `grpo-formal`（L4）**：`https://colab.research.google.com/notebooks/empty.ipynb?dbu=%2Ftun%2Fm%2Fgpu-l4-s-ass1a1-3g5iqbd29tdaz#datalabBackendUrl=https://colab.research.google.com/tun/m/gpu-l4-s-ass1a1-3g5iqbd29tdaz`
+- **2 号卡 `job2`（A100）**：`https://colab.research.google.com/notebooks/empty.ipynb?dbu=%2Ftun%2Fm%2Fgpu-a100-s-usc1b0-2p0alht4cdlzt#datalabBackendUrl=https://colab.research.google.com/tun/m/gpu-a100-s-usc1b0-2p0alht4cdlzt`
+
+---
+
+## 4. 异常处理与手动停卡兜底命令
+
+- **严禁在 L4 / A100 上直接改代码排错**：若某张卡报错（`remote_state == "FAILED"`，守护进程会自动停掉该卡），必须先在本机 CPU 或低成本 `-Gpu CPU` / `-Gpu T4` 环境验证修复后，再用 [code/launch_colab_with_watchdog.ps1](code/launch_colab_with_watchdog.ps1) 重开正式卡。
+- **如需人工强制提前停掉某张卡**（例如停掉 `job2`）：
+  ```powershell
+  wsl -d Ubuntu-Colab -- bash -lc 'export PATH="$HOME/.local/bin:$PATH"; colab stop -s job2; colab sessions; colab usage'
+  ```
