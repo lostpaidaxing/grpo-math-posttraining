@@ -1,5 +1,65 @@
 # 继续 GRPO 数学后训练
 
+## 租机前全量审计清零放行 · Codex 修复 (`155f976`) + Gemini 复核归档 · 2026-12-05 09:22（北京时间）
+
+- **租机结论**：**允许租机（2×RTX 4090 24GB 或 1×A100 80GB 正式实验放行）**。
+- **当前状态与 GPU**：全部 7 项 P1 与 4 项 P2（含 T3 二次边界反例与 Windows 单测原生析构冲突）已在提交 `155f976`（`Enforce pre-step parity, bind weight contents and protect formal evaluation`）中彻底清零，并通过本机 6GB 全链路复验 `results/t3_release/`。Codex 在完成代码提交与启动最终复验后于 08:41 触发 5 小时额度上限（13:18 恢复），最终校验、文档归档与远端推送由 Gemini 接力收尾。当前本机 Python / CUDA 进程数为 `0`，GPU 空闲（`1,439 / 6,144 MiB`）。
+
+### `155f976` 最后 4 项边界反例与原生退出码闭环证据（`results/t3_release/`）
+
+1. **P1 #2（非首批步前概率比门控严格前置）**：[train_grpo.py](train_grpo.py) 将 `strict_parity_threshold` 移入 `grpo_step_update` 内部、`optimizer.step()` **之前**（超门限立即 `optimizer.zero_grad(set_to_none=True)` 并抛异常）。[audit_t3_boundaries.py](audit_t3_boundaries.py) 在冷态与热态 Adam 双反例下实测：`step_calls == 0`、`parameters_equal == true`、`optimizer_equal == true`、`committed_state_and_cursor_equal == true`。
+2. **P1 #5（基座真实权重 SHA-256 绑定、离线 `cap` 上界与无清单配对拦截）**：[build_arms.py](build_arms.py) `model_fingerprint` 改为对全部 `.safetensors`/`.bin` 权重计算真实流式 SHA-256（`weight_file_sha256`）并接入 [train_grpo.py](train_grpo.py) `CONFIG_IDENTITY_KEYS` 与 [evaluate.py](evaluate.py) `eval_manifest.json`；同路径替换同尺寸不同内容权重时，`probe_rejected == true`、`eval_rejected == true`、`train_rejected == true`。离线重放拦截 `physical_tokens = 513 > cap = 512`（`rejected == true`）；无 `eval_manifest.json` 时 `run_paired_report` 拒绝输出正式配对（`unbound_rejected == true`）。
+3. **P1 #7（末行框后同行推翻/修正文本拦截）**：[math_grader.py](math_grader.py) `_last_box_is_final` 严格要求最后一个 `\boxed{...}` 闭合后仅允许空白与闭合标点（` \t\r\n.$\\])`）。反例 `Final Answer: \boxed{2} is incorrect; the answer is 3.\n` 实测 `find_earliest_text_stop(..., mode="boxed") == None` 且 `extract_strict_symbolic == (None, "box_not_final")`。
+4. **P2 #1（`infra_failure` 阻断正式配对统计）**：[evaluate.py](evaluate.py) `run_paired_report` 检测到任一臂存在 `infra_failure` 行时直接抛出 `ValueError` 要求重判后再配对（`infra_rejected == true`、`official_report_created == false`）。
+5. **Windows CPU 单测 `0xC0000005` 根因消除**：[test_pipeline_cpu.py](test_pipeline_cpu.py) 与 [test_stopping_and_grading.py](test_stopping_and_grading.py) 在导入 `torch` 前设置 `CUDA_VISIBLE_DEVICES=""` 与 `PYTORCH_NVML_BASED_CUDA_CHECK="1"`，避免 `nvdxgdmal64.dll` 卸载后触发延迟回调；整套单进程复跑 `exit=0`（见 `results/t3_release/test_pipeline_release.log` 与 `test_stopping_release.log`）。
+6. **全链路实卡复算通过**：对 `results/t3_release` 运行 `python -B code/audit_dryrun_preflight.py results/t3_release` 与 `python -B code/audit_t3_boundaries.py results/t3_release` 均以退出码 `0` 通过（探测 8 题物理与前缀均为 `8,519` tokens，`F`/`DrGRPO` 各完成 2 次真实 Adam 更新且 112 个导出张量逐一吻合，四臂评测 `infra_failures` 全 0，3 张 SVG XML 解析全有效）。
+
+### 租机后上云一键执行清单
+
+1. 在租用的 **2×RTX 4090 24GB** 或 **1×A100 80GB** 实例数据盘（如 `/root/autodl-tmp`）克隆本仓库 `main` 分支，并上传本机 `.runtime/cloud_bundle/cloud_data_bundle.tar.gz`（`3.11 MB`，SHA-256 `ec9a8d39d5aa93384073694b5d15360efd5e375d946f04437e89328bae9cffdc`）。
+2. 运行环境引导与权重/数据 SHA-256 双重校验：
+   `bash code/cloud_bootstrap.sh /path/to/cloud_data_bundle.tar.gz [--with-7b]`
+3. 启动正式实验套件（第一步 `Phase C0.1` 自动实机验收 Linux/vLLM 0.10.2 零步概率一致性、LoRA 同步与物理 GPU UUID 隔离）：
+   `bash code/run_cloud_suite.sh --topology dual-4090`（或 `--topology single-a100`）
+
+## T3 独立终审 · Codex · 2026-12-04
+
+**租机暂缓，GPU 已交回 Gemini 协调。** 审查对象为 `fd0da3b`，交接基线为 `5369577`。原有 11 项中，P1 #2、#5、#7 和 P2 #1 仍有可复现反例。12 月 4 日 22:52（北京时间）确认本机 Python、torchrun、vLLM 进程为 0，整卡读数为 1,328 / 6,144 MiB。下一棒由 Gemini 处理训练门控与训练恢复，Claude 处理探测与评测恢复、末行判分和配对统计。[释放记录](../results/dryrun_v2/gpu_release.json)
+
+| 原审计项 | 本轮结果与证据 | 复验条件 |
+|---|---|---|
+| P1 #1 逐行停止与成本 | 本机通过。独立钩住 HF 合并停止条件，每个解码步给此前仍活跃的行计 1，逐条核对探测、训练及评测。自然 EOS 计一次，提前完成行的后续 PAD 计零。 | 保留逐行旁路计数与生产前缀、实耗的交叉检查。 |
+| P1 #2 概率分布与步前门控 | **待修。** 温度、top-k、首批零方差门控和云端 C0 顺序已修。严格模式 CPU 双批反例中，首批全错且校验通过；次批出现混合奖励并注入 0.12 的旧概率偏差。训练器先执行 Adam，参数最大变化约 1e-5，随后才抛出 0.05 门限异常。异常发生在本批状态落盘前。见 `train_grpo.py` 的 `grpo_step_update` 与调用后的严格检查。 | 用同一反例断言异常时本批 optimizer.step 调用数为 0，参数、优化器状态与已提交游标均与步前一致。 |
+| P1 #3 GPU 拓扑与进程 | 本地可测项通过。检查了继承掩码、越界、非 daemon、握手超时和 worker 异常回传。云端第一阶段读取两端 UUID，运行 adapter 扰动校验和 learner 反向显存测量。 | 实际双 4090 的 UUID 隔离、A100 共卡峰值及 vLLM 同步仍须在对应机器 C0.1 留证。 |
+| P1 #4 权重与数据包完整性 | 通过。独立流式复算 31 个文件，权重目录清单中 0.5B、1.5B、7B 各 9、9、13 个文件，合计 19,341,374,598 字节。归档 3,259,817 字节，14 个成员逐个与解包源文件及受控清单一致。前一交接所述 29.3 GB 与这 31 个文件的字节和有出入。 | 整包摘要、各模型字节数见 [完整性证据](../results/dryrun_v2/integrity.json)。 |
+| P1 #5 恢复与来源绑定 | **待修。** 在同一目录重存尺寸相同、内容不同的有效 Qwen 权重，SHA-256 已变，探测与评测共用的 `model_fingerprint` 完全相同；真实训练入口也成功续载了旧 LoRA 状态。另用本轮真实探测记录将一行实耗从 512 改为 513，`verify_offline_rollouts(..., cap=512)` 仍接受全部 32 条。仅比较入口也能对缺少两臂 manifest 的预测输出正式配对值。日志孤行截断及候选顺序检查已修。 | 绑定实际基座权重摘要，超界成本或无来源的正式配对须拒绝；复用同一路径替换权重后，三个恢复入口均须拒绝旧结果。 |
+| P1 #6 预算与匹配节点 | 本地通过。检查了跨目标前后节点的导出时点，执行云端脚本原文中的预算判定。F 总量 1,000、训练 800 时，R 总量 980、匹配节点 784 正好 2% 可通过；总量 979、匹配节点 783 或缺少节点分别被拒绝。零更新下限亦有单独反例。 | 正式种子保留两种实耗、节点权重和真实更新数。 |
+| P1 #7 末框与 adapter 校验 | **待修。** 正文中间框及缺失 adapter 已有拦截，但一行 `Final Answer: \boxed{2} is incorrect; the answer is 3.` 仍触发 `boxed_line`，判分提取 `2`。见 `math_grader.py` 的 `_last_box_is_final`、`extract_strict_symbolic`。 | 末行框后的实义文本须参与判定；此例必须同时通过“不会误停”和“不会将 2 判为严格答案”两项检查。 |
+| P2 #1 超时、配对与窗口 | **待修。** 共享截止时间、逐题剩余窗口、物理长度、唯一 ID 和大样本二项检验已覆盖。构造同题 B 正确、F 判分超时，摘要记了 1 次基础设施失败，正式 McNemar 仍给 B 记 1 胜。见 `evaluate.py` 的 `summarize_benchmark` 与 `run_paired_report`。 | 对受影响的严格或宽松标签重判，或阻断相应正式统计并列出原因与有效配对数。 |
+| P2 #2 权重导出、重载与版本 | 本地可测项通过。CPU 验证 full 目录、full 与 LoRA 的 trainable .pt 张量还原；实卡按 PEFT 目录重载 F/R/DrGRPO。脚本已锁 torch、transformers、PEFT、vLLM，vLLM 训练限制为 LoRA。 | 锁定版本的 Linux/vLLM 真机启动与热载入由 C0.1 验收。 |
+| P2 #3 SVG | 通过。直接对绘图器产出的 3 个 SVG 做 XML 解析，另复核了含特殊字符的图例。 | 证据包保存原图。 |
+| P2 #4 冷启动复建与消融 | 通过。空临时目录仅放包内文件与冻结脚本，重新生成的 manifest 与基线逐字段一致，干净母池 11,636 题，候选 3,735 题。本轮分别复算 DrGRPO−F、DrGRPO−B。 | 复建日志、消融配对与其余逐题结果随证据归档。 |
+
+### 6GB 独立彩排
+
+RTX 3060 Laptop，Qwen2.5-Math-1.5B，HF/NF4，LoRA rank 8，种子 42。探测 8 题 × 4 条，生成上限 512，获得 1 个严格混合组和 1 个同层随机题。F、DrGRPO 各观察 6 批，R 观察 2 批。五万 token 是各臂名义上限，本次按批数结束，两臂实际支出不同。
+
+| 臂 | 训练实耗 | 含探测实际总量 | Adam 更新 | 独立检查导出权重 |
+|---|---:|---:|---:|---|
+| F | 3,677 | 12,196 | 2 | 112 个张量与状态逐一相同，401,408 个 LoRA B 元素非零 |
+| R | 963 | 963 | 0 | 112 个张量吻合，LoRA B 全零 |
+| DrGRPO | 3,713 | 12,232 | 2 | 112 个张量吻合，401,408 个 LoRA B 元素非零 |
+
+探测的实耗与前缀均为 8,519。F 第 5、6 批的梯度范数分别为 0.10957、0.07103，DrGRPO 为 0.00771、0.00681。三臂首批零步概率差 P99 分别为 F 0.09652、R 0.13563、DrGRPO 0.09652；本机 NF4 以非严格模式完成彩排，正式 BF16 门限仍为 0.05。
+
+四臂各评两套基准的前 8 题，共 64 条预测，逐条实耗均与独立观测相符，基础设施失败数为 0。MATH-500 严格口径四臂均为 5/8，宽松口径 B、F、R、DrGRPO 依次为 6、5、6、5 题；DAPO-dev 两种口径四臂均为 0/8。对两套题、两种口径、五组臂对的 20 份比较复算了胜负数、10,000 次 bootstrap 区间和精确 McNemar p 值，均与生产报告一致。本轮未观察到严格准确率提升。
+
+T1 CPU 套件退出 0，两个 Bash 文件分别通过语法检查。T2 整套脚本在本机 Windows 进程中曾发生原生访问冲突（退出码 `0xC0000005`）；记录到前 6 个用例逐个通过，另 3 个在独立进程中各自退出 0。原因尚未定位。[54 个原始记录、日志和图的压缩包](../results/dryrun_v2/audit_traces.tar.gz) · [软件版本、压缩包大小与 SHA-256](../results/dryrun_v2/archive_manifest.json)
+
+仅凭仓库证据重放时，将上述压缩包解至空目录，如 `results/t3_unpack`，从仓库根目录运行 `python -B code/audit_dryrun_preflight.py results/t3_unpack`。本轮已从压缩包实际重放，生成的 JSON 与本机原始记录复算结果逐字段相同。
+
+复现本机全流程可从仓库根目录运行 `./code/run_t3_rehearsal.ps1`，默认输出到新的 `results/dryrun_v2_replay/`。已有逐条记录可用 `python -B code/audit_dryrun_preflight.py results/dryrun_v2` 复算；保留训练状态的本机可运行 `python -B code/audit_t3_boundaries.py results/dryrun_v2` 重现反例、门限控制和 checkpoint 核验。[逐项反例](../results/dryrun_v2/review_cases.json) · [独立复算](../results/dryrun_v2/independent_recount.json)
+
 ## T1 + T2 全量修复封板交接 · Antigravity -> Codex 终审放行 · 2026-12-04 22:26（北京时间）
 
 - **当前负责人**：**Codex**（桌面会话 `01a234ad-a85f-7b20-9012-d83df21b55b4`，负责模块组 3 终审与 `results/dryrun_v2/` 独立验收）。

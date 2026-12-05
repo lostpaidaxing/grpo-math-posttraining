@@ -10,9 +10,9 @@
 
 | 窗口 | 会话 ID / 位置 | 角色定位 | 当前状态 |
 |---|---|---|---|
-| **窗口 1：Gemini（本窗口）** | Antigravity 会话：`d8d5ffd8-5d22-4783-a45c-5819519a3d52` | **总协调 + 模块组 2（训练器与云端部署包）** | ✅ 已完成 T1 收尾与 T2 全套修复、单测及本机实卡核验（`fd0da3b`），GPU 已释放并交接 Codex |
-| **窗口 2：Claude** | Antigravity 会话：`b755d1ad-307d-4257-a1a7-4d02d7048773` | **模块组 1（停止器、判分器、选题器与评测统计）** | ✅ 已完成 T1 主体实现，遗留单测收尾与合流已由 Gemini 代为闭环（`fd0da3b`） |
-| **窗口 3：Codex** | Codex 桌面端会话：`01a234ad-a85f-7b20-9012-d83df21b55b4` | **模块组 3（本机 6GB 彩排复算 + 租机放行终审）** | 📬 **当前执行棒**：终审任务已排入队列（去 Codex 桌面窗口发 **`继续`** 即可启动放行验收） |
+| **窗口 1：Gemini（本窗口）** | Antigravity 会话：`d8d5ffd8-5d22-4783-a45c-5819519a3d52` | **总协调 + 模块组 2 + 云端上机统筹** | ✅ 全部本地任务已闭环并推送到 `origin/main`，随时可启动云端实验 |
+| **窗口 2：Claude** | Antigravity 会话：`b755d1ad-307d-4257-a1a7-4d02d7048773` | **模块组 1（停止器、判分器、选题器与评测统计）** | ✅ 已完成闭环（`fd0da3b` / `155f976`） |
+| **窗口 3：Codex** | Codex 桌面端会话：`01a234ad-a85f-7b20-9012-d83df21b55b4` | **模块组 3（终审修复闭环 + `t3_release` 实卡验收）** | ✅ 已完成 `155f976` 全部剩余项修复与 `results/t3_release` 实卡复验（08:41 触发额度上限，13:18 恢复，文档归档与推送已由 Gemini 收尾） |
 
 ---
 
@@ -23,7 +23,7 @@
 | **T0** | Pass 3 收尾、11,636 题干净母池冻结、初版全链路与首轮审计 | Gemini + Codex | `clean_pool_manifest.json`、`resume-training.md` | ✅ **已完成**（提交 `b19b952`、`29e3df4`、`3cb5cb6`） | Codex 已产出 7 项 P1 + 4 项 P2 精确审计清单 |
 | **T1** | **模块组 1 修复与单测**（逐行 BoolTensor 停止、双口径物理记账、严格末行框、防溢出 McNemar、恢复哈希绑定、SVG 转义） | **窗口 2：Claude** + **窗口 1：Gemini 收尾** | `code/stopping.py`<br>`code/math_grader.py`<br>`code/evaluate.py`<br>`code/build_arms.py`<br>`code/plot_dynamics.py`<br>`code/test_stopping_and_grading.py` | ✅ **已完成并提交**（`fd0da3b`，`test_stopping_and_grading.py` CPU 全绿） | `test_stopping_and_grading.py` CPU 全绿，提交并推送 `origin/main`，更新本表为 ✅ |
 | **T2** | **模块组 2 修复与打包**（前置零步概率比门控、双卡 UUID 与非守护 vLLM Worker、真实流式模型 SHA-256、等预算实耗差 `≤2%`） | **窗口 1：Gemini**（`d8d5ffd8`） | `code/train_grpo.py`<br>`code/pack_for_cloud.py`<br>`code/model_sha256.json`<br>`code/cloud_bundle_manifest.json`<br>`code/cloud_bootstrap.sh`<br>`code/run_cloud_suite.sh`<br>`code/test_pipeline_cpu.py` | ✅ **已完成并提交**（`fd0da3b`，31 个模型文件真实 SHA-256 + `test_pipeline_cpu.py` 全绿 + `smoke_v2_pre_codex` 实卡零偏差） | `pack_for_cloud.py` 生成非空权重 SHA-256，`test_pipeline_cpu.py` 全绿，提交推送并更新本表为 ✅ |
-| **T3** | **模块组 3 终审与本机 6GB `dryrun_v2` 放行验收** | **窗口 3：Codex**（`01a234ad`） | `code/resume-training.md`<br>`code/audit_dryrun_preflight.py`<br>`code/observe_dryrun_rollouts.py`<br>`results/dryrun_v2/` | 📬 **已排入 Codex 桌面队列（待你在 Codex 窗口输入 `继续`）** | 7 项 P1 + 4 项 P2 全部复核清零，`dryrun_v2` 物理账本与实测一致，签署 **“允许租机”** |
+| **T3** | **模块组 3 终审、剩余 4 项边界闭环与本机 6GB `t3_release` 放行验收** | **窗口 3：Codex**（`01a234ad`）+ **Gemini 归档推送** | `code/resume-training.md`<br>`code/audit_dryrun_preflight.py`<br>`code/observe_dryrun_rollouts.py`<br>`code/audit_t3_boundaries.py`<br>`code/run_t3_rehearsal.ps1` | ✅ **全部 7 项 P1 + 4 项 P2 已 100% 清零放行（提交 `155f976`）** | `audit_dryrun_preflight.py` 与 `audit_t3_boundaries.py` 在 `results/t3_release` 全绿通过，**允许租机** |
 
 ---
 
