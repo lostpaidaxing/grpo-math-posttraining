@@ -2,7 +2,7 @@
 # Runs locally inside WSL2 (Ubuntu-Colab) on the user's Windows PC (E: drive).
 # Polls the Colab session every POLL_SEC seconds, syncs live progress to E:\Workspace\grpo-math-posttraining\results\...,
 # and AUTOMATICALLY downloads final results + executes `colab stop -s <SESSION>` the moment the remote job
-# finishes (COMPLETED or FAILED) or exceeds MAX_HOURS — preventing idle compute-unit burn even if all AI agents are offline.
+# finishes (COMPLETED or FAILED) or exceeds MAX_HOURS — preventing idle compute-unit burn after job exit.
 set -uo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"

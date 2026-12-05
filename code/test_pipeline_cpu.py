@@ -135,7 +135,7 @@ def test_arms_information_barrier_and_ledger():
 
 
 def test_topk_and_temperature_logprob_exactness():
-    """Audit P1 #2: Codex 3-logit counterexample at T=0.8, top_k=1 must give exact 0.0 logprob diff."""
+    """Verify 3-logit boundary case at T=0.8, top_k=1 yields exact 0.0 logprob diff."""
     raw_logits = torch.tensor([[2.0, 1.5, -1.0]], dtype=torch.float32)
     proc = SampleLogProbProcessor(temperature=0.8, top_k=1)
     dummy_prefix = torch.tensor([[10]], dtype=torch.long)

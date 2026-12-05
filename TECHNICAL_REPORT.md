@@ -41,7 +41,7 @@
 
 ### 2.3 `vLLM 0.10.2` 与 PyTorch `BF16` 步前概率比门禁
 
-在 `vllm_worker.py` 与 `train_grpo.py` 中统一温度与 `top_k` 变换（启用 `logprobs_mode="processed_logprobs"`），并在 `Phase C0` 及每个训练臂第 0 步 `optimizer.step()` **之前**强制校核 `vLLM` 旧策略对数概率与 Learner `BF16 SDPA` 前向重算偏差：
+在 [train_grpo.py](code/train_grpo.py) 的 `vLLM` 采样子进程与 Learner 前向计算中统一温度与 `top_k` 变换（启用 `logprobs_mode="processed_logprobs"`），并在 `Phase C0` 及每个训练臂第 0 步 `optimizer.step()` **之前**强制校核 `vLLM` 旧策略对数概率与 Learner `BF16 SDPA` 前向重算偏差：
 
 | 会话 / 硬件 | 基座校核 tokens | Base `logp_diff_mean` | Base `P99` | LoRA 同步校核 tokens | LoRA `logp_diff_mean` | LoRA `P99` | 非有限值 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -150,12 +150,13 @@
 在本地已保存两个云端回传目录的前提下，可随时脱离 GPU 独立复核全部账本、哈希、统计区间与曲线文件：
 
 ~~~powershell
+$projectPython = 'python'  # 或本地虚拟环境解释器路径
 $env:CUDA_VISIBLE_DEVICES = ""
 $env:PYTORCH_NVML_BASED_CUDA_CHECK = "1"
 $env:PYTHONPATH = "$PWD\.runtime\python311"
 $env:TEMP = "$PWD\.runtime\tmp"
 $env:TMP = $env:TEMP
-E:\AnacondaData\envs\pytorch-cuda\python.exe -B code\verify_formal_p5.py
-E:\AnacondaData\envs\pytorch-cuda\python.exe -B code\test_stopping_and_grading.py
-E:\AnacondaData\envs\pytorch-cuda\python.exe -B code\test_pipeline_cpu.py
+& $projectPython -B code\verify_formal_p5.py
+& $projectPython -B code\test_stopping_and_grading.py
+& $projectPython -B code\test_pipeline_cpu.py
 ~~~

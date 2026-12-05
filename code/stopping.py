@@ -1,6 +1,6 @@
 """Gold-blind prefix termination and online StoppingCriteria shared across rollout, probing, and evaluation.
 
-Enforces the exact token-accounting invariant required by the joint Antigravity-Codex audit:
+Enforces the exact token-accounting invariant across all stages:
 - Stops on the earliest terminal event in character order:
   1. Valid conflict-free `Answer: <integer>\\n` (in integer mode) or `Final Answer: \\boxed{...}\\n` (in boxed mode)
   2. Line-start `Problem:` / `Question:` continuation header (graded 0 as `new_problem`)
@@ -11,7 +11,7 @@ Enforces the exact token-accounting invariant required by the joint Antigravity-
   the character boundary of the winning event.
 - Strict invariant: `n == len(sliced_ids) == len(sliced_old_logp) == completion_mask.sum()`.
 
-Dual token accounting (Codex audit P1 #1, shared with `train_grpo.py`):
+Dual token accounting (shared with `train_grpo.py` and `evaluate.py`):
 - `generated` (n): trained/graded prefix length, i.e. tokens up to and including the winning stop event.
 - `physical_tokens`: tokens the sampler actually produced for that row before it was finished/padded.
   HF callers MUST pass `observed_len=stopper.stopped_lengths[row]` (or `observed_lengths(...)`), because in

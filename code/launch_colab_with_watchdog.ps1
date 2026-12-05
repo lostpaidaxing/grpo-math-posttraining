@@ -42,7 +42,7 @@ export PATH="`$HOME/.local/bin:`$PATH"
 cd '$repoWsl'
 sed -i 's/\r$//' code/*.sh
 bash -n code/*.sh
-tar -czf .runtime/cloud_bundle/code_repo.tar.gz code README.md PROJECT_PLAN.md TEAM_COLLABORATION.md TASK_BOARD.md AGENTS.md COLAB_MONITORING.md
+tar -czf .runtime/cloud_bundle/code_repo.tar.gz code README.md PROJECT_PLAN.md TECHNICAL_REPORT.md
 
 echo "=== [1/3] Allocating Colab session '$Session' ($Gpu) ==="
 colab $cfgFlag new $gpuFlag -s '$Session'
