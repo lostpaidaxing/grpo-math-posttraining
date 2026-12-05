@@ -1,0 +1,6 @@
+# Data processing, tokenization, and symbolic grading dependencies
+# (Cloud GPU training environment with torch==2.8.0 and vllm==0.10.2 is provisioned via scripts/cloud/cloud_bootstrap.sh)
+pyarrow==25.0.0
+tokenizers==0.22.2
+ijson==3.4.0.post0
+math-verify==0.9.0
