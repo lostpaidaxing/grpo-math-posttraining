@@ -152,6 +152,9 @@
 ~~~powershell
 $env:CUDA_VISIBLE_DEVICES = ""
 $env:PYTORCH_NVML_BASED_CUDA_CHECK = "1"
+$env:PYTHONPATH = "$PWD\.runtime\python311"
+$env:TEMP = "$PWD\.runtime\tmp"
+$env:TMP = $env:TEMP
 E:\AnacondaData\envs\pytorch-cuda\python.exe -B code\verify_formal_p5.py
 E:\AnacondaData\envs\pytorch-cuda\python.exe -B code\test_stopping_and_grading.py
 E:\AnacondaData\envs\pytorch-cuda\python.exe -B code\test_pipeline_cpu.py
