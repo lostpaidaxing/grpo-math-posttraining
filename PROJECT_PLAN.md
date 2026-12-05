@@ -1,6 +1,6 @@
 # GRPO 数学后训练项目计划
 
-2026-12-03，北京时间。当前阶段为实验设计与基座探测。主要估计量是同一 Qwen2.5-Math-1.5B 基座、同一总生成预算下，按目标模型答题结果筛题相对分层随机选题的 MATH-500 逐题准确率差（百分点）。随机臂能把节省的探测预算用于训练。即使筛选无收益，完整的配对实验也能回答研究问题。
+2026-12-05 更新，北京时间。当前阶段为 **P4 云端双卡（Colab L4 + A100）正式配对实验运行中**（P0–P3 及租机前红队终审已全部闭环）。主要估计量是同一 `Qwen2.5-Math-1.5B` Base 基座、同一总物理生成预算（`2,000,000` tokens/臂）下，按目标模型答题结果筛题（`Arm F`，扣除离线探测成本 $C_{\text{probe}}$）相对分层配额盲抽随机题（`Arm R`）的 **MATH-500** 逐题准确率差（百分点），并同步汇报同训练量节点 `R_train_matched` 与 `Dr. GRPO` 算法消融。即使筛选净收益为零或负，受控等预算配对实验也能给出明确机制拆解。
 
 ## 1　起点与证据等级
 
@@ -72,11 +72,11 @@
 |优先级/状态|下一步与可检查的完成条件|
 |---|---|
 |P0 已完成|资产和进程盘点、论文核查、同题复判；保留旧探测文件。README 链到本计划及研究记录。|
-|P1 主池首审完成|12,805 题逐条核对原件，隔离 197 个近邻训练 ID，新增 40 个整数和 8 个表达式用例。新探测按配置哈希落盘。真实回答分层复判及阈值以下的漏检抽查待做，扩展训练源启用前另审。|
-|P2 待做|完成 32 题 1K/2K 长度与显存实测、独立复判并扩到 128；若任一臂连续 32 个训练组全同奖励，暂停扩池，查格式、难度与截断，必要时从共享的合规示例提示或共享小规模冷启动重启。|
-|P3 待做|1.5B QLoRA 从有限非零梯度到至少 2 次真实参数更新，重载后核对同题 logits、步号与下一组 ID；若不可行，记录 OOM 层位和 0.5B 冒烟结果，主假设仍待测。|
-|P4 待做|按测速锁定总预算、输出档、配额及种子。先完成一对 B/R/F；每个训练臂目标至少 10 次非零更新，若达不到，保留等预算结果并标为低信号试验。保存同口径开发曲线与可比 checkpoint，再扩种子。|
-|P5 待做|协议冻结后完成逐题终测、配对区间、token/卡时账及可重复报告。独立脚本重算奖励、准确率与差值。|
+|P1 已完成|12,805 题逐条核对原件，经二次词干归一化检索累计隔离 783 道跨集近邻/歧义/控制字符题，冻结 11,636 道干净母池与 3,735 道探测候选（`clean_pool_manifest.json`）；全量 1,919 道终测题与 386 道开发题通过 `math-verify==0.9.0` 零失败校验。|
+|P2 已完成|完成模板与停止器实测消融，锁定 1-shot 补全模板 + 同源逐行前缀停止（生成开销降 80.6%，截断 0/8）；通过停止器、判分边界与双层物理记账全套单测。|
+|P3 已完成|本机 6 GB 显存 1.5B QLoRA 真实更新与确定性重放通过；云端 `vLLM 0.10.2` + `BF16` LoRA 双后端通过 Codex 两轮 11 项 + T3 终审 4 项边界反例核验（commit `155f976` / `63d90ad`），并在 Colab L4 真机完成 `Phase C0` 概率比标定（`mean=0.0089`、`P99=0.141` nats）。|
+|P4 运行中|锁定正式每臂总预算 `2,000,000` tokens、输出上限 `1,024`、`G=4`、`T=0.8`。当前在 Colab `grpo-formal`（L4：`Seed 42` 全套 + `Phase C2 Dr. GRPO`）与 `job2`（A100-40GB：`Seed 73` 全套）双卡独立并行训练，本机 OS 守护进程负责完赛自动拉取结果并 `colab stop` 退卡。|
+|P5 待收尾|双卡自动回传完成后，运行独立复核脚本重算五套终测集逐题准确率、10,000 次配对 Bootstrap 置信区间、精确 McNemar 检验、token/卡时总账与动态对比曲线，产出最终技术报告。|
 
 训练 checkpoint 拟按 run/预算节点原子落盘，含基座与 adapter 身份、优化器、scaler、步数、RNG、数据游标、消耗 token 计数和环境版本。轮次开始先检查训练 PID、GPU、最后完整 checkpoint 与配置散列，避免重复更新。每轮在 results/research 写日期、问题、来源、命令、原始输出入口、已完成与最高下一步；额度及唤醒由现有脚本维护。[续跑指令](code/resume-training.md)
 
@@ -99,3 +99,9 @@
 1. **Pass 3 收尾与母池二次冻结。** 本机补完 4 道长尾输入压测（`tail-stress.json`，长度 248–485，共 11,563 token）与双进程确定性重放（`deterministic-update-pair.json`）。对 11,713 题池做 50 对高相似未命中 + 50 对随机抽检，在 `0.677–0.700` 区间检出 5 对因 LaTeX 分隔符与答案改写后缀稀释余弦而漏网的同源题（含 `amc23-0025`）。新增词干归一化与带常数一元组检索后额外隔离 77 题，合计隔离 **783** 题，版本化冻结于 [clean_pool_manifest.json](code/clean_pool_manifest.json)（正式训练母池 **11,636** 题，探测候选 **3,735** 题）。
 2. **同源在线停止与模板实测对照。** 实现与 gold 无关的逐 token 前缀终止器 [stopping.py](code/stopping.py)，统一覆盖首个合规 `Answer: <integer>\n`、行首续题 `Problem:`/`Question:`、自然 EOS 与上限截断，并严格校验 `n == len(ids) == len(old_logp)`。在同一批 8 道 DAPO 开发题上实测三种模板：1-shot 补全模板配合在线停止仅耗 **1,266** token（较 Pass 3 的 6,529 降 80.6%），截断 `0/8`，可解析 `4/8`，严格与宽松正确均为 `1/8`；而 `<|im_start|>` 对话模板在未 SFT 基座上 `6/8` 触顶（耗 >7,100 token）。因此主实验锁定 1-shot 补全模板 + 在线前缀停止。
 3. **五套基准符号验证与等预算训练管线。** 全量核验五套终测集（1,919 题）及开发集（386 题）标准答案在 `math-verify==0.9.0`（`no_fallback`）下零解析失败。完成信息物理隔离的母池选题器 [build_arms.py](code/build_arms.py)、带每题独立进程超时的评测与配对统计管线 [evaluate.py](code/evaluate.py)、支持本地 HF 与云端双 4090 / 单 A100 vLLM 后端的 [train_grpo.py](code/train_grpo.py)（含零步概率比门控、`R_train_matched` 同训练量里程碑、`grpo`/`dr_grpo` 切换）以及 3.09 MB 云端数据包脚本 [pack_for_cloud.py](code/pack_for_cloud.py) 与 [run_cloud_suite.sh](code/run_cloud_suite.sh)。待 Codex 完成本轮代码审计与本机端到端微型彩排后即可租用云服务器启动正式实验。
+
+## 11　租机放行终审闭环与 Colab L4 + A100 双卡正式实验（2026-12-05）
+
+1. **红队代码终审清零与防篡改指纹固化。** 针对租机前双 Agent 交叉审计检出的全部 11 项 P1/P2 问题与 4 项 T3 边界反例（commit `fd0da3b`、`5369577`、`155f976`、`63d90ad`）完成代码级闭环：（a）`stopping.py` 对单次追加跨多行的 chunk 逐行扫描并精确区分训练有效前缀 `generated` 与引擎真实开销 `physical_tokens`；（b）`grpo_step_update` 将 `step 0` 的 `vLLM` vs PyTorch `old_logp` 偏差门禁严格前置到首次 `optimizer.step()` 之前；（c）`evaluate.py` 强制绑定基座真实权重文件（`*.safetensors`）SHA-256，拦截未登记臂与离线 `cap` 超上限评测，并对 `infra_failure > 0` 的结果阻断正式配对 McNemar 检验；（d）`math_grader.py` 拒绝 `\boxed{...}` 闭合后仍追加非空白矛盾文本的回答。全量 31 个模型文件与 14 个数据清单的真实 64 位 SHA-256 固化于 [model_sha256.json](code/model_sha256.json) 与 [cloud_bundle_manifest.json](code/cloud_bundle_manifest.json)，通过 `audit_dryrun_preflight.py` 与 `audit_t3_boundaries.py` 验收，签发正式租机许可。
+2. **Colab Python 3.12 隔离与真机 `Phase C0` 概率比标定。** 针对 2026 Colab 托管镜像默认 `Python 3.13` 无 `numpy==1.26.4` 预编译轮子的问题，在 [cloud_bootstrap.sh](code/cloud_bootstrap.sh) 与 [run_cloud_suite.sh](code/run_cloud_suite.sh) 中统一采用 `uv venv --python 3.12` 构建独立虚拟环境。在 NVIDIA L4 真机上对 `Qwen2.5-Math-1.5B` 实测 `vLLM 0.10.2` 与 PyTorch `SDPA` `BF16` 的逐 token 对数概率偏差（[标定报告](results/research/2026-12-05-colab-l4-c0-parity-calibration.json)）：Base 阶段 `10,982` tokens 均值差 `0.00886` nats、`P99 = 0.14098` nats；非零 LoRA 同步后 `10,663` tokens 均值差 `0.00791` nats、`P99 = 0.13675` nats，全部 `nonfinite_count = 0`，且 `P99` 严格位于 PPO 裁剪半径 `clip_eps = 0.20`（$|\ln 0.80| \approx 0.2231$ nats）以内，同卡共驻训练器峰值显存仅 `3,468 MiB`。据此锁定云端自动放行双门禁：`logp_diff_mean < 0.025` 且 `max_p99_logp_diff <= 0.20`。
+3. **无跨卡混杂的双会话按种子并行架构与自动退卡机制。** 遵循“每个随机种子内部的 `B / F / R / R_train_matched` 必须在同一张物理 GPU 上闭环完成”的统计纯净性原则，将多任务拆分为两个完全自包含的 Google Colab 会话并行推进：（a）会话 `grpo-formal`（`NVIDIA L4 24GB`）执行 `Seed 42` 全套探测、训练、终测及接力运行 `Phase C2 (Dr. GRPO)` 消融（实测 `Seed 42` 探测耗 $C_{\text{probe}} = 385{,}860$ tokens，筛得 `54` 道混合难度题，`train_F` 已 100% 完赛且批准确率由初段 `6.2%–12.5%` 升至后段 `50%–71.9%`，正推进 `train_R` 后半程）；（b）会话 `job2`（`NVIDIA A100-SXM4-40GB`）独立执行 `Seed 73` 全套（含 A100 本机 `eval_15b_base`、探测、训练与终测，`train_F` 已过半程）。两个会话均挂载本机 Windows OS 级后台看门狗（[colab_local_watchdog.sh](code/colab_local_watchdog.sh)），一旦检测到远端 `RUN_COMPLETE` / `RUN_FAILED` 立即拉取全量实验产物并调用 `colab stop` 自动释放算力，全程无需 AI 轮询值守（运维规范见 [COLAB_MONITORING.md](COLAB_MONITORING.md)）。
