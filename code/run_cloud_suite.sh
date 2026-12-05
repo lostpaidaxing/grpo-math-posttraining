@@ -18,6 +18,7 @@ TARGET_MIXED=256
 SEEDS="42 73"
 MIN_UPDATES=2
 OUT_ROOT_OVERRIDE=""
+VLLM_MEM_OVERRIDE=""
 WITH_7B=0
 
 while [[ $# -gt 0 ]]; do
@@ -29,6 +30,7 @@ while [[ $# -gt 0 ]]; do
         --seeds) SEEDS="$2"; shift 2 ;;
         --min-updates) MIN_UPDATES="$2"; shift 2 ;;
         --out-root) OUT_ROOT_OVERRIDE="$2"; shift 2 ;;
+        --vllm-gpu-mem) VLLM_MEM_OVERRIDE="$2"; shift 2 ;;
         --with-7b) WITH_7B=1; shift 1 ;;
         *) echo "Unknown flag: $1"; exit 1 ;;
     esac
@@ -40,10 +42,16 @@ export PYTHONPATH="${REPO_ROOT}/code"
 export PYTHONUTF8=1
 export PYTHONDONTWRITEBYTECODE=1
 
-WORK_DISK="${CLOUD_WORK_ROOT:-/root/autodl-tmp}"
-if [[ ! -d "${WORK_DISK}" ]]; then
+if [[ -n "${CLOUD_WORK_ROOT:-}" ]]; then
+    WORK_DISK="${CLOUD_WORK_ROOT}"
+elif [[ -n "${COLAB_RELEASE_TAG:-}" || -d "/content" ]]; then
+    WORK_DISK="/content/grpo_work"
+elif [[ -d "/root/autodl-tmp" ]]; then
+    WORK_DISK="/root/autodl-tmp"
+else
     WORK_DISK="${REPO_ROOT}/.runtime"
 fi
+mkdir -p "${WORK_DISK}/tmp" "${WORK_DISK}/cache/hf"
 export TMPDIR="${WORK_DISK}/tmp"
 export HF_HOME="${WORK_DISK}/cache/hf"
 export HF_HUB_OFFLINE=1
@@ -72,6 +80,9 @@ elif [[ "${TOPOLOGY}" == "single-a100" ]]; then
 else
     echo "Unsupported --topology ${TOPOLOGY} (expected dual-4090 or single-a100)"
     exit 1
+fi
+if [[ -n "${VLLM_MEM_OVERRIDE}" ]]; then
+    VLLM_MEM="${VLLM_MEM_OVERRIDE}"
 fi
 
 # Resolve single-GPU visible mask safely against any inherited scheduler CUDA_VISIBLE_DEVICES

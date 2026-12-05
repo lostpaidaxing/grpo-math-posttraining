@@ -20,9 +20,19 @@ if [[ ! -f "${REPO_ROOT}/code/cloud_bundle_manifest.json" || ! -f "${REPO_ROOT}/
     exit 1
 fi
 
-# Auto-detect AutoDL data disk (/root/autodl-tmp) so system disk (/) never fills up
-WORK_DISK="${CLOUD_WORK_ROOT:-/root/autodl-tmp}"
-if [[ ! -d "${WORK_DISK}" ]]; then
+# Auto-detect Colab (/content) or AutoDL (/root/autodl-tmp) so system disk never fills up
+IS_COLAB=0
+if [[ -n "${COLAB_RELEASE_TAG:-}" || -d "/content" ]]; then
+    IS_COLAB=1
+fi
+
+if [[ -n "${CLOUD_WORK_ROOT:-}" ]]; then
+    WORK_DISK="${CLOUD_WORK_ROOT}"
+elif [[ "${IS_COLAB}" -eq 1 ]]; then
+    WORK_DISK="/content/grpo_work"
+elif [[ -d "/root/autodl-tmp" ]]; then
+    WORK_DISK="/root/autodl-tmp"
+else
     WORK_DISK="${REPO_ROOT}/.runtime"
 fi
 mkdir -p "${WORK_DISK}/cache/pip" "${WORK_DISK}/cache/hf" "${WORK_DISK}/tmp" "${WORK_DISK}/models"
@@ -30,9 +40,16 @@ mkdir -p "${WORK_DISK}/cache/pip" "${WORK_DISK}/cache/hf" "${WORK_DISK}/tmp" "${
 export TMPDIR="${WORK_DISK}/tmp"
 export PIP_CACHE_DIR="${WORK_DISK}/cache/pip"
 export HF_HOME="${WORK_DISK}/cache/hf"
-export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
+if [[ "${IS_COLAB}" -eq 1 ]]; then
+    export HF_ENDPOINT="${HF_ENDPOINT:-https://huggingface.co}"
+    PIP_INDEX="${PIP_INDEX_URL:-https://pypi.org/simple}"
+else
+    export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
+    PIP_INDEX="${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}"
+fi
 export PYTHONUTF8=1
 export PYTHONDONTWRITEBYTECODE=1
+echo "Environment: IS_COLAB=${IS_COLAB}, WORK_DISK=${WORK_DISK}, HF_ENDPOINT=${HF_ENDPOINT}, PIP_INDEX=${PIP_INDEX}"
 
 echo "[1/4] Verifying cloud_data_bundle.tar.gz & extracted files against code/cloud_bundle_manifest.json..."
 PYTHONPATH="${REPO_ROOT}/code" python3 -B - "${BUNDLE_PATH}" "${REPO_ROOT}" <<'PY'
@@ -63,7 +80,7 @@ PY
 
 echo "[2/4] Installing pinned Python dependencies (vLLM 0.10.2 w/ processed_logprobs, PEFT 0.17.1, Math-Verify 0.9.0)..."
 python3 -m pip install --upgrade pip -q
-python3 -m pip install -i https://pypi.tuna.tsinghua.edu.cn/simple \
+python3 -m pip install -i "${PIP_INDEX}" \
     "torch==2.8.0" \
     "vllm==0.10.2" \
     "transformers==4.57.6" \
