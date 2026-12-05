@@ -21,7 +21,7 @@ mkdir -p "${LOCAL_OUT}" "${LOCAL_OUT}/extracted_results"
 WLOG="${LOCAL_OUT}/watchdog.log"
 WSTATUS="${LOCAL_OUT}/watchdog_status.json"
 LIVE_TAIL="${LOCAL_OUT}/live_tail.log"
-START_TS="$(date +%s)"
+START_TS="${WATCHDOG_START_TS:-$(date +%s)}"
 MAX_SEC=$(( MAX_HOURS * 3600 ))
 
 log() {
@@ -32,16 +32,16 @@ stop_vm_safely() {
     local reason="$1"
     log "Triggering automatic VM disconnect (reason=${reason}) for session '${SESSION}'..."
     for attempt in 1 2 3; do
-        if colab stop -s "${SESSION}" >> "${WLOG}" 2>&1; then
+        if timeout -k 3 20 colab stop -s "${SESSION}" >> "${WLOG}" 2>&1; then
             log "colab stop -s '${SESSION}' succeeded on attempt ${attempt}."
             break
         fi
         sleep 3
     done
     local active_after
-    active_after="$(colab sessions 2>&1 || true)"
+    active_after="$(timeout -k 3 15 colab sessions 2>&1 || true)"
     local usage_after
-    usage_after="$(colab usage 2>&1 || true)"
+    usage_after="$(timeout -k 3 15 colab usage 2>&1 || true)"
     log "Post-stop sessions check: ${active_after}"
     log "Post-stop compute unit balance: ${usage_after}"
     python3 - "${WSTATUS}" "${reason}" "${active_after}" "${usage_after}" <<'PY'
@@ -53,7 +53,8 @@ if os.path.isfile(path):
         data = json.loads(open(path, encoding="utf-8").read())
     except Exception:
         data = {}
-data["watchdog_state"] = "STOPPED_VM"
+data["watchdog_state"] = ("STOPPED_VM" if "No active sessions" in sessions_txt and
+                          "Usage rate: 0.00/hr" in usage_txt else "CHECK_STOP")
 data["stop_reason"] = reason
 data["stopped_at_local"] = time.strftime("%Y-%m-%d %H:%M:%S")
 data["sessions_after_stop"] = sessions_txt.strip()
@@ -68,9 +69,9 @@ PY
 
 download_final_artifacts() {
     log "Downloading final logs & results archive from session '${SESSION}'..."
-    colab download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/remote_run_status.json" >> "${WLOG}" 2>&1 || true
-    colab download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/formal_suite.log" >> "${WLOG}" 2>&1 || true
-    if colab download -s "${SESSION}" /content/cloud_results_to_download.tar.gz "${LOCAL_OUT}/cloud_results_to_download.tar.gz" >> "${WLOG}" 2>&1; then
+    timeout -k 3 15 colab download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/remote_run_status.json" >> "${WLOG}" 2>&1 || true
+    timeout -k 3 25 colab download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/formal_suite.log" >> "${WLOG}" 2>&1 || true
+    if timeout -k 3 120 colab download -s "${SESSION}" /content/cloud_results_to_download.tar.gz "${LOCAL_OUT}/cloud_results_to_download.tar.gz" >> "${WLOG}" 2>&1; then
         log "Downloaded cloud_results_to_download.tar.gz ($(stat -c%s "${LOCAL_OUT}/cloud_results_to_download.tar.gz" 2>/dev/null || echo 0) bytes). Extracting..."
         tar -xzf "${LOCAL_OUT}/cloud_results_to_download.tar.gz" -C "${LOCAL_OUT}/extracted_results" >> "${WLOG}" 2>&1 || true
     else
@@ -92,7 +93,7 @@ while true; do
         exit 124
     fi
 
-    PROBE_OUT="$(cat <<'PY' | colab exec -s "${SESSION}" 2>>"${WLOG}"
+    PROBE_OUT="$(cat <<'PY' | timeout -k 3 12 colab exec -s "${SESSION}" 2>>"${WLOG}"
 import glob, json, os, subprocess, time
 st = {}
 if os.path.isfile("/content/run_status.json"):
@@ -146,6 +147,28 @@ print("WATCHDOG_JSON_END")
 PY
 )"
 
+    if [[ "${PROBE_OUT}" != *WATCHDOG_JSON_END* ]]; then
+        if timeout -k 3 12 colab download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/status_fallback.json" >>"${WLOG}" 2>&1; then
+            timeout -k 3 12 colab download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/fallback.log" >>"${WLOG}" 2>&1 || true
+            PROBE_OUT="$(python3 - "${LOCAL_OUT}" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+state = json.loads((root/"status_fallback.json").read_text())
+log = root/"fallback.log"
+tail = ""
+if log.exists():
+    with log.open("rb") as f:
+        f.seek(max(0, log.stat().st_size - 16000))
+        tail = "\n".join(f.read().decode(errors="replace").splitlines()[-40:])
+print("WATCHDOG_JSON_BEGIN")
+print(json.dumps(dict(remote_status=state, pid=state.get("pid"), pid_alive=None,
+                      gpu=None, tail=tail, milestones_found=[], milestone_count=None)))
+print("WATCHDOG_JSON_END")
+PY
+)"
+        fi
+    fi
     PARSED="$(python3 - "${PROBE_OUT}" "${WSTATUS}" "${LIVE_TAIL}" "${ELAPSED}" "${SESSION}" <<'PY'
 import json, os, sys, time
 raw, wstatus_path, tail_path, elapsed, session = sys.argv[1:]
@@ -157,7 +180,7 @@ tail = blob.pop("tail", "")
 with open(tail_path, "w", encoding="utf-8") as fh:
     fh.write(tail)
 remote_state = (blob.get("remote_status") or {}).get("state", "UNKNOWN")
-pid_alive = bool(blob.get("pid_alive"))
+pid_alive = blob.get("pid_alive")
 record = {
     "watchdog_state": "MONITORING",
     "session": session,
@@ -178,7 +201,7 @@ with open(tmp, "w", encoding="utf-8") as fh:
 os.replace(tmp, wstatus_path)
 if remote_state in ("COMPLETED", "FAILED"):
     print(f"TERMINAL:{remote_state}")
-elif remote_state == "RUNNING" and not pid_alive:
+elif remote_state == "RUNNING" and pid_alive is False:
     print("DEAD_PID")
 else:
     print(f"ALIVE:{remote_state}:gpu={blob.get('gpu')}:milestones={blob.get('milestone_count')}")
@@ -212,5 +235,6 @@ PY
         log "${PARSED}"
     fi
 
-    sleep "${POLL_SEC}"
+    remaining=$((POLL_SEC - ($(date +%s) - NOW_TS)))
+    if (( remaining > 0 )); then sleep "${remaining}"; fi
 done
