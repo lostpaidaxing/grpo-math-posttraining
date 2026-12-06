@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "label": "F",
+  "backend": "vllm",
+  "precision": "bf16",
+  "base_model": {
+    "path": "/content/grpo_work/models/Qwen/Qwen2.5-Math-1.5B",
+    "repo_key": "Qwen/Qwen2.5-Math-1.5B",
+    "revision": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "small_file_sha256": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "weight_file_sha256": {
+      "model.safetensors": "f7aa8d665ab44d3b461bed742fe93cdcedc15d2e31e50dc372c126e6f720857b"
+    }
+  },
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/seed_73/train_F/checkpoint-final",
+    "kind": "peft_dir",
+    "sha256": "bbd367d7a36d87abd0711dd470a222bfeeccff1145a1a7ec35e6a3f63bf71918"
+  },
+  "decoding": "greedy",
+  "cap": 1024,
+  "max_context": 4096,
+  "batch_size": null,
+  "stopping_sha256": "57375dfdee7acbc365c64b62028d2b12b96c348179d1ee53293f790a515eb4af",
+  "grader_sha256": "adaa247f6f91fffd9069a36e622a0e1c1c8a5f477243725468bb114a9143748c",
+  "answers_sha256": "9621c38fa3a01cd93f577b54502203d47fbfd3e158792f3509943fb760e3d44c",
+  "benchmarks": {
+    "math500": {
+      "data_sha256": "79d90897140fb2ae8067dcc7f129cc56a48bee2cf654b21cb061d019846d5807",
+      "ids_sha256": "3a8ae61e701c26eba25c357d82b08803f0d5d71d312646c3386a9506ccb12be9",
+      "count": 500,
+      "mode": "boxed",
+      "template_sha256": "9c613bdf75a085a03477bd410285eafebf26b3ad7e88c83fb3261e9cf226830b"
+    },
+    "aime24": {
+      "data_sha256": "421acb96d5a4a40217b4dde7fb435f4e68875fcbe2fcb0868dd5a21aaf4b00e4",
+      "ids_sha256": "ce7ef062dc3fcdbb28e58837bcbe156e05d0190bb38053d6507560be89701836",
+      "count": 30,
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "aime25": {
+      "data_sha256": "c644f7e43e66f98c1b00c542b87f9c587485991110223fba4481576d35670851",
+      "ids_sha256": "f614fb6969feb5c9d6159b8cdc81d732d1a344663ea56d4370ebd77cec85d36c",
+      "count": 30,
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "amc23": {
+      "data_sha256": "27582ae17dd75157e6b94d9f63654389dee4fb2289e522a88729555a08c63624",
+      "ids_sha256": "a20ed687a5b183df010de8701ba3d500704738ae932405e19414b0712d16ef46",
+      "count": 40,
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "gsm8k": {
+      "data_sha256": "c3018d73f6bed2f1de5ade7f4a66811360828fcbfefde1b0fbbf4a6b2939a937",
+      "ids_sha256": "6a7acf22d313e0470a8bfd7268a4ef91c1777bc066f54525964a37eb75f54998",
+      "count": 1319,
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "dapo_dev": {
+      "data_sha256": "a1f840757d70145f15199b35562d2b7e8a693ef4315a484d48cf1a6d3c24ccf2",
+      "ids_sha256": "ad9b94a6131842cede2c6d03eaed5ca711309ad37e19d19b2142205aa20f8ce9",
+      "count": 386,
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    }
+  }
+}

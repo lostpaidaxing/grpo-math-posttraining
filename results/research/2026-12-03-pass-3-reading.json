@@ -1,0 +1,10 @@
+{
+  "scope": "cal-00.json, first four questions in prompt-length order, all four 2048-cap responses per question",
+  "method": "Assistant reading of the answer attributable to the original question, using raw output and source gold. Unfinished rework with no committed final answer is scored incorrect. Diagnostics only, not blind or independently double-rated.",
+  "rows": [
+    {"id_prefix":"dapo-d7c42ac1","read_answers":["10","4","3","5"],"notes":"Sample 2 answers 3 to the original question before generating a new problem."},
+    {"id_prefix":"dapo-965182a2","read_answers":["7","7","7","7"],"notes":"Sample 0 has the required line. Samples 1 and 2 use final boxes. Sample 3 states the integer in prose."},
+    {"id_prefix":"dapo-4e8f2d03","read_answers":[null,"8","30",null],"notes":"Sample 0 denies valid triples. Sample 2 ends in the equation 11 + 10 + 9 = 30. Sample 3 is cut off mid-sum."},
+    {"id_prefix":"dapo-dceb69ae","read_answers":[null,null,"5","1344"],"notes":"Sample 1 reopens its calculation after a boxed 75 and hits the cap. Sample 3 commits to boxed 1344."}
+  ]
+}

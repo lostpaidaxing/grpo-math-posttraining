@@ -1,0 +1,1445 @@
+{
+  "train": 12419,
+  "held": 2305,
+  "versions": {
+    "pyarrow": "25.0.0",
+    "scikit-learn": "1.9.0"
+  },
+  "sha256": {
+    "data/processed/rl/dapo_en_train_pool.jsonl": "6378b7309b9a436f5876450009b95127cb277fbb7b00833399c8da52f1d98ebc",
+    "data/processed/rl/dapo_en_dev.jsonl": "a1f840757d70145f15199b35562d2b7e8a693ef4315a484d48cf1a6d3c24ccf2",
+    "data/processed/eval/aime24.jsonl": "421acb96d5a4a40217b4dde7fb435f4e68875fcbe2fcb0868dd5a21aaf4b00e4",
+    "data/processed/eval/aime25.jsonl": "c644f7e43e66f98c1b00c542b87f9c587485991110223fba4481576d35670851",
+    "data/processed/eval/amc23.jsonl": "27582ae17dd75157e6b94d9f63654389dee4fb2289e522a88729555a08c63624",
+    "data/processed/eval/gsm8k.jsonl": "c3018d73f6bed2f1de5ade7f4a66811360828fcbfefde1b0fbbf4a6b2939a937",
+    "data/processed/eval/math500.jsonl": "79d90897140fb2ae8067dcc7f129cc56a48bee2cf654b21cb061d019846d5807",
+    "data/raw/open-r1/DAPO-Math-17k-Processed/all/train-00000-of-00001.parquet": "94ee2f742411118f8fe79fbcb4cdec661f7ac7bbd83808a55c6437623fbfed3a",
+    "results/difficulty_rollouts_3c7bc03dfb7c.jsonl": "fee26610886d5d0ea9712e5f9825d344df5b43aa2c7ccb2c0d502d4116117112",
+    "results/difficulty_rollouts_4e67940f8909.jsonl": "8dba4a3ea6c80cf51dc8f1bef0ca07fa6a19f7f5066fe40640fe78125089b1b3"
+  },
+  "fidelity": {
+    "identical": 12805
+  },
+  "removed_wrappers": [],
+  "wrapper_types": 0,
+  "repeatability": {
+    "difficulty_probe": {
+      "legacy": {
+        "first_two_vs_last_two": {
+          "0,1": 10,
+          "0,0": 494,
+          "1,0": 6,
+          "0,2": 1,
+          "1,1": 1
+        },
+        "statuses": {
+          "historical": 2048
+        },
+        "stop_by_correct": {
+          "cap_0": 1767,
+          "cap_1": 5,
+          "eos_0": 261,
+          "eos_1": 15
+        }
+      },
+      "final_line": {
+        "first_two_vs_last_two": {
+          "0,0": 507,
+          "0,1": 4,
+          "1,0": 1
+        },
+        "statuses": {
+          "missing_final_line": 2009,
+          "parsed": 22,
+          "invalid_integer": 10,
+          "new_problem": 6,
+          "possibly_cut_integer": 1
+        },
+        "stop_by_correct": {
+          "cap_0": 1772,
+          "eos_0": 271,
+          "eos_1": 5
+        }
+      }
+    },
+    "difficulty_calibration": {
+      "legacy": {
+        "first_two_vs_last_two": {
+          "1,1": 3,
+          "0,0": 109,
+          "1,0": 4,
+          "0,1": 11,
+          "0,2": 1
+        },
+        "statuses": {
+          "historical": 512
+        },
+        "stop_by_correct": {
+          "cap_0": 317,
+          "eos_1": 17,
+          "cap_1": 6,
+          "eos_0": 172
+        }
+      },
+      "final_line": {
+        "first_two_vs_last_two": {
+          "0,0": 127,
+          "0,1": 1
+        },
+        "statuses": {
+          "missing_final_line": 493,
+          "parsed": 11,
+          "invalid_integer": 3,
+          "new_problem": 5
+        },
+        "stop_by_correct": {
+          "cap_0": 323,
+          "eos_0": 188,
+          "eos_1": 1
+        }
+      }
+    }
+  },
+  "cosine_min": 0.72,
+  "pairs": [
+    {
+      "train": "dapo-2e707c01-cc72-4596-8d2f-6f0ddb50d1b8",
+      "held": "math500-0416",
+      "score": 1.0
+    },
+    {
+      "train": "dapo-5d1aedaf-3955-48e9-9109-d645627743cc",
+      "held": "dapo-19a2f9db-5090-4259-a463-1523bd00d90b",
+      "score": 1.0
+    },
+    {
+      "train": "dapo-623eb0da-d5cd-407a-b08a-e6984a6f6ea5",
+      "held": "math500-0416",
+      "score": 1.0
+    },
+    {
+      "train": "dapo-ae08a984-87e9-40ab-b08e-7ff70ca197cb",
+      "held": "math500-0090",
+      "score": 1.0
+    },
+    {
+      "train": "dapo-caeb2b36-e1b7-400d-b28f-77dd258114a5",
+      "held": "dapo-19a2f9db-5090-4259-a463-1523bd00d90b",
+      "score": 1.0
+    },
+    {
+      "train": "dapo-c3c30301-9f6e-4b37-bff5-b0c2dc51e96d",
+      "held": "dapo-90f321fd-a442-46e7-9fd5-3e8b8d83be7c",
+      "score": 0.996201
+    },
+    {
+      "train": "dapo-3785599a-fc9e-435a-9395-91c9cd8734db",
+      "held": "dapo-3fe181a7-24a4-49b4-8f50-89e2aa22504c",
+      "score": 0.991884
+    },
+    {
+      "train": "dapo-2a7b6f4f-5daf-4ee4-b3ac-0730a4f468a4",
+      "held": "dapo-a14ebab3-e0df-4146-aabb-f4cdbf44a6bd",
+      "score": 0.99111
+    },
+    {
+      "train": "dapo-bb3ce4f9-299a-4324-9764-c8e1063b55a5",
+      "held": "dapo-b2471a26-405a-4a29-af32-f8f600d9a548",
+      "score": 0.988916
+    },
+    {
+      "train": "dapo-a620b4f9-4cbe-4240-9cb9-e341969f788c",
+      "held": "dapo-a4169e24-0d5b-4e4f-9385-4698c3feea23",
+      "score": 0.988657
+    },
+    {
+      "train": "dapo-09578081-a87d-429d-be45-42dbac847a4f",
+      "held": "dapo-8b3ca3ca-a12f-4ad5-b3bd-7b544530eef0",
+      "score": 0.988363
+    },
+    {
+      "train": "dapo-06948ad0-892e-4093-ab62-c6c1b742ba6c",
+      "held": "math500-0090",
+      "score": 0.988082
+    },
+    {
+      "train": "dapo-a5c3b35c-3e52-45a5-93b2-9a8bcb76cc09",
+      "held": "math500-0090",
+      "score": 0.988082
+    },
+    {
+      "train": "dapo-d2bc86f2-0e1c-489a-9224-44f2c33bbf28",
+      "held": "math500-0090",
+      "score": 0.988082
+    },
+    {
+      "train": "dapo-fa15cefb-ad92-480c-87de-95a82d76fae5",
+      "held": "dapo-a01caad0-b8ea-4559-b225-9d989eaf3b28",
+      "score": 0.987248
+    },
+    {
+      "train": "dapo-7c869920-abd6-4413-a0ad-cbd6ae088042",
+      "held": "dapo-5b44d5a8-8c6b-4659-824e-a0d7dcda4bd2",
+      "score": 0.986555
+    },
+    {
+      "train": "dapo-61ff4709-d733-46cb-a3eb-3a45f318fd67",
+      "held": "dapo-af48aa57-ed0d-463a-88d0-957eaf62dcbb",
+      "score": 0.985241
+    },
+    {
+      "train": "dapo-7eda10cf-df84-4450-95f6-9cb175efe3c9",
+      "held": "math500-0239",
+      "score": 0.979627
+    },
+    {
+      "train": "dapo-b43e8a50-3090-47fb-bda6-d10f767f8f70",
+      "held": "dapo-98bb80ec-0f02-4801-87cd-627cdc873211",
+      "score": 0.97874
+    },
+    {
+      "train": "dapo-ee4ccdb6-7a84-4a65-bbc7-e186849bdbed",
+      "held": "dapo-263dd033-d636-4c26-b6b8-396519113929",
+      "score": 0.977362
+    },
+    {
+      "train": "dapo-aad31baa-7596-4450-8fff-c473cb2b97fe",
+      "held": "dapo-cc96e1dd-4e61-4fd6-a2b1-701521471e87",
+      "score": 0.975455
+    },
+    {
+      "train": "dapo-1653ee27-05d2-49ea-b9fb-3cdd58a05730",
+      "held": "math500-0416",
+      "score": 0.973646
+    },
+    {
+      "train": "dapo-09578081-a87d-429d-be45-42dbac847a4f",
+      "held": "dapo-48f5656d-a476-4726-b504-0a2b77dff027",
+      "score": 0.973616
+    },
+    {
+      "train": "dapo-c4140479-ee2e-42df-986a-93eca5ca5f8e",
+      "held": "dapo-2cc88b07-e54d-4f3e-9845-778bc5e4d8c2",
+      "score": 0.972543
+    },
+    {
+      "train": "dapo-5b8fd727-b176-4e42-9b3d-f43f4510941c",
+      "held": "math500-0416",
+      "score": 0.971263
+    },
+    {
+      "train": "dapo-fdd233bd-aac3-4a53-ac01-3ad401e27da2",
+      "held": "math500-0392",
+      "score": 0.970719
+    },
+    {
+      "train": "dapo-7a2ffca2-216e-4c1a-a40d-eda1f57379ff",
+      "held": "dapo-ec0be3e8-cb53-4556-8e1b-714f6cc954b7",
+      "score": 0.96862
+    },
+    {
+      "train": "dapo-42fd6882-55cf-463c-9fcf-484af643c2cd",
+      "held": "dapo-c2b5cf4b-79af-4c11-a4f2-f9c33fbdd3db",
+      "score": 0.968611
+    },
+    {
+      "train": "dapo-e2d82cfd-d3ca-4e5d-85e3-07e326964635",
+      "held": "dapo-826063d7-ab70-4c27-9ac0-e54ecc9236d6",
+      "score": 0.96592
+    },
+    {
+      "train": "dapo-bb108cf3-7ccc-45b5-88ee-a37fce8f6cbe",
+      "held": "math500-0407",
+      "score": 0.965443
+    },
+    {
+      "train": "dapo-c35b4e87-5902-493f-a658-822627d0a26b",
+      "held": "math500-0269",
+      "score": 0.965034
+    },
+    {
+      "train": "dapo-a12b50e7-c7e4-4a80-9398-8c60921341d8",
+      "held": "dapo-090e2dcc-5ec7-408f-a7d2-9efeb5a08f06",
+      "score": 0.963606
+    },
+    {
+      "train": "dapo-02a88e6f-6085-4387-8530-97e244515879",
+      "held": "dapo-737087d9-6b6b-43a1-91f0-f14685c948e1",
+      "score": 0.961172
+    },
+    {
+      "train": "dapo-691f74fb-bc4d-48b8-bcef-0faf9483486a",
+      "held": "math500-0416",
+      "score": 0.961147
+    },
+    {
+      "train": "dapo-47463276-5d75-437f-adb4-04a5da40afee",
+      "held": "dapo-31c433a5-bcd1-4cd3-8465-15a0f8013ecd",
+      "score": 0.960964
+    },
+    {
+      "train": "dapo-8044ce42-37f3-43b5-9123-d3177fa3bbba",
+      "held": "dapo-62a71aa5-fb4a-4621-bb73-9edb9d84522d",
+      "score": 0.959547
+    },
+    {
+      "train": "dapo-28163743-5416-4d50-95dc-4ff71965d1ad",
+      "held": "math500-0416",
+      "score": 0.957329
+    },
+    {
+      "train": "dapo-af481c44-ed4e-452f-acd3-f0e793962406",
+      "held": "math500-0416",
+      "score": 0.957329
+    },
+    {
+      "train": "dapo-12f6442e-f79f-408c-a636-53862cb0df81",
+      "held": "dapo-7bcca28e-e6cf-4816-b70d-94e06f77a142",
+      "score": 0.957236
+    },
+    {
+      "train": "dapo-0afdae4e-2e85-4b13-8e37-537ac5e4e135",
+      "held": "math500-0416",
+      "score": 0.955674
+    },
+    {
+      "train": "dapo-4681dff5-5ceb-4969-ad11-56ec55ace491",
+      "held": "math500-0416",
+      "score": 0.955674
+    },
+    {
+      "train": "dapo-70bcc280-65bb-4a42-a57e-81282270fc9e",
+      "held": "math500-0312",
+      "score": 0.953986
+    },
+    {
+      "train": "dapo-ef1f4ab2-61bf-4be9-b10e-061a7314515e",
+      "held": "dapo-a4169e24-0d5b-4e4f-9385-4698c3feea23",
+      "score": 0.95393
+    },
+    {
+      "train": "dapo-34212085-a68a-4af2-b2b0-2a1835d3f9a3",
+      "held": "dapo-a9981bc0-a832-42b8-af35-b8919adeaf8e",
+      "score": 0.952135
+    },
+    {
+      "train": "dapo-1938e6e4-51b2-4d1e-9fb0-257ca40dc232",
+      "held": "dapo-84703352-11b3-40ba-ad6a-2314ff6ebc47",
+      "score": 0.951682
+    },
+    {
+      "train": "dapo-a74f3ba3-c5dd-4e1b-8e11-cb9755d8f1db",
+      "held": "dapo-c40108e9-2928-4ab7-b4d1-25fb6f5a0f93",
+      "score": 0.951571
+    },
+    {
+      "train": "dapo-20156795-889e-4351-b9ac-19b16876d8e6",
+      "held": "math500-0090",
+      "score": 0.951142
+    },
+    {
+      "train": "dapo-89a7a7c2-d3bc-4bc2-afa0-b2705c55c2f7",
+      "held": "dapo-69a3dee4-545c-4004-8e4f-f885d3e9bae8",
+      "score": 0.950031
+    },
+    {
+      "train": "dapo-10104cb0-fd5f-4fef-9f11-7c91a31fef77",
+      "held": "math500-0475",
+      "score": 0.948836
+    },
+    {
+      "train": "dapo-73911982-0e3c-4c7b-b2d8-86d663268707",
+      "held": "dapo-f7343650-99cb-4f63-88f8-fd26a2f19f2b",
+      "score": 0.948014
+    },
+    {
+      "train": "dapo-07f5b71e-82c8-4deb-948f-39d7b45cc3f7",
+      "held": "math500-0416",
+      "score": 0.947637
+    },
+    {
+      "train": "dapo-c8925eed-5493-4983-bd5c-82b42c822dd1",
+      "held": "dapo-d0f518ab-88f2-48c6-b4a5-17636f5defe7",
+      "score": 0.947309
+    },
+    {
+      "train": "dapo-fec0e932-308b-47dd-8793-45ade528ba03",
+      "held": "dapo-d0f518ab-88f2-48c6-b4a5-17636f5defe7",
+      "score": 0.947309
+    },
+    {
+      "train": "dapo-9be89ad5-9852-4e33-bae8-fa178ef0693b",
+      "held": "dapo-e552d938-3c23-45bf-9518-25d67f18a6e0",
+      "score": 0.947073
+    },
+    {
+      "train": "dapo-665244a8-b142-4c90-8cb7-adc00e18c247",
+      "held": "dapo-7d791a81-9c42-48f5-bd4c-c401d38e3ccb",
+      "score": 0.947031
+    },
+    {
+      "train": "dapo-9a7b1891-63cd-43fa-b542-7336f80730b5",
+      "held": "dapo-88a3c3ff-07ae-4cfa-b153-29891add376b",
+      "score": 0.945471
+    },
+    {
+      "train": "dapo-563eb17b-68ef-4136-927c-b7f3ed59d082",
+      "held": "dapo-d5c592fd-4cd7-4244-bf56-f1fdf61ed717",
+      "score": 0.942959
+    },
+    {
+      "train": "dapo-f46753a4-bcfa-4e92-8ffe-befa380dcfb2",
+      "held": "math500-0416",
+      "score": 0.940076
+    },
+    {
+      "train": "dapo-ef97e4bb-13cb-41d2-82c2-7de62b30bdfd",
+      "held": "dapo-b35f95cc-2ec4-47c2-9b04-a3398f1e7b95",
+      "score": 0.936889
+    },
+    {
+      "train": "dapo-ebe3018d-9187-47d1-a215-25b3e4edba12",
+      "held": "dapo-34c6aee1-b6c3-47f9-a563-1f19d0f01cd8",
+      "score": 0.935402
+    },
+    {
+      "train": "dapo-8032cf62-417b-4f4b-b8e3-1b56aaf9081a",
+      "held": "dapo-d0f518ab-88f2-48c6-b4a5-17636f5defe7",
+      "score": 0.932618
+    },
+    {
+      "train": "dapo-42e06402-6e4b-487f-96da-42d8045293a9",
+      "held": "math500-0416",
+      "score": 0.932202
+    },
+    {
+      "train": "dapo-62d7ad15-58d8-45c2-8121-a9acf6aba572",
+      "held": "math500-0475",
+      "score": 0.929586
+    },
+    {
+      "train": "dapo-bfc9a52b-5d7a-4c8a-9bb7-8f88d7f9608e",
+      "held": "math500-0090",
+      "score": 0.929234
+    },
+    {
+      "train": "dapo-d788fb56-d666-4b4d-bfa5-411df374d206",
+      "held": "math500-0090",
+      "score": 0.929234
+    },
+    {
+      "train": "dapo-6c441912-b35f-4158-b5d0-c7ac7d6470c6",
+      "held": "math500-0416",
+      "score": 0.925532
+    },
+    {
+      "train": "dapo-f4fa179a-4edd-4788-9bcb-221cee959f66",
+      "held": "math500-0416",
+      "score": 0.922983
+    },
+    {
+      "train": "dapo-823098b4-c0c9-4b0c-81ce-14f56b0a0389",
+      "held": "dapo-beadf6c3-592e-4e48-95a9-7bb01ed866fc",
+      "score": 0.922238
+    },
+    {
+      "train": "dapo-74e0bbef-adbf-4930-be87-6c81cd2010e8",
+      "held": "dapo-af48aa57-ed0d-463a-88d0-957eaf62dcbb",
+      "score": 0.921139
+    },
+    {
+      "train": "dapo-adc5a306-698b-4032-acc8-99b4a7865d0f",
+      "held": "dapo-eedd779f-e67b-409b-ae12-24819c8b972b",
+      "score": 0.919744
+    },
+    {
+      "train": "dapo-44b6be7e-1895-4aba-9585-367fb054c867",
+      "held": "dapo-96f933d5-6c2d-43f8-b158-563bc0b14c6e",
+      "score": 0.919289
+    },
+    {
+      "train": "dapo-a886d611-1830-4452-ad7c-0ab5460f36b4",
+      "held": "dapo-2c00a696-672d-42b4-aaa2-7ed1afcf176e",
+      "score": 0.919084
+    },
+    {
+      "train": "dapo-4136cb0a-2af5-40b4-9c4e-b44ea466eca0",
+      "held": "math500-0416",
+      "score": 0.916754
+    },
+    {
+      "train": "dapo-5daf3198-0694-4408-bc62-4b51b33ff72d",
+      "held": "dapo-1e7c2615-3dd2-4ae7-a369-5ecd74317526",
+      "score": 0.916433
+    },
+    {
+      "train": "dapo-a89e50ea-a272-4777-b12b-08c17c582083",
+      "held": "dapo-f6bb2a09-3bc6-470b-8e5d-c356149a56a0",
+      "score": 0.915412
+    },
+    {
+      "train": "dapo-2f04043a-5735-4b8f-931a-65d2ed908d22",
+      "held": "dapo-2ad3ed89-2613-468a-9a91-6efafa4eda2c",
+      "score": 0.914319
+    },
+    {
+      "train": "dapo-eb3c42a6-e4d1-4a04-b248-6c7ad0eb2882",
+      "held": "dapo-9218fc8a-48a5-4e51-9df1-db3a7dccd4a7",
+      "score": 0.91341
+    },
+    {
+      "train": "dapo-96a0229f-6720-4684-ba02-8af1b65456a5",
+      "held": "dapo-90aecef1-1c73-4fde-9cb5-d8b1ed66e0eb",
+      "score": 0.910581
+    },
+    {
+      "train": "dapo-458f0d0b-d9fc-41c1-a289-c4a354266ac7",
+      "held": "math500-0416",
+      "score": 0.909652
+    },
+    {
+      "train": "dapo-745967fb-3031-441f-bdf5-91a2984e8341",
+      "held": "math500-0416",
+      "score": 0.909652
+    },
+    {
+      "train": "dapo-7e7c909d-f7ec-443e-a0fa-5fc9c2042833",
+      "held": "math500-0416",
+      "score": 0.909652
+    },
+    {
+      "train": "dapo-b6c18ab0-f317-46b8-9d0a-7863266e63c7",
+      "held": "math500-0416",
+      "score": 0.909652
+    },
+    {
+      "train": "dapo-ba317728-2eb7-426b-b299-4b9bd5706a8f",
+      "held": "math500-0416",
+      "score": 0.909652
+    },
+    {
+      "train": "dapo-866336e4-07d5-4650-a3f1-9b8d3f4af85c",
+      "held": "math500-0416",
+      "score": 0.908665
+    },
+    {
+      "train": "dapo-a6874e38-0c36-4399-ad09-f4eae26efcc9",
+      "held": "dapo-f7343650-99cb-4f63-88f8-fd26a2f19f2b",
+      "score": 0.907289
+    },
+    {
+      "train": "dapo-4a7714a6-024f-4e91-8c18-b4ae7d014118",
+      "held": "dapo-ecf3149b-4e90-4ed7-bbcd-07b33477994a",
+      "score": 0.904755
+    },
+    {
+      "train": "dapo-dad6fbd6-0ef0-4127-9d93-549e59dfff56",
+      "held": "dapo-26384b14-ddac-40a3-ae94-b8f9ed7c1976",
+      "score": 0.903934
+    },
+    {
+      "train": "dapo-08462e96-6219-42b4-8b32-4c03dcb85685",
+      "held": "dapo-1e9513cb-3c44-4b5a-ab7a-542863314daf",
+      "score": 0.903824
+    },
+    {
+      "train": "dapo-9f38a039-6794-4974-b1ff-d534ac0b9f10",
+      "held": "dapo-190d135f-bb5c-44cb-aafb-7f94643d7dee",
+      "score": 0.903278
+    },
+    {
+      "train": "dapo-7b798ada-5134-48da-a883-1ca8370fbf57",
+      "held": "dapo-b0451a9b-d051-43fc-bc2d-6c0aeb05a5e4",
+      "score": 0.9026
+    },
+    {
+      "train": "dapo-28ae91c9-727a-4fb0-a759-7686f46994de",
+      "held": "dapo-d17cc2bb-2686-4725-b542-ed505b87ec6c",
+      "score": 0.90116
+    },
+    {
+      "train": "dapo-18931dd2-7632-457b-bd72-32a303d9b9b5",
+      "held": "dapo-f6bb2a09-3bc6-470b-8e5d-c356149a56a0",
+      "score": 0.899913
+    },
+    {
+      "train": "dapo-c6a1f5e6-b0e7-4124-9751-0005a659cde5",
+      "held": "dapo-67d62c5a-b95e-46ce-a430-c4f31fcc614e",
+      "score": 0.897161
+    },
+    {
+      "train": "dapo-5d21ea89-7190-4dc8-b6c2-540ec349219b",
+      "held": "dapo-485b39f5-e71b-42b3-931f-219becbee2a3",
+      "score": 0.897
+    },
+    {
+      "train": "dapo-31fe02ce-4583-4ef4-8cc1-ac4e3fb2a86e",
+      "held": "dapo-71ff52a5-4535-4e8d-9b50-f02863369195",
+      "score": 0.896817
+    },
+    {
+      "train": "dapo-b11f5726-a02d-4b18-9fa8-f50e0a9e9f0a",
+      "held": "math500-0416",
+      "score": 0.894537
+    },
+    {
+      "train": "dapo-1955c05b-9cd7-4055-b2ae-d8a55cede48f",
+      "held": "math500-0064",
+      "score": 0.891748
+    },
+    {
+      "train": "dapo-d17f1817-a9ee-4a53-95f6-de0d1bea5387",
+      "held": "math500-0416",
+      "score": 0.890543
+    },
+    {
+      "train": "dapo-32c67ef6-9557-4024-86f9-9152a692be9a",
+      "held": "dapo-9db3e7c8-4bd9-4153-8844-9e178caa5360",
+      "score": 0.886419
+    },
+    {
+      "train": "dapo-a54fdf93-9b8f-4d85-b008-22abb0620037",
+      "held": "dapo-de3a41e8-fdce-43f8-b270-a581764b32e5",
+      "score": 0.885419
+    },
+    {
+      "train": "dapo-eb487a68-580a-4c1e-a193-da0bdb76ed9a",
+      "held": "dapo-66ffb046-ed83-42ad-a7c3-93417d003b80",
+      "score": 0.884857
+    },
+    {
+      "train": "dapo-85a2e3a2-2d82-42a7-b922-621c73522f3f",
+      "held": "dapo-9b3b39ae-396f-4f6b-acad-872a58ed47b0",
+      "score": 0.884672
+    },
+    {
+      "train": "dapo-41e3dd74-c5bd-4b44-aaa3-9da597cf2a5f",
+      "held": "math500-0071",
+      "score": 0.88425
+    },
+    {
+      "train": "dapo-4799a32b-9e84-4fb5-8b4b-598d62472248",
+      "held": "amc23-0008",
+      "score": 0.880533
+    },
+    {
+      "train": "dapo-17c1b5e9-44e1-4981-9840-71bf092878e3",
+      "held": "math500-0416",
+      "score": 0.879172
+    },
+    {
+      "train": "dapo-3568ef20-4dc4-485b-949b-8d93e531d06f",
+      "held": "math500-0156",
+      "score": 0.879051
+    },
+    {
+      "train": "dapo-0c69905c-ed03-4dbf-804c-e5d06218d1b0",
+      "held": "amc23-0024",
+      "score": 0.873843
+    },
+    {
+      "train": "dapo-96d84f30-b758-429b-ba71-6041513b2e9b",
+      "held": "dapo-c5f96fea-8015-4409-8821-338f735d758e",
+      "score": 0.873805
+    },
+    {
+      "train": "dapo-68815843-ab00-49a3-83cc-43fc0eace61d",
+      "held": "dapo-0c98d3f1-0272-49ed-bd55-bd5b5af2980f",
+      "score": 0.873185
+    },
+    {
+      "train": "dapo-aa5adf25-8b6d-4b93-8a63-ad1da9edffcd",
+      "held": "math500-0416",
+      "score": 0.870507
+    },
+    {
+      "train": "dapo-b21917e2-ac94-4e0f-b943-17c403d73113",
+      "held": "math500-0416",
+      "score": 0.870507
+    },
+    {
+      "train": "dapo-ab6035f7-c7da-4a9e-8fce-7b32fabfcacf",
+      "held": "dapo-48c43d7b-350f-495b-9564-209496a73657",
+      "score": 0.870278
+    },
+    {
+      "train": "dapo-2ebec39f-4dea-48c9-9616-f1bde006a0ae",
+      "held": "amc23-0008",
+      "score": 0.866798
+    },
+    {
+      "train": "dapo-1460f4c8-a58d-4d3f-9ee8-d893467d8584",
+      "held": "dapo-2c2eb813-043a-42d7-8cf9-a589d0ae3862",
+      "score": 0.865462
+    },
+    {
+      "train": "dapo-cdaf9f42-87e4-4a3d-adf8-306c483b097a",
+      "held": "dapo-f6bb2a09-3bc6-470b-8e5d-c356149a56a0",
+      "score": 0.861227
+    },
+    {
+      "train": "dapo-785adf67-0180-4a83-9374-c6bdb27e1378",
+      "held": "dapo-038432de-869b-41bd-ad29-80f2cd58aa8f",
+      "score": 0.860379
+    },
+    {
+      "train": "dapo-132a382c-0704-4d02-a89c-69879a9c620a",
+      "held": "dapo-5335a363-3aeb-40f0-8138-f9c9421096a9",
+      "score": 0.856565
+    },
+    {
+      "train": "dapo-cf304e85-0e71-4d7b-a25f-8338532a537a",
+      "held": "math500-0034",
+      "score": 0.85557
+    },
+    {
+      "train": "dapo-cb7ccb61-0379-4188-b2e1-f0614f0cbfe0",
+      "held": "dapo-b0b34e7d-cec3-4926-8972-1acd49b1bc3a",
+      "score": 0.853542
+    },
+    {
+      "train": "dapo-a89e50ea-a272-4777-b12b-08c17c582083",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.847713
+    },
+    {
+      "train": "dapo-ad758bf1-ee51-404e-b9fb-89cb68519815",
+      "held": "dapo-31c433a5-bcd1-4cd3-8465-15a0f8013ecd",
+      "score": 0.847545
+    },
+    {
+      "train": "dapo-0eae7d97-cf06-4223-b3fe-7c992935b0bc",
+      "held": "math500-0416",
+      "score": 0.838312
+    },
+    {
+      "train": "dapo-7f4c1080-4073-4ee9-be17-db2e49c6c811",
+      "held": "math500-0277",
+      "score": 0.838254
+    },
+    {
+      "train": "dapo-1bf29db5-ce34-4eaa-a17d-6c98f68f92ba",
+      "held": "math500-0279",
+      "score": 0.836234
+    },
+    {
+      "train": "dapo-5a12a1f4-251d-49fb-b0d8-07d619b8590c",
+      "held": "dapo-23e8e6d7-5448-4b70-95e0-8a53b9f3a75f",
+      "score": 0.834043
+    },
+    {
+      "train": "dapo-87f2fa12-8d54-44eb-be4c-b7d959679308",
+      "held": "dapo-edc0414d-f12f-4242-995c-b0f221a82559",
+      "score": 0.831451
+    },
+    {
+      "train": "dapo-18931dd2-7632-457b-bd72-32a303d9b9b5",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.829376
+    },
+    {
+      "train": "dapo-09f3502d-8710-4d18-8210-d9dc67f99231",
+      "held": "dapo-d0f518ab-88f2-48c6-b4a5-17636f5defe7",
+      "score": 0.828663
+    },
+    {
+      "train": "dapo-bb8c6dd8-4ee0-4439-ab30-be3e5d49ca19",
+      "held": "math500-0416",
+      "score": 0.827174
+    },
+    {
+      "train": "dapo-5a48faf6-fbf0-48e6-a60f-fb0c9f60806b",
+      "held": "dapo-ae45d18e-b95c-422a-bf5a-a6165b7bcef1",
+      "score": 0.826698
+    },
+    {
+      "train": "dapo-4eea6130-7341-4237-8d5c-e17319986121",
+      "held": "math500-0416",
+      "score": 0.826576
+    },
+    {
+      "train": "dapo-a0e545df-b508-455a-9baa-545011d06598",
+      "held": "math500-0416",
+      "score": 0.826576
+    },
+    {
+      "train": "dapo-ef9dbf29-aa79-4f37-9e70-c3040dbf57a1",
+      "held": "math500-0204",
+      "score": 0.82509
+    },
+    {
+      "train": "dapo-c90c0aaa-f7d1-43c8-b4b3-37759cfb6a36",
+      "held": "math500-0410",
+      "score": 0.821751
+    },
+    {
+      "train": "dapo-55c072d1-d9ef-44f0-b3ad-82e41c7fc863",
+      "held": "math500-0424",
+      "score": 0.819911
+    },
+    {
+      "train": "dapo-782f68bb-c2e5-4cda-9fde-417d404955e8",
+      "held": "math500-0417",
+      "score": 0.819105
+    },
+    {
+      "train": "dapo-cdaf9f42-87e4-4a3d-adf8-306c483b097a",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.818855
+    },
+    {
+      "train": "dapo-a66fa7f2-d717-4b03-a7bc-b07746ef5135",
+      "held": "dapo-25e7cfa8-b64c-4a33-ae54-981427880891",
+      "score": 0.815758
+    },
+    {
+      "train": "dapo-93be2856-905f-46ae-a282-4426799730e4",
+      "held": "dapo-af48aa57-ed0d-463a-88d0-957eaf62dcbb",
+      "score": 0.815707
+    },
+    {
+      "train": "dapo-b2ef73d0-2462-4e1b-b18e-8e3ba46b3a99",
+      "held": "dapo-6af9024e-6d1b-4e27-b155-8740e87f94a5",
+      "score": 0.810244
+    },
+    {
+      "train": "dapo-fa645bec-9be4-4205-9443-82f9440f70d5",
+      "held": "math500-0424",
+      "score": 0.809622
+    },
+    {
+      "train": "dapo-07ca1961-6be6-4eda-b503-a219e3333c42",
+      "held": "dapo-d551ec20-2865-43af-938f-06735ab1d574",
+      "score": 0.808458
+    },
+    {
+      "train": "dapo-f0a07001-6195-425a-a798-940357064978",
+      "held": "math500-0485",
+      "score": 0.808327
+    },
+    {
+      "train": "dapo-f118bdcf-a3f8-4e22-9612-c58d691c0c6f",
+      "held": "math500-0475",
+      "score": 0.807407
+    },
+    {
+      "train": "dapo-4f615ea0-510a-4f15-971c-0ccc5f787ddc",
+      "held": "math500-0475",
+      "score": 0.803646
+    },
+    {
+      "train": "dapo-59cf81ff-d265-4911-8f22-ed1a43e06eec",
+      "held": "math500-0071",
+      "score": 0.803472
+    },
+    {
+      "train": "dapo-2b50864e-7b06-40f8-a129-ea50948cf466",
+      "held": "amc23-0026",
+      "score": 0.801547
+    },
+    {
+      "train": "dapo-3bdcd15d-0f5e-4e20-b0f8-8934a0713596",
+      "held": "math500-0340",
+      "score": 0.798258
+    },
+    {
+      "train": "dapo-1653ee27-05d2-49ea-b9fb-3cdd58a05730",
+      "held": "math500-0269",
+      "score": 0.796833
+    },
+    {
+      "train": "dapo-a648f535-11c0-43a6-8bce-03ae85c0fed1",
+      "held": "math500-0290",
+      "score": 0.793302
+    },
+    {
+      "train": "dapo-469e550a-f576-4cdb-8ada-52e4edca4161",
+      "held": "math500-0204",
+      "score": 0.792037
+    },
+    {
+      "train": "dapo-c38586cd-71c2-42fa-b62b-9e4f1fc270b6",
+      "held": "dapo-96af4c78-65b0-4a1e-af3f-3d7f64dee4a8",
+      "score": 0.789599
+    },
+    {
+      "train": "dapo-0e9fa752-2dce-47f8-828e-73cf83fa31a4",
+      "held": "math500-0368",
+      "score": 0.789172
+    },
+    {
+      "train": "dapo-242fee3e-0c5d-4fab-9f07-cf4960389bce",
+      "held": "math500-0416",
+      "score": 0.788017
+    },
+    {
+      "train": "dapo-41e3dd74-c5bd-4b44-aaa3-9da597cf2a5f",
+      "held": "math500-0031",
+      "score": 0.786541
+    },
+    {
+      "train": "dapo-7eefa8aa-efd6-4793-8cc4-516206dd3790",
+      "held": "amc23-0019",
+      "score": 0.785968
+    },
+    {
+      "train": "dapo-3c6c2275-1506-4340-8993-7d8ffd1fe800",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.785359
+    },
+    {
+      "train": "dapo-03d45551-828b-4ce7-99bb-8c0977ad8dcc",
+      "held": "dapo-9b3b39ae-396f-4f6b-acad-872a58ed47b0",
+      "score": 0.784942
+    },
+    {
+      "train": "dapo-c0b13fd6-6972-4d80-9122-861f468685f4",
+      "held": "dapo-3899b9fb-8068-4da2-a174-aff040533b81",
+      "score": 0.784841
+    },
+    {
+      "train": "dapo-826c4b56-f557-4fec-b4a6-a18e7e8f5714",
+      "held": "math500-0332",
+      "score": 0.784141
+    },
+    {
+      "train": "dapo-8fbcd490-27d7-4a8f-b700-2ab592050e83",
+      "held": "math500-0159",
+      "score": 0.783969
+    },
+    {
+      "train": "dapo-1802f7fd-5e43-414e-b07b-a3000d134024",
+      "held": "dapo-07e1aee0-4b89-430f-a288-9185df450d89",
+      "score": 0.783148
+    },
+    {
+      "train": "dapo-e0f1a6a0-c092-4368-b1c5-101b1396776a",
+      "held": "dapo-1849d745-55f7-4fbe-a43a-6475d1d63a2d",
+      "score": 0.780539
+    },
+    {
+      "train": "dapo-17eea30f-7540-4550-af0b-7515cd6f2f41",
+      "held": "dapo-242138c3-94b7-42bf-86ca-e7c0bf12d8c2",
+      "score": 0.779635
+    },
+    {
+      "train": "dapo-866336e4-07d5-4650-a3f1-9b8d3f4af85c",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.778562
+    },
+    {
+      "train": "dapo-1b18887a-8661-48fd-b0b3-88303c02cd2c",
+      "held": "dapo-188d978a-e391-485d-9066-2b8c4bd38f96",
+      "score": 0.778333
+    },
+    {
+      "train": "dapo-96567da6-b797-440c-a27c-7c531c455411",
+      "held": "dapo-9ad55d03-aff2-4059-b86b-9fe185214385",
+      "score": 0.778213
+    },
+    {
+      "train": "dapo-22d8d9b4-600c-4931-8116-34b43550a3c9",
+      "held": "math500-0225",
+      "score": 0.774668
+    },
+    {
+      "train": "dapo-232f7104-be40-4345-aaff-3f2116dc4077",
+      "held": "dapo-892c2cc7-a76a-4a58-bc20-83d5ec26f4fb",
+      "score": 0.773939
+    },
+    {
+      "train": "dapo-5fb104f9-d53e-48c3-ba92-a5c281e79748",
+      "held": "math500-0090",
+      "score": 0.772828
+    },
+    {
+      "train": "dapo-afef04c6-dbfd-43c5-8685-5a0d913e3798",
+      "held": "math500-0090",
+      "score": 0.772828
+    },
+    {
+      "train": "dapo-01f6ec5f-8677-4b90-8814-23719b1bed8f",
+      "held": "dapo-9eaad401-5c8f-437f-b011-2c4b55c2f195",
+      "score": 0.770966
+    },
+    {
+      "train": "dapo-cdaf9f42-87e4-4a3d-adf8-306c483b097a",
+      "held": "math500-0416",
+      "score": 0.769805
+    },
+    {
+      "train": "dapo-80bcddcc-467e-4fb8-94af-571403611f0b",
+      "held": "math500-0216",
+      "score": 0.766617
+    },
+    {
+      "train": "dapo-2e707c01-cc72-4596-8d2f-6f0ddb50d1b8",
+      "held": "math500-0269",
+      "score": 0.766344
+    },
+    {
+      "train": "dapo-623eb0da-d5cd-407a-b08a-e6984a6f6ea5",
+      "held": "math500-0269",
+      "score": 0.766344
+    },
+    {
+      "train": "dapo-f9c783b1-84dc-4335-ad54-6c8d882fa829",
+      "held": "math500-0148",
+      "score": 0.766316
+    },
+    {
+      "train": "dapo-85a2e3a2-2d82-42a7-b922-621c73522f3f",
+      "held": "dapo-37d3f382-b05b-4b0c-8eb2-869e39e85820",
+      "score": 0.761888
+    },
+    {
+      "train": "dapo-5b9a218b-8395-4d16-a086-72bd2f874ba1",
+      "held": "math500-0090",
+      "score": 0.761119
+    },
+    {
+      "train": "dapo-16100bfd-5fd3-4ed2-a75f-2a1db4aa2317",
+      "held": "amc23-0019",
+      "score": 0.759408
+    },
+    {
+      "train": "dapo-d6fac024-f8ea-45c1-93ce-5b2221ad5635",
+      "held": "math500-0475",
+      "score": 0.758504
+    },
+    {
+      "train": "dapo-2deb84b8-ad79-47fb-80e9-da29b974fb39",
+      "held": "math500-0299",
+      "score": 0.757885
+    },
+    {
+      "train": "dapo-4136cb0a-2af5-40b4-9c4e-b44ea466eca0",
+      "held": "math500-0204",
+      "score": 0.757627
+    },
+    {
+      "train": "dapo-c1796225-4acf-436a-b0d6-6f19530b9c15",
+      "held": "dapo-48c43d7b-350f-495b-9564-209496a73657",
+      "score": 0.756903
+    },
+    {
+      "train": "dapo-2fa35708-19ed-42a1-9f04-d3ef3eca9359",
+      "held": "dapo-c5d1eb4d-db87-4951-b639-ec91210c839b",
+      "score": 0.751456
+    },
+    {
+      "train": "dapo-6e7f1614-e1ef-4482-bad9-28d53b0b184a",
+      "held": "dapo-bba28c55-85ba-44db-95f1-eb369052f0e6",
+      "score": 0.75121
+    },
+    {
+      "train": "dapo-76fe74c0-bb7f-480f-886f-4aa40945a39e",
+      "held": "dapo-9b3b39ae-396f-4f6b-acad-872a58ed47b0",
+      "score": 0.751123
+    },
+    {
+      "train": "dapo-9afced35-8a9b-4ce2-a692-b4b29046e2dd",
+      "held": "dapo-af48aa57-ed0d-463a-88d0-957eaf62dcbb",
+      "score": 0.750979
+    },
+    {
+      "train": "dapo-41047e19-55ca-41a1-b4d2-234471f4037f",
+      "held": "math500-0013",
+      "score": 0.74964
+    },
+    {
+      "train": "dapo-3c6c2275-1506-4340-8993-7d8ffd1fe800",
+      "held": "dapo-f6bb2a09-3bc6-470b-8e5d-c356149a56a0",
+      "score": 0.749222
+    },
+    {
+      "train": "dapo-59cf81ff-d265-4911-8f22-ed1a43e06eec",
+      "held": "math500-0031",
+      "score": 0.74755
+    },
+    {
+      "train": "dapo-35f7dda4-a166-4651-9531-fc2bcb7d1e6d",
+      "held": "math500-0225",
+      "score": 0.745715
+    },
+    {
+      "train": "dapo-a77563ed-0d86-4b67-8c8f-3ea8861258ed",
+      "held": "math500-0277",
+      "score": 0.742621
+    },
+    {
+      "train": "dapo-42e06402-6e4b-487f-96da-42d8045293a9",
+      "held": "math500-0204",
+      "score": 0.742122
+    },
+    {
+      "train": "dapo-badcdb7b-8ad1-47b6-b078-f514f29ad644",
+      "held": "math500-0196",
+      "score": 0.741884
+    },
+    {
+      "train": "dapo-103bae19-0d7b-456c-a4dc-54f618838a11",
+      "held": "math500-0198",
+      "score": 0.741244
+    },
+    {
+      "train": "dapo-0afdae4e-2e85-4b13-8e37-537ac5e4e135",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.740075
+    },
+    {
+      "train": "dapo-4681dff5-5ceb-4969-ad11-56ec55ace491",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.740075
+    },
+    {
+      "train": "dapo-4136cb0a-2af5-40b4-9c4e-b44ea466eca0",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.739475
+    },
+    {
+      "train": "dapo-b8ad1678-b1af-4d84-a151-211865127861",
+      "held": "math500-0131",
+      "score": 0.738856
+    },
+    {
+      "train": "dapo-1653ee27-05d2-49ea-b9fb-3cdd58a05730",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.738733
+    },
+    {
+      "train": "dapo-7fbe62b6-6a14-4bbc-858d-a2564de5c006",
+      "held": "amc23-0017",
+      "score": 0.738246
+    },
+    {
+      "train": "dapo-e8a33492-53c9-4d85-b540-6f7924532bf5",
+      "held": "dapo-4e73d650-3122-4ee4-b769-d15f0f679320",
+      "score": 0.737923
+    },
+    {
+      "train": "dapo-114f3961-d158-4b30-8ace-67fc24e86d20",
+      "held": "math500-0494",
+      "score": 0.736836
+    },
+    {
+      "train": "dapo-d17f1817-a9ee-4a53-95f6-de0d1bea5387",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.736481
+    },
+    {
+      "train": "dapo-42e06402-6e4b-487f-96da-42d8045293a9",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.735757
+    },
+    {
+      "train": "dapo-c35b4e87-5902-493f-a658-822627d0a26b",
+      "held": "math500-0416",
+      "score": 0.734441
+    },
+    {
+      "train": "dapo-4136cb0a-2af5-40b4-9c4e-b44ea466eca0",
+      "held": "math500-0269",
+      "score": 0.733635
+    },
+    {
+      "train": "dapo-a5ef747a-1333-436e-8566-3e838a0d2e3f",
+      "held": "math500-0037",
+      "score": 0.7336
+    },
+    {
+      "train": "dapo-090fc566-98bd-4969-8ab6-7f6a4aacc5c2",
+      "held": "math500-0131",
+      "score": 0.730985
+    },
+    {
+      "train": "dapo-aecf7d90-9113-4dff-bd84-1f6faae3b323",
+      "held": "math500-0131",
+      "score": 0.730985
+    },
+    {
+      "train": "dapo-a72b62e7-2812-43db-8fc3-2a0748612bf4",
+      "held": "math500-0225",
+      "score": 0.730003
+    },
+    {
+      "train": "dapo-1653ee27-05d2-49ea-b9fb-3cdd58a05730",
+      "held": "math500-0204",
+      "score": 0.729785
+    },
+    {
+      "train": "dapo-479435bb-13dc-47d8-9301-300470db7180",
+      "held": "math500-0204",
+      "score": 0.729778
+    },
+    {
+      "train": "dapo-02b88408-e0c4-4b6d-8122-68a91f25f5ea",
+      "held": "dapo-f6bb2a09-3bc6-470b-8e5d-c356149a56a0",
+      "score": 0.729386
+    },
+    {
+      "train": "dapo-411b9a21-f7d4-46ac-9bbe-c02af61dcf5c",
+      "held": "dapo-96af4c78-65b0-4a1e-af3f-3d7f64dee4a8",
+      "score": 0.729341
+    },
+    {
+      "train": "dapo-0afdae4e-2e85-4b13-8e37-537ac5e4e135",
+      "held": "math500-0269",
+      "score": 0.728264
+    },
+    {
+      "train": "dapo-4681dff5-5ceb-4969-ad11-56ec55ace491",
+      "held": "math500-0269",
+      "score": 0.728264
+    },
+    {
+      "train": "dapo-f89afded-b23a-46a8-ade5-02d50bc13bf9",
+      "held": "dapo-c5f96fea-8015-4409-8821-338f735d758e",
+      "score": 0.727969
+    },
+    {
+      "train": "dapo-2e707c01-cc72-4596-8d2f-6f0ddb50d1b8",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.727784
+    },
+    {
+      "train": "dapo-623eb0da-d5cd-407a-b08a-e6984a6f6ea5",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.727784
+    },
+    {
+      "train": "dapo-aa5adf25-8b6d-4b93-8a63-ad1da9edffcd",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.726066
+    },
+    {
+      "train": "dapo-b21917e2-ac94-4e0f-b943-17c403d73113",
+      "held": "dapo-4214efd1-7b7d-40cf-b085-576521897927",
+      "score": 0.726066
+    },
+    {
+      "train": "dapo-5fd1527d-01cd-49bb-88c2-0365614ab5ff",
+      "held": "amc23-0017",
+      "score": 0.724366
+    },
+    {
+      "train": "dapo-691f74fb-bc4d-48b8-bcef-0faf9483486a",
+      "held": "dapo-f6bb2a09-3bc6-470b-8e5d-c356149a56a0",
+      "score": 0.723847
+    },
+    {
+      "train": "dapo-3bb29365-af21-4d3b-bada-07fb184225ff",
+      "held": "dapo-d0f518ab-88f2-48c6-b4a5-17636f5defe7",
+      "score": 0.723195
+    },
+    {
+      "train": "dapo-218c9d4e-fa33-4f1e-91a0-e608838136a7",
+      "held": "math500-0127",
+      "score": 0.721679
+    },
+    {
+      "train": "dapo-db6da960-1395-4a54-8cfc-b586db851a54",
+      "held": "math500-0146",
+      "score": 0.720554
+    }
+  ],
+  "quarantine_ids": [
+    "dapo-01f6ec5f-8677-4b90-8814-23719b1bed8f",
+    "dapo-02a88e6f-6085-4387-8530-97e244515879",
+    "dapo-02b88408-e0c4-4b6d-8122-68a91f25f5ea",
+    "dapo-03d45551-828b-4ce7-99bb-8c0977ad8dcc",
+    "dapo-06948ad0-892e-4093-ab62-c6c1b742ba6c",
+    "dapo-07ca1961-6be6-4eda-b503-a219e3333c42",
+    "dapo-07f5b71e-82c8-4deb-948f-39d7b45cc3f7",
+    "dapo-08462e96-6219-42b4-8b32-4c03dcb85685",
+    "dapo-090fc566-98bd-4969-8ab6-7f6a4aacc5c2",
+    "dapo-09578081-a87d-429d-be45-42dbac847a4f",
+    "dapo-09f3502d-8710-4d18-8210-d9dc67f99231",
+    "dapo-0afdae4e-2e85-4b13-8e37-537ac5e4e135",
+    "dapo-0c69905c-ed03-4dbf-804c-e5d06218d1b0",
+    "dapo-0e9fa752-2dce-47f8-828e-73cf83fa31a4",
+    "dapo-0eae7d97-cf06-4223-b3fe-7c992935b0bc",
+    "dapo-10104cb0-fd5f-4fef-9f11-7c91a31fef77",
+    "dapo-103bae19-0d7b-456c-a4dc-54f618838a11",
+    "dapo-114f3961-d158-4b30-8ace-67fc24e86d20",
+    "dapo-12f6442e-f79f-408c-a636-53862cb0df81",
+    "dapo-132a382c-0704-4d02-a89c-69879a9c620a",
+    "dapo-1460f4c8-a58d-4d3f-9ee8-d893467d8584",
+    "dapo-16100bfd-5fd3-4ed2-a75f-2a1db4aa2317",
+    "dapo-1653ee27-05d2-49ea-b9fb-3cdd58a05730",
+    "dapo-17c1b5e9-44e1-4981-9840-71bf092878e3",
+    "dapo-17eea30f-7540-4550-af0b-7515cd6f2f41",
+    "dapo-1802f7fd-5e43-414e-b07b-a3000d134024",
+    "dapo-18931dd2-7632-457b-bd72-32a303d9b9b5",
+    "dapo-1938e6e4-51b2-4d1e-9fb0-257ca40dc232",
+    "dapo-1955c05b-9cd7-4055-b2ae-d8a55cede48f",
+    "dapo-1b18887a-8661-48fd-b0b3-88303c02cd2c",
+    "dapo-1bf29db5-ce34-4eaa-a17d-6c98f68f92ba",
+    "dapo-20156795-889e-4351-b9ac-19b16876d8e6",
+    "dapo-218c9d4e-fa33-4f1e-91a0-e608838136a7",
+    "dapo-22d8d9b4-600c-4931-8116-34b43550a3c9",
+    "dapo-232f7104-be40-4345-aaff-3f2116dc4077",
+    "dapo-242fee3e-0c5d-4fab-9f07-cf4960389bce",
+    "dapo-28163743-5416-4d50-95dc-4ff71965d1ad",
+    "dapo-28ae91c9-727a-4fb0-a759-7686f46994de",
+    "dapo-2a7b6f4f-5daf-4ee4-b3ac-0730a4f468a4",
+    "dapo-2b50864e-7b06-40f8-a129-ea50948cf466",
+    "dapo-2deb84b8-ad79-47fb-80e9-da29b974fb39",
+    "dapo-2e707c01-cc72-4596-8d2f-6f0ddb50d1b8",
+    "dapo-2ebec39f-4dea-48c9-9616-f1bde006a0ae",
+    "dapo-2f04043a-5735-4b8f-931a-65d2ed908d22",
+    "dapo-2fa35708-19ed-42a1-9f04-d3ef3eca9359",
+    "dapo-31fe02ce-4583-4ef4-8cc1-ac4e3fb2a86e",
+    "dapo-32c67ef6-9557-4024-86f9-9152a692be9a",
+    "dapo-34212085-a68a-4af2-b2b0-2a1835d3f9a3",
+    "dapo-3568ef20-4dc4-485b-949b-8d93e531d06f",
+    "dapo-35f7dda4-a166-4651-9531-fc2bcb7d1e6d",
+    "dapo-3785599a-fc9e-435a-9395-91c9cd8734db",
+    "dapo-3bb29365-af21-4d3b-bada-07fb184225ff",
+    "dapo-3bdcd15d-0f5e-4e20-b0f8-8934a0713596",
+    "dapo-3c6c2275-1506-4340-8993-7d8ffd1fe800",
+    "dapo-41047e19-55ca-41a1-b4d2-234471f4037f",
+    "dapo-411b9a21-f7d4-46ac-9bbe-c02af61dcf5c",
+    "dapo-4136cb0a-2af5-40b4-9c4e-b44ea466eca0",
+    "dapo-41e3dd74-c5bd-4b44-aaa3-9da597cf2a5f",
+    "dapo-42e06402-6e4b-487f-96da-42d8045293a9",
+    "dapo-42fd6882-55cf-463c-9fcf-484af643c2cd",
+    "dapo-44b6be7e-1895-4aba-9585-367fb054c867",
+    "dapo-458f0d0b-d9fc-41c1-a289-c4a354266ac7",
+    "dapo-4681dff5-5ceb-4969-ad11-56ec55ace491",
+    "dapo-469e550a-f576-4cdb-8ada-52e4edca4161",
+    "dapo-47463276-5d75-437f-adb4-04a5da40afee",
+    "dapo-479435bb-13dc-47d8-9301-300470db7180",
+    "dapo-4799a32b-9e84-4fb5-8b4b-598d62472248",
+    "dapo-4a7714a6-024f-4e91-8c18-b4ae7d014118",
+    "dapo-4eea6130-7341-4237-8d5c-e17319986121",
+    "dapo-4f615ea0-510a-4f15-971c-0ccc5f787ddc",
+    "dapo-55c072d1-d9ef-44f0-b3ad-82e41c7fc863",
+    "dapo-563eb17b-68ef-4136-927c-b7f3ed59d082",
+    "dapo-59cf81ff-d265-4911-8f22-ed1a43e06eec",
+    "dapo-5a12a1f4-251d-49fb-b0d8-07d619b8590c",
+    "dapo-5a48faf6-fbf0-48e6-a60f-fb0c9f60806b",
+    "dapo-5b8fd727-b176-4e42-9b3d-f43f4510941c",
+    "dapo-5b9a218b-8395-4d16-a086-72bd2f874ba1",
+    "dapo-5d1aedaf-3955-48e9-9109-d645627743cc",
+    "dapo-5d21ea89-7190-4dc8-b6c2-540ec349219b",
+    "dapo-5daf3198-0694-4408-bc62-4b51b33ff72d",
+    "dapo-5fb104f9-d53e-48c3-ba92-a5c281e79748",
+    "dapo-5fd1527d-01cd-49bb-88c2-0365614ab5ff",
+    "dapo-61ff4709-d733-46cb-a3eb-3a45f318fd67",
+    "dapo-623eb0da-d5cd-407a-b08a-e6984a6f6ea5",
+    "dapo-62d7ad15-58d8-45c2-8121-a9acf6aba572",
+    "dapo-665244a8-b142-4c90-8cb7-adc00e18c247",
+    "dapo-68815843-ab00-49a3-83cc-43fc0eace61d",
+    "dapo-691f74fb-bc4d-48b8-bcef-0faf9483486a",
+    "dapo-6c441912-b35f-4158-b5d0-c7ac7d6470c6",
+    "dapo-6e7f1614-e1ef-4482-bad9-28d53b0b184a",
+    "dapo-70bcc280-65bb-4a42-a57e-81282270fc9e",
+    "dapo-73911982-0e3c-4c7b-b2d8-86d663268707",
+    "dapo-745967fb-3031-441f-bdf5-91a2984e8341",
+    "dapo-74e0bbef-adbf-4930-be87-6c81cd2010e8",
+    "dapo-76fe74c0-bb7f-480f-886f-4aa40945a39e",
+    "dapo-782f68bb-c2e5-4cda-9fde-417d404955e8",
+    "dapo-785adf67-0180-4a83-9374-c6bdb27e1378",
+    "dapo-7a2ffca2-216e-4c1a-a40d-eda1f57379ff",
+    "dapo-7b798ada-5134-48da-a883-1ca8370fbf57",
+    "dapo-7c869920-abd6-4413-a0ad-cbd6ae088042",
+    "dapo-7e7c909d-f7ec-443e-a0fa-5fc9c2042833",
+    "dapo-7eda10cf-df84-4450-95f6-9cb175efe3c9",
+    "dapo-7eefa8aa-efd6-4793-8cc4-516206dd3790",
+    "dapo-7f4c1080-4073-4ee9-be17-db2e49c6c811",
+    "dapo-7fbe62b6-6a14-4bbc-858d-a2564de5c006",
+    "dapo-8032cf62-417b-4f4b-b8e3-1b56aaf9081a",
+    "dapo-8044ce42-37f3-43b5-9123-d3177fa3bbba",
+    "dapo-80bcddcc-467e-4fb8-94af-571403611f0b",
+    "dapo-823098b4-c0c9-4b0c-81ce-14f56b0a0389",
+    "dapo-826c4b56-f557-4fec-b4a6-a18e7e8f5714",
+    "dapo-85a2e3a2-2d82-42a7-b922-621c73522f3f",
+    "dapo-866336e4-07d5-4650-a3f1-9b8d3f4af85c",
+    "dapo-87f2fa12-8d54-44eb-be4c-b7d959679308",
+    "dapo-89a7a7c2-d3bc-4bc2-afa0-b2705c55c2f7",
+    "dapo-8fbcd490-27d7-4a8f-b700-2ab592050e83",
+    "dapo-93be2856-905f-46ae-a282-4426799730e4",
+    "dapo-96567da6-b797-440c-a27c-7c531c455411",
+    "dapo-96a0229f-6720-4684-ba02-8af1b65456a5",
+    "dapo-96d84f30-b758-429b-ba71-6041513b2e9b",
+    "dapo-9a7b1891-63cd-43fa-b542-7336f80730b5",
+    "dapo-9afced35-8a9b-4ce2-a692-b4b29046e2dd",
+    "dapo-9be89ad5-9852-4e33-bae8-fa178ef0693b",
+    "dapo-9f38a039-6794-4974-b1ff-d534ac0b9f10",
+    "dapo-a0e545df-b508-455a-9baa-545011d06598",
+    "dapo-a12b50e7-c7e4-4a80-9398-8c60921341d8",
+    "dapo-a54fdf93-9b8f-4d85-b008-22abb0620037",
+    "dapo-a5c3b35c-3e52-45a5-93b2-9a8bcb76cc09",
+    "dapo-a5ef747a-1333-436e-8566-3e838a0d2e3f",
+    "dapo-a620b4f9-4cbe-4240-9cb9-e341969f788c",
+    "dapo-a648f535-11c0-43a6-8bce-03ae85c0fed1",
+    "dapo-a66fa7f2-d717-4b03-a7bc-b07746ef5135",
+    "dapo-a6874e38-0c36-4399-ad09-f4eae26efcc9",
+    "dapo-a72b62e7-2812-43db-8fc3-2a0748612bf4",
+    "dapo-a74f3ba3-c5dd-4e1b-8e11-cb9755d8f1db",
+    "dapo-a77563ed-0d86-4b67-8c8f-3ea8861258ed",
+    "dapo-a886d611-1830-4452-ad7c-0ab5460f36b4",
+    "dapo-a89e50ea-a272-4777-b12b-08c17c582083",
+    "dapo-aa5adf25-8b6d-4b93-8a63-ad1da9edffcd",
+    "dapo-aad31baa-7596-4450-8fff-c473cb2b97fe",
+    "dapo-ab6035f7-c7da-4a9e-8fce-7b32fabfcacf",
+    "dapo-ad758bf1-ee51-404e-b9fb-89cb68519815",
+    "dapo-adc5a306-698b-4032-acc8-99b4a7865d0f",
+    "dapo-ae08a984-87e9-40ab-b08e-7ff70ca197cb",
+    "dapo-aecf7d90-9113-4dff-bd84-1f6faae3b323",
+    "dapo-af481c44-ed4e-452f-acd3-f0e793962406",
+    "dapo-afef04c6-dbfd-43c5-8685-5a0d913e3798",
+    "dapo-b11f5726-a02d-4b18-9fa8-f50e0a9e9f0a",
+    "dapo-b21917e2-ac94-4e0f-b943-17c403d73113",
+    "dapo-b2ef73d0-2462-4e1b-b18e-8e3ba46b3a99",
+    "dapo-b43e8a50-3090-47fb-bda6-d10f767f8f70",
+    "dapo-b6c18ab0-f317-46b8-9d0a-7863266e63c7",
+    "dapo-b8ad1678-b1af-4d84-a151-211865127861",
+    "dapo-ba317728-2eb7-426b-b299-4b9bd5706a8f",
+    "dapo-badcdb7b-8ad1-47b6-b078-f514f29ad644",
+    "dapo-bb108cf3-7ccc-45b5-88ee-a37fce8f6cbe",
+    "dapo-bb3ce4f9-299a-4324-9764-c8e1063b55a5",
+    "dapo-bb8c6dd8-4ee0-4439-ab30-be3e5d49ca19",
+    "dapo-bfc9a52b-5d7a-4c8a-9bb7-8f88d7f9608e",
+    "dapo-c0b13fd6-6972-4d80-9122-861f468685f4",
+    "dapo-c1796225-4acf-436a-b0d6-6f19530b9c15",
+    "dapo-c35b4e87-5902-493f-a658-822627d0a26b",
+    "dapo-c38586cd-71c2-42fa-b62b-9e4f1fc270b6",
+    "dapo-c3c30301-9f6e-4b37-bff5-b0c2dc51e96d",
+    "dapo-c4140479-ee2e-42df-986a-93eca5ca5f8e",
+    "dapo-c6a1f5e6-b0e7-4124-9751-0005a659cde5",
+    "dapo-c8925eed-5493-4983-bd5c-82b42c822dd1",
+    "dapo-c90c0aaa-f7d1-43c8-b4b3-37759cfb6a36",
+    "dapo-caeb2b36-e1b7-400d-b28f-77dd258114a5",
+    "dapo-cb7ccb61-0379-4188-b2e1-f0614f0cbfe0",
+    "dapo-cdaf9f42-87e4-4a3d-adf8-306c483b097a",
+    "dapo-cf304e85-0e71-4d7b-a25f-8338532a537a",
+    "dapo-d17f1817-a9ee-4a53-95f6-de0d1bea5387",
+    "dapo-d2bc86f2-0e1c-489a-9224-44f2c33bbf28",
+    "dapo-d6fac024-f8ea-45c1-93ce-5b2221ad5635",
+    "dapo-d788fb56-d666-4b4d-bfa5-411df374d206",
+    "dapo-dad6fbd6-0ef0-4127-9d93-549e59dfff56",
+    "dapo-db6da960-1395-4a54-8cfc-b586db851a54",
+    "dapo-e0f1a6a0-c092-4368-b1c5-101b1396776a",
+    "dapo-e2d82cfd-d3ca-4e5d-85e3-07e326964635",
+    "dapo-e8a33492-53c9-4d85-b540-6f7924532bf5",
+    "dapo-eb3c42a6-e4d1-4a04-b248-6c7ad0eb2882",
+    "dapo-eb487a68-580a-4c1e-a193-da0bdb76ed9a",
+    "dapo-ebe3018d-9187-47d1-a215-25b3e4edba12",
+    "dapo-ee4ccdb6-7a84-4a65-bbc7-e186849bdbed",
+    "dapo-ef1f4ab2-61bf-4be9-b10e-061a7314515e",
+    "dapo-ef97e4bb-13cb-41d2-82c2-7de62b30bdfd",
+    "dapo-ef9dbf29-aa79-4f37-9e70-c3040dbf57a1",
+    "dapo-f0a07001-6195-425a-a798-940357064978",
+    "dapo-f118bdcf-a3f8-4e22-9612-c58d691c0c6f",
+    "dapo-f46753a4-bcfa-4e92-8ffe-befa380dcfb2",
+    "dapo-f4fa179a-4edd-4788-9bcb-221cee959f66",
+    "dapo-f89afded-b23a-46a8-ade5-02d50bc13bf9",
+    "dapo-f9c783b1-84dc-4335-ad54-6c8d882fa829",
+    "dapo-fa15cefb-ad92-480c-87de-95a82d76fae5",
+    "dapo-fa645bec-9be4-4205-9443-82f9440f70d5",
+    "dapo-fdd233bd-aac3-4a53-ac01-3ad401e27da2",
+    "dapo-fec0e932-308b-47dd-8793-45ade528ba03"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "sequences_checked": 32,
+  "tokens_checked": 10663,
+  "nonfinite_count": 0,
+  "logp_diff_max": 0.5210942029953003,
+  "logp_diff_p99": 0.13326688051223706,
+  "logp_diff_mean": 0.008246234618127346,
+  "ratio_min": 0.7197126150131226,
+  "ratio_max": 1.6838692426681519,
+  "max_p99_threshold": 0.2,
+  "temperature": 0.8,
+  "top_k": 0,
+  "passed": true,
+  "rollout_backend": "vllm",
+  "precision": "bf16",
+  "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+  "learner_gpu": {
+    "pid": 1931,
+    "device": "cuda:0",
+    "device_name": "NVIDIA L4",
+    "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+    "total_memory_mib": 22563.12,
+    "cuda_visible_devices": null,
+    "resolved_visible_device": "0"
+  },
+  "vllm_worker_gpu": {
+    "status": "ready",
+    "pid": 2135,
+    "cuda_visible_devices": "0",
+    "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+    "device_name": "NVIDIA L4",
+    "total_memory_mib": 22563.12,
+    "logprobs_mode": "processed_logprobs",
+    "logprobs_mode_target": "engine"
+  },
+  "colocated_learner_peak_allocated_mib": 3461.83,
+  "colocated_learner_peak_reserved_mib": 3484.0,
+  "lora_sync_parity": {
+    "sequences_checked": 32,
+    "tokens_checked": 11453,
+    "nonfinite_count": 0,
+    "logp_diff_max": 0.3626565933227539,
+    "logp_diff_p99": 0.1345266342163086,
+    "logp_diff_mean": 0.0085029611364007,
+    "ratio_min": 0.6958253383636475,
+    "ratio_max": 1.3667519092559814,
+    "max_p99_threshold": 0.2,
+    "temperature": 0.8,
+    "top_k": 0,
+    "passed": true
+  }
+}

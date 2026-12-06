@@ -1,0 +1,343 @@
+{
+  "math_verify": "0.9.0",
+  "integers": [
+    {
+      "text": "Answer: 0",
+      "capped": false,
+      "expected": "0",
+      "observed": "0",
+      "status": "parsed"
+    },
+    {
+      "text": "answer:\t0",
+      "capped": false,
+      "expected": "0",
+      "observed": "0",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: -0",
+      "capped": false,
+      "expected": "0",
+      "observed": "0",
+      "status": "parsed"
+    },
+    {
+      "text": "answer:\t-0",
+      "capped": false,
+      "expected": "0",
+      "observed": "0",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: +007",
+      "capped": false,
+      "expected": "7",
+      "observed": "7",
+      "status": "parsed"
+    },
+    {
+      "text": "answer:\t+007",
+      "capped": false,
+      "expected": "7",
+      "observed": "7",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: −15",
+      "capped": false,
+      "expected": "-15",
+      "observed": "-15",
+      "status": "parsed"
+    },
+    {
+      "text": "answer:\t−15",
+      "capped": false,
+      "expected": "-15",
+      "observed": "-15",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: 1,234",
+      "capped": false,
+      "expected": "1234",
+      "observed": "1234",
+      "status": "parsed"
+    },
+    {
+      "text": "answer:\t1,234",
+      "capped": false,
+      "expected": "1234",
+      "observed": "1234",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: -12,345,678",
+      "capped": false,
+      "expected": "-12345678",
+      "observed": "-12345678",
+      "status": "parsed"
+    },
+    {
+      "text": "answer:\t-12,345,678",
+      "capped": false,
+      "expected": "-12345678",
+      "observed": "-12345678",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: 1.0",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 1/1",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 2e3",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 5.",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: $5$",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: *5",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: $5",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 2,34",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 1,00,000",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 5 kg",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 1 or 2",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: ",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: １２",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: \\boxed{5}",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: x=5",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "Answer: 2 000",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "invalid_integer"
+    },
+    {
+      "text": "5",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "missing_final_line"
+    },
+    {
+      "text": "Answer: 12",
+      "capped": true,
+      "expected": null,
+      "observed": null,
+      "status": "possibly_cut_integer"
+    },
+    {
+      "text": "Answer: 12\n",
+      "capped": true,
+      "expected": "12",
+      "observed": "12",
+      "status": "parsed"
+    },
+    {
+      "text": "Answer: 2\nAnswer: 3",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "conflict"
+    },
+    {
+      "text": "Answer: 2\nAnswer: +02",
+      "capped": false,
+      "expected": "2",
+      "observed": "2",
+      "status": "parsed"
+    },
+    {
+      "text": "Final answer: 2\nAnswer: 3",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "conflict"
+    },
+    {
+      "text": "Answer: 2\nmore work",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "missing_final_line"
+    },
+    {
+      "text": "Question 2: solve\nAnswer: 1",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "new_problem"
+    },
+    {
+      "text": "Problem: next\nAnswer: 3",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "new_problem"
+    },
+    {
+      "text": "Therefore 7.\n\nAnswer: 7\n",
+      "capped": false,
+      "expected": "7",
+      "observed": "7",
+      "status": "parsed"
+    },
+    {
+      "text": "\\boxed{2}\nAnswer: 3",
+      "capped": false,
+      "expected": null,
+      "observed": null,
+      "status": "conflict"
+    },
+    {
+      "text": "Answer: 3\n\n",
+      "capped": false,
+      "expected": "3",
+      "observed": "3",
+      "status": "parsed"
+    }
+  ],
+  "symbolic": [
+    {
+      "gold": "\\frac{1}{2}",
+      "prediction": "0.5",
+      "parsed": true,
+      "expected": true,
+      "observed": true
+    },
+    {
+      "gold": "\\sqrt{8}",
+      "prediction": "2\\sqrt{2}",
+      "parsed": true,
+      "expected": true,
+      "observed": true
+    },
+    {
+      "gold": "\\frac{2}{3}",
+      "prediction": "0.6",
+      "parsed": true,
+      "expected": false,
+      "observed": false
+    },
+    {
+      "gold": "(1,2)",
+      "prediction": "(2,1)",
+      "parsed": true,
+      "expected": false,
+      "observed": false
+    },
+    {
+      "gold": "[0,1]",
+      "prediction": "(0,1)",
+      "parsed": true,
+      "expected": false,
+      "observed": false
+    },
+    {
+      "gold": "\\{2,3\\}",
+      "prediction": "\\{3,2\\}",
+      "parsed": true,
+      "expected": true,
+      "observed": true
+    },
+    {
+      "gold": "x+1",
+      "prediction": "1+x",
+      "parsed": true,
+      "expected": true,
+      "observed": true
+    },
+    {
+      "gold": "-2",
+      "prediction": "2",
+      "parsed": true,
+      "expected": false,
+      "observed": false
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "verified_downloads": 96,
+  "repo_bytes": {
+    "HuggingFaceH4/MATH-500": 447925,
+    "HuggingFaceH4/aime_2024": 82602,
+    "knoveleng/AMC-23": 19091,
+    "open-r1/DAPO-Math-17k-Processed": 12513335,
+    "open-r1/OpenR1-Math-220k": 8435511569,
+    "openai/gsm8k": 5898742,
+    "opencompass/AIME2025": 12497,
+    "qihoo360/Light-R1-SFTData": 1534912538,
+    "Qwen/Qwen2.5-0.5B": 999601381,
+    "Qwen/Qwen2.5-Math-1.5B": 3098970362,
+    "Qwen/Qwen2.5-Math-7B": 15242802855
+  },
+  "model_headers": {
+    "Qwen/Qwen2.5-0.5B": {
+      "weight_files": 1,
+      "tensor_count": 290
+    },
+    "Qwen/Qwen2.5-Math-1.5B": {
+      "weight_files": 1,
+      "tensor_count": 338
+    },
+    "Qwen/Qwen2.5-Math-7B": {
+      "weight_files": 4,
+      "tensor_count": 339
+    }
+  },
+  "evaluation": {
+    "math500": 500,
+    "aime24": 30,
+    "aime25": 30,
+    "amc23": 40,
+    "gsm8k": 1319
+  },
+  "rl_rows": {
+    "dapo_all_clean": 15742,
+    "dapo_en_train_pool": 12419,
+    "dapo_en_dev": 386,
+    "dapo_probe_candidates": 4000,
+    "dapo_smoke": 128,
+    "openr1_clean": 116562,
+    "openr1_teacher_mixed_matched": 2000,
+    "openr1_teacher_random_matched": 2000,
+    "pilot_mixed_matched": 18,
+    "pilot_random_matched": 18
+  },
+  "sft_rows": {
+    "light_r1_short_candidates": 18932,
+    "light_r1_gold_matched": 17001
+  },
+  "calibration_same_questions": {
+    "256": {
+      "problems": 128,
+      "samples": 512,
+      "correct": 8,
+      "unparsed": 455,
+      "truncated": 443,
+      "mixed_groups": 7
+    },
+    "512": {
+      "problems": 128,
+      "samples": 512,
+      "correct": 23,
+      "unparsed": 388,
+      "truncated": 323,
+      "mixed_groups": 19
+    }
+  }
+}

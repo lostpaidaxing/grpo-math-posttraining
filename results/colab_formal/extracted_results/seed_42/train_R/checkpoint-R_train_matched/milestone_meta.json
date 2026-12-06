@@ -1,0 +1,10 @@
+{
+  "milestone": "R_train_matched",
+  "target_train_tokens": 1608223,
+  "actual_train_tokens": 1611585,
+  "relative_gap": 0.0020905061051856616,
+  "total_accounted_tokens": 1611585,
+  "batch_idx": 195,
+  "update_step": 146,
+  "selection_rule": "nearest_node_post_batch"
+}

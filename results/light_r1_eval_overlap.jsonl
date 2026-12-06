@@ -1,0 +1,17 @@
+{"source_id":"light-r1-stage1-76k-007219","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-011572","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-016586","reason":"eval_near","benchmark_id":"math500-0490"}
+{"source_id":"light-r1-stage1-76k-021366","reason":"eval_near","benchmark_id":"math500-0490"}
+{"source_id":"light-r1-stage1-76k-023334","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-043140","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-043933","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-047695","reason":"eval_near","benchmark_id":"math500-0102"}
+{"source_id":"light-r1-stage1-76k-054258","reason":"eval_near","benchmark_id":"math500-0102"}
+{"source_id":"light-r1-stage1-76k-057196","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-059888","reason":"eval_near","benchmark_id":"math500-0102"}
+{"source_id":"light-r1-stage1-76k-069082","reason":"eval_near","benchmark_id":"math500-0231"}
+{"source_id":"light-r1-stage1-76k-071663","reason":"eval_near","benchmark_id":"math500-0102"}
+{"source_id":"light-r1-stage1-76k-072546","reason":"eval_near","benchmark_id":"math500-0111"}
+{"source_id":"light-r1-stage1-76k-074619","reason":"eval_near","benchmark_id":"amc23-0022"}
+{"source_id":"light-r1-stage2-3k-001774","reason":"eval_near","benchmark_id":"math500-0111"}
+{"source_id":"light-r1-stage2-3k-002858","reason":"eval_near","benchmark_id":"amc23-0022"}

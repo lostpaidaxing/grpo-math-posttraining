@@ -1,0 +1,31 @@
+{
+  "256": {
+    "questions": 128,
+    "samples": 512,
+    "tokens": 126226,
+    "truncated": 443,
+    "parsed": 8,
+    "correct": 1,
+    "lost": 7,
+    "gained": 0,
+    "old_mixed": 7,
+    "strict_mixed": 1,
+    "retained": 1,
+    "mean_group_population_variance": 0.00146484375
+  },
+  "512": {
+    "questions": 128,
+    "samples": 512,
+    "tokens": 223139,
+    "truncated": 323,
+    "parsed": 11,
+    "correct": 1,
+    "lost": 22,
+    "gained": 0,
+    "old_mixed": 19,
+    "strict_mixed": 1,
+    "retained": 1,
+    "mean_group_population_variance": 0.00146484375
+  },
+  "strict_mixed_in_both": 1
+}

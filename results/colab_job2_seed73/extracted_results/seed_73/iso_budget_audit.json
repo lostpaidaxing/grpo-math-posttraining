@@ -1,0 +1,21 @@
+{
+  "c_probe_tokens": 344857,
+  "f_actual_train_tokens": 1648710,
+  "f_actual_total_tokens": 1993567,
+  "r_actual_total_tokens": 1988118,
+  "iso_total_relative_gap": 0.0027332916325360523,
+  "iso_total_within_2pct": true,
+  "r_train_matched_required": true,
+  "r_train_matched_meta": {
+    "milestone": "R_train_matched",
+    "target_train_tokens": 1648710,
+    "actual_train_tokens": 1649577,
+    "relative_gap": 0.0005258656768018633,
+    "total_accounted_tokens": 1649577,
+    "batch_idx": 247,
+    "update_step": 218,
+    "selection_rule": "nearest_node_post_batch"
+  },
+  "r_train_matched_relative_gap": 0.0005258656768018633,
+  "r_train_matched_within_2pct": true
+}

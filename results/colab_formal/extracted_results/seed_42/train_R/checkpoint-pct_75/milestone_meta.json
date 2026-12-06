@@ -1,0 +1,10 @@
+{
+  "milestone": "pct_75",
+  "target_train_tokens": 1495562,
+  "actual_train_tokens": 1495761,
+  "relative_gap": 0.000133060347882602,
+  "total_accounted_tokens": 1495761,
+  "batch_idx": 181,
+  "update_step": 134,
+  "selection_rule": "nearest_node_post_batch"
+}

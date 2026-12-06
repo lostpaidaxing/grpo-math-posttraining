@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "backend": "vllm",
+  "precision": "bfloat16",
+  "model": {
+    "path": "/content/grpo_work/models/Qwen/Qwen2.5-Math-1.5B",
+    "repo_key": "Qwen/Qwen2.5-Math-1.5B",
+    "revision": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "small_file_sha256": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "weight_file_sha256": {
+      "model.safetensors": "f7aa8d665ab44d3b461bed742fe93cdcedc15d2e31e50dc372c126e6f720857b"
+    }
+  },
+  "candidate_count": 3735,
+  "candidate_ids_sha256": "0a0058d223b7c494eb575844418b016420da4f031592466e02c38d81c96c441e",
+  "seed": 73,
+  "batch_prompts": 64,
+  "g": 4,
+  "cap": 1024,
+  "temperature": 0.8,
+  "top_k": 0,
+  "prompt_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7",
+  "stopping_sha256": "57375dfdee7acbc365c64b62028d2b12b96c348179d1ee53293f790a515eb4af",
+  "grader_sha256": "adaa247f6f91fffd9069a36e622a0e1c1c8a5f477243725468bb114a9143748c",
+  "answers_sha256": "9621c38fa3a01cd93f577b54502203d47fbfd3e158792f3509943fb760e3d44c",
+  "clean_pool_manifest_sha256": "f2dc45df07afd6632ec4c8459df8840b616fb14b9442b4dbf1c2f768b50a6b8d"
+}

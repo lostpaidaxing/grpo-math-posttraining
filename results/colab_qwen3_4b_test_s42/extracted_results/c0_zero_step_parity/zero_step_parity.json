@@ -1,0 +1,52 @@
+{
+  "sequences_checked": 32,
+  "tokens_checked": 9663,
+  "nonfinite_count": 0,
+  "logp_diff_max": 0.47527074813842773,
+  "logp_diff_p99": 0.21542001008987366,
+  "logp_diff_mean": 0.010746333748102188,
+  "ratio_min": 0.6217167377471924,
+  "ratio_max": 1.5013957023620605,
+  "max_p99_threshold": 0.35,
+  "temperature": 0.8,
+  "top_k": 0,
+  "passed": true,
+  "rollout_backend": "vllm",
+  "precision": "bf16",
+  "gpu_uuid": "GPU-3391d211-4f64-04a4-63c5-08377d832d27",
+  "learner_gpu": {
+    "pid": 1920,
+    "device": "cuda:0",
+    "device_name": "NVIDIA A100-SXM4-40GB",
+    "gpu_uuid": "GPU-3391d211-4f64-04a4-63c5-08377d832d27",
+    "total_memory_mib": 40441.38,
+    "cuda_visible_devices": null,
+    "resolved_visible_device": "0"
+  },
+  "vllm_worker_gpu": {
+    "status": "ready",
+    "pid": 2065,
+    "cuda_visible_devices": "0",
+    "gpu_uuid": "GPU-3391d211-4f64-04a4-63c5-08377d832d27",
+    "device_name": "NVIDIA A100-SXM4-40GB",
+    "total_memory_mib": 40441.38,
+    "logprobs_mode": "processed_logprobs",
+    "logprobs_mode_target": "engine"
+  },
+  "colocated_learner_peak_allocated_mib": 8564.24,
+  "colocated_learner_peak_reserved_mib": 8616.0,
+  "lora_sync_parity": {
+    "sequences_checked": 32,
+    "tokens_checked": 9146,
+    "nonfinite_count": 0,
+    "logp_diff_max": 0.54103684425354,
+    "logp_diff_p99": 0.21554882526397684,
+    "logp_diff_mean": 0.01023504976183176,
+    "ratio_min": 0.5821443796157837,
+    "ratio_max": 1.4896187782287598,
+    "max_p99_threshold": 0.35,
+    "temperature": 0.8,
+    "top_k": 0,
+    "passed": true
+  }
+}

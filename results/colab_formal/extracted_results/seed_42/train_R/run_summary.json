@@ -1,0 +1,23 @@
+{
+  "arm_label": "R",
+  "loss_type": "grpo",
+  "batches_attempted": 242,
+  "nonzero_updates": 182,
+  "min_nonzero_updates_required": 2,
+  "meets_min_nonzero_updates": true,
+  "zero_variance_batches_skipped": 60,
+  "spent_train_tokens": 1987281,
+  "spent_prefix_tokens": 1926584,
+  "train_budget_tokens": 1994083,
+  "unspent_train_tokens": 6802,
+  "unspent_fraction": 0.0034110917148383493,
+  "total_accounted_tokens": 1987281,
+  "saved_milestones": [
+    "R_train_matched",
+    "pct_50",
+    "pct_75"
+  ],
+  "config_sha256": "d6dd3aee9b737a68ac94046e6493b4457c5b902ddf4e71435871586ea79625da",
+  "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+  "vllm_gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec"
+}

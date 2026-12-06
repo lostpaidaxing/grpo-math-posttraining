@@ -1,0 +1,74 @@
+{
+  "arm_label": "F",
+  "data_path": "/content/grpo_work/formal_run/seed_42/arms/F_mixed_arm.jsonl",
+  "data_sha256": "8f28fb196d840af4765d8fd7b727a75491a690698f1ca191ee3662546ebaf3ab",
+  "base_model": "/content/grpo-math-posttraining/models/Qwen/Qwen2.5-Math-1.5B",
+  "base_model_fingerprint": {
+    "path": "/content/grpo_work/models/Qwen/Qwen2.5-Math-1.5B",
+    "repo_key": "Qwen/Qwen2.5-Math-1.5B",
+    "revision": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "small_file_sha256": {
+      "config.json": "81d1dc3c9d4797466a24bfc140776894d15ac4ccce58a0220462b2106f2f4831",
+      "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "a668be4b083078aca7c38853dd929184e81534d72525a9c1ddb84ea6fd1de6f8",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    "weight_file_sha256": {
+      "model.safetensors": "f7aa8d665ab44d3b461bed742fe93cdcedc15d2e31e50dc372c126e6f720857b"
+    }
+  },
+  "strict_parity_threshold": 0.2,
+  "train_budget_tokens": 1614140,
+  "initial_cost_offset": 385860,
+  "extra_milestone_tokens": 0,
+  "rollout_backend": "vllm",
+  "precision": "bf16",
+  "train_mode": "lora",
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_targets": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "loss_type": "grpo",
+  "batch_prompts": 4,
+  "g": 8,
+  "cap": 1024,
+  "temperature": 0.8,
+  "top_k": 0,
+  "clip_eps": 0.2,
+  "inner_epochs": 1,
+  "lr": 1e-05,
+  "seed": 42,
+  "min_nonzero_updates": 2,
+  "trainable_parameters": 36929536,
+  "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+  "learner_gpu": {
+    "pid": 6596,
+    "device": "cuda:0",
+    "device_name": "NVIDIA L4",
+    "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+    "total_memory_mib": 22563.12,
+    "cuda_visible_devices": null,
+    "resolved_visible_device": "0"
+  },
+  "vllm_worker_gpu": {
+    "status": "ready",
+    "pid": 6796,
+    "cuda_visible_devices": "0",
+    "gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec",
+    "device_name": "NVIDIA L4",
+    "total_memory_mib": 22563.12,
+    "logprobs_mode": "processed_logprobs",
+    "logprobs_mode_target": "engine"
+  },
+  "config_sha256": "de0e9c342613e990e74eb0c74296068d3e418304d02174fda8d8af4edcf96895",
+  "vllm_gpu_uuid": "GPU-8e55f78d-cc5e-ffe5-d94b-6a85b9d3dfec"
+}

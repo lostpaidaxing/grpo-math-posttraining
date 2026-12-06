@@ -1,0 +1,17 @@
+{
+  "filter_counts": {
+    "input": 79439,
+    "unsupported_answer": 11108,
+    "trace_too_long_or_incomplete": 11193,
+    "media_reference": 1368,
+    "over_4096_tokens": 28367,
+    "gold_normalization_mismatch": 7363,
+    "dev_overlap": 76,
+    "eval_near": 17,
+    "duplicate": 1011,
+    "empty_or_short": 4
+  },
+  "short_candidates": 18932,
+  "cross_source_gold_matched": 17001,
+  "token_cap": 4096
+}

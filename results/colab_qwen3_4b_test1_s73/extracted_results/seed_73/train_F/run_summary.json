@@ -1,0 +1,21 @@
+{
+  "arm_label": "F",
+  "loss_type": "grpo",
+  "batches_attempted": 129,
+  "nonzero_updates": 128,
+  "min_nonzero_updates_required": 2,
+  "meets_min_nonzero_updates": true,
+  "zero_variance_batches_skipped": 1,
+  "spent_train_tokens": 1590219,
+  "spent_prefix_tokens": 1556466,
+  "train_budget_tokens": 1594957,
+  "unspent_train_tokens": 4738,
+  "unspent_fraction": 0.0029706130008520606,
+  "total_accounted_tokens": 1995262,
+  "saved_milestones": [
+    "pct_50",
+    "pct_75"
+  ],
+  "gpu_uuid": "GPU-e5b52c79-6708-e502-1992-cda7cccf1e18",
+  "vllm_gpu_uuid": "GPU-e5b52c79-6708-e502-1992-cda7cccf1e18"
+}

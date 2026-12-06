@@ -1,0 +1,71 @@
+{
+  "filter_counts": {
+    "input": 17398,
+    "media_reference": 569,
+    "eval_exact": 19,
+    "eval_near": 36,
+    "empty_or_short": 1,
+    "duplicate": 991,
+    "conflicting_answer": 40
+  },
+  "clean": {
+    "rows": 15742,
+    "topic": {
+      "geometry": 3032,
+      "algebra": 2221,
+      "other": 6380,
+      "number_theory": 2101,
+      "arithmetic": 340,
+      "probability": 936,
+      "combinatorics": 732
+    },
+    "language": {
+      "en": 12805,
+      "zh": 2937
+    },
+    "prompt_tokens_p50": 79,
+    "prompt_tokens_p95": 168,
+    "prompt_tokens_max": 616
+  },
+  "train": {
+    "rows": 12419,
+    "topic": {
+      "other": 4712,
+      "arithmetic": 320,
+      "number_theory": 1954,
+      "geometry": 2506,
+      "algebra": 1532,
+      "combinatorics": 631,
+      "probability": 764
+    },
+    "language": {
+      "en": 12419
+    },
+    "prompt_tokens_p50": 77,
+    "prompt_tokens_p95": 165,
+    "prompt_tokens_max": 458
+  },
+  "dev": {
+    "rows": 386,
+    "topic": {
+      "geometry": 77,
+      "algebra": 47,
+      "other": 147,
+      "number_theory": 61,
+      "arithmetic": 10,
+      "probability": 24,
+      "combinatorics": 20
+    },
+    "language": {
+      "en": 386
+    },
+    "prompt_tokens_p50": 75,
+    "prompt_tokens_p95": 163,
+    "prompt_tokens_max": 295
+  },
+  "probe_candidates": 4000,
+  "smoke": 128,
+  "prompt_token_cap": 512,
+  "dev_seed": 42,
+  "candidate_seed": 1729
+}

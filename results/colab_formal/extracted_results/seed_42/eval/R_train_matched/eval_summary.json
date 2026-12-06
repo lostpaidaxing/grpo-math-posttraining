@@ -1,0 +1,228 @@
+{
+  "label": "R_train_matched",
+  "base_model": "/content/grpo-math-posttraining/models/Qwen/Qwen2.5-Math-1.5B",
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/seed_42/train_R/checkpoint-R_train_matched",
+    "kind": "peft_dir",
+    "sha256": "412701e39497d3ad3bce66db7fb10259028fdf3d5c89cf276d1294cd5c3124d7"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "grader_sha256": "adaa247f6f91fffd9069a36e622a0e1c1c8a5f477243725468bb114a9143748c",
+  "stopping_sha256": "57375dfdee7acbc365c64b62028d2b12b96c348179d1ee53293f790a515eb4af",
+  "results": {
+    "math500": {
+      "questions": 500,
+      "strict_correct": 266,
+      "strict_accuracy": 0.532,
+      "loose_correct": 284,
+      "loose_accuracy": 0.568,
+      "parsed_count": 443,
+      "parse_rate": 0.886,
+      "truncated_count": 17,
+      "truncation_rate": 0.034,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "boxed_line": 371,
+        "eos": 77,
+        "new_problem": 35,
+        "cap": 17
+      },
+      "statuses": {
+        "verified": 440,
+        "box_not_final": 7,
+        "new_problem": 35,
+        "pred_parse_failed": 3,
+        "missing_final_answer": 15
+      },
+      "generated_tokens": 105606,
+      "physical_tokens": 106501,
+      "mean_tokens": 211.212,
+      "mean_physical_tokens": 213.002,
+      "wall_seconds": 39.9,
+      "by_topic_strict_accuracy": {
+        "Algebra": 0.7097,
+        "Counting & Probability": 0.4737,
+        "Geometry": 0.5122,
+        "Intermediate Algebra": 0.3299,
+        "Number Theory": 0.5323,
+        "Prealgebra": 0.6951,
+        "Precalculus": 0.3036
+      }
+    },
+    "aime24": {
+      "questions": 30,
+      "strict_correct": 0,
+      "strict_accuracy": 0.0,
+      "loose_correct": 0,
+      "loose_accuracy": 0.0,
+      "parsed_count": 25,
+      "parse_rate": 0.8333333333333334,
+      "truncated_count": 1,
+      "truncation_rate": 0.03333333333333333,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "eos": 5,
+        "answer_line": 21,
+        "new_problem": 3,
+        "cap": 1
+      },
+      "statuses": {
+        "parsed": 25,
+        "invalid_integer": 1,
+        "new_problem": 3,
+        "missing_final_line": 1
+      },
+      "generated_tokens": 7740,
+      "physical_tokens": 7782,
+      "mean_tokens": 258.0,
+      "mean_physical_tokens": 259.4,
+      "wall_seconds": 20.22,
+      "by_topic_strict_accuracy": {
+        "unspecified": 0.0
+      }
+    },
+    "aime25": {
+      "questions": 30,
+      "strict_correct": 0,
+      "strict_accuracy": 0.0,
+      "loose_correct": 0,
+      "loose_accuracy": 0.0,
+      "parsed_count": 21,
+      "parse_rate": 0.7,
+      "truncated_count": 2,
+      "truncation_rate": 0.06666666666666667,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "answer_line": 14,
+        "eos": 12,
+        "new_problem": 2,
+        "cap": 2
+      },
+      "statuses": {
+        "parsed": 21,
+        "missing_final_line": 6,
+        "new_problem": 2,
+        "invalid_integer": 1
+      },
+      "generated_tokens": 9935,
+      "physical_tokens": 9963,
+      "mean_tokens": 331.1666666666667,
+      "mean_physical_tokens": 332.1,
+      "wall_seconds": 20.26,
+      "by_topic_strict_accuracy": {
+        "unspecified": 0.0
+      }
+    },
+    "amc23": {
+      "questions": 40,
+      "strict_correct": 9,
+      "strict_accuracy": 0.225,
+      "loose_correct": 9,
+      "loose_accuracy": 0.225,
+      "parsed_count": 31,
+      "parse_rate": 0.775,
+      "truncated_count": 4,
+      "truncation_rate": 0.1,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "new_problem": 3,
+        "answer_line": 24,
+        "eos": 9,
+        "cap": 4
+      },
+      "statuses": {
+        "new_problem": 3,
+        "parsed": 31,
+        "missing_final_line": 5,
+        "invalid_integer": 1
+      },
+      "generated_tokens": 11532,
+      "physical_tokens": 11580,
+      "mean_tokens": 288.3,
+      "mean_physical_tokens": 289.5,
+      "wall_seconds": 20.56,
+      "by_topic_strict_accuracy": {
+        "unspecified": 0.225
+      }
+    },
+    "gsm8k": {
+      "questions": 1319,
+      "strict_correct": 745,
+      "strict_accuracy": 0.5648218347232752,
+      "loose_correct": 904,
+      "loose_accuracy": 0.6853677028051555,
+      "parsed_count": 922,
+      "parse_rate": 0.6990144048521607,
+      "truncated_count": 5,
+      "truncation_rate": 0.0037907505686125853,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "new_problem": 361,
+        "answer_line": 889,
+        "eos": 64,
+        "cap": 5
+      },
+      "statuses": {
+        "new_problem": 361,
+        "parsed": 922,
+        "invalid_integer": 30,
+        "missing_final_line": 6
+      },
+      "generated_tokens": 138596,
+      "physical_tokens": 140374,
+      "mean_tokens": 105.07657316148597,
+      "mean_physical_tokens": 106.42456406368461,
+      "wall_seconds": 50.95,
+      "by_topic_strict_accuracy": {
+        "unspecified": 0.5648
+      }
+    },
+    "dapo_dev": {
+      "questions": 386,
+      "strict_correct": 48,
+      "strict_accuracy": 0.12435233160621761,
+      "loose_correct": 52,
+      "loose_accuracy": 0.13471502590673576,
+      "parsed_count": 294,
+      "parse_rate": 0.7616580310880829,
+      "truncated_count": 15,
+      "truncation_rate": 0.038860103626943004,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "eos": 101,
+        "answer_line": 231,
+        "new_problem": 39,
+        "cap": 15
+      },
+      "statuses": {
+        "missing_final_line": 42,
+        "invalid_integer": 11,
+        "parsed": 294,
+        "new_problem": 39
+      },
+      "generated_tokens": 101314,
+      "physical_tokens": 101966,
+      "mean_tokens": 262.4715025906736,
+      "mean_physical_tokens": 264.16062176165804,
+      "wall_seconds": 37.55,
+      "by_topic_strict_accuracy": {
+        "algebra": 0.1915,
+        "arithmetic": 0.0,
+        "combinatorics": 0.15,
+        "geometry": 0.0649,
+        "number_theory": 0.1148,
+        "other": 0.1565,
+        "probability": 0.0417
+      }
+    }
+  }
+}

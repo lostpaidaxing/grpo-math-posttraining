@@ -1,0 +1,54 @@
+{
+  "total_budget_tokens_per_arm": 2000000,
+  "probe_problems_evaluated": 256,
+  "probe_samples_per_problem": 4,
+  "c_probe_tokens_charged_to_F": 405043,
+  "c_probe_accounting": "physical_tokens",
+  "legacy_samples_without_physical_tokens": 0,
+  "f_training_budget_tokens": 1594957,
+  "r_training_budget_tokens": 2000000,
+  "r_train_matched_milestone_tokens": 1594957,
+  "arm_problem_count": 61,
+  "natural_id_overlap_count": 0,
+  "r_items_incidentally_probed": {
+    "unprobed": 61
+  },
+  "probe_strict_outcomes": {
+    "all_wrong": 194,
+    "mixed": 61,
+    "all_correct": 1
+  },
+  "probe_loose_outcomes": {
+    "all_wrong": 181,
+    "mixed": 74,
+    "all_correct": 1
+  },
+  "probe_format_only_mixed_groups": 0,
+  "matched_strata": {
+    "dapo|algebra|97-192": 3,
+    "dapo|algebra|<=96": 4,
+    "dapo|arithmetic|97-192": 1,
+    "dapo|arithmetic|<=96": 2,
+    "dapo|combinatorics|<=96": 2,
+    "dapo|geometry|97-192": 1,
+    "dapo|geometry|<=96": 5,
+    "dapo|geometry|>192": 1,
+    "dapo|number_theory|97-192": 1,
+    "dapo|number_theory|<=96": 12,
+    "dapo|other|97-192": 3,
+    "dapo|other|<=96": 24,
+    "dapo|probability|<=96": 2
+  },
+  "shrunk_strata": {},
+  "seeds": {
+    "f_seed": 1073,
+    "r_seed": 2073
+  },
+  "prompt_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7",
+  "clean_pool_manifest_version": "2026-12-04.v1",
+  "clean_pool_ids_sha256": {
+    "quarantine_ids": "0632849a0bdc34db0e74ad0463951ec81a4a6aaefc4873f34561b2f94b93fad4",
+    "clean_train_ids": "174ff86ddcd5ecf15b7a687622eff08d60db7b2646566b1ee3ba05d568d806e2",
+    "clean_candidate_ids": "66a04c3bd11667a7027db1772f5647f385d1d0de3f50ea3a2936b4aa56e2c5fb"
+  }
+}

@@ -89,10 +89,18 @@ grpo-math-posttraining/
 ├── configs/                         # 数据源版本、基座版本与干净题池清单
 │   ├── clean_pool_manifest.json     # 11,636 道干净训练母池与 783 道隔离题散列清单
 │   └── sources.json                 # 上游模型与数据集固定 commit 版本
+├── data/                            # 冻结干净训练池与六套评测集（开箱即复核，详见 data/README.md）
+│   └── processed/                   # dapo_en_train_pool、探测候选池与 6 套评测基准 JSONL
 ├── docs/                            # 技术报告、实验计划与动态演化矢量图
 │   ├── figures/                     # 1.5B 与 4B 在线准确率、长度与组方差演化 SVG
 │   ├── TECHNICAL_REPORT.md          # 双模型双种子完整实验结果、机制分析与消融报告
 │   └── PROJECT_PLAN.md              # 预注册实验方案、预算口径与阶段演进记录
+├── results/                         # 前期校准记录与 4 组云端正式实验全量过程数据（详见 results/README.md）
+│   ├── research/                    # 去污染盲审、停止器校准、概率比标定与 CPU 独立复算报告
+│   ├── colab_formal/                # Qwen2.5-Math-1.5B Seed 42（含 Dr. GRPO）完整轨迹与逐题原文
+│   ├── colab_job2_seed73/           # Qwen2.5-Math-1.5B Seed 73 完整轨迹与逐题原文
+│   ├── colab_qwen3_4b_test_s42/     # Qwen3-4B-Base Seed 42 完整轨迹与逐题原文
+│   └── colab_qwen3_4b_test1_s73/    # Qwen3-4B-Base Seed 73 完整轨迹与逐题原文
 ├── src/                             # 核心算法与评测引擎
 │   ├── answers.py                   # 基础答案规范化与提取规则
 │   ├── math_grader.py               # 子进程隔离防超时的符号等价判分器
@@ -113,7 +121,7 @@ grpo-math-posttraining/
 └── requirements.txt                 # 数据处理与符号判分固定依赖清单
 ```
 
-*(注：`models/`、`data/`、`results/` 与 `.runtime/` 因体积原因已在 `.gitignore` 中忽略，固定的数据源、模型版本与干净题池清单保存在 `configs/` 下。)*
+*(注：模型权重 `models/`、上游 9.3 GB 原始分片 `data/raw/`、本地运行时缓存 `.runtime/` 及二进制检查点已在 `.gitignore` 中忽略；核心干净数据集与 4 组正式实验过程及逐题预测原文已随仓归档于 `data/` 与 `results/` 下。)*
 
 ---
 

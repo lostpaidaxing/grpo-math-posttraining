@@ -1,0 +1,80 @@
+{
+  "calibration_32q_128resp_2048": {
+    "count": 128,
+    "transitions": {
+      "0->0": 125,
+      "1->1": 1,
+      "0->1": 2
+    },
+    "stop_reasons": {
+      "eos": 113,
+      "answer_line": 5,
+      "cap": 9,
+      "new_problem": 1
+    },
+    "original_tokens_charged": 95475,
+    "counterfactual_tokens_if_online_stopped": 90936,
+    "counterfactual_tokens_saved": 4539
+  },
+  "calibration_32q_128resp_1024": {
+    "count": 128,
+    "transitions": {
+      "0->0": 125,
+      "1->1": 1,
+      "0->1": 2
+    },
+    "stop_reasons": {
+      "eos": 93,
+      "answer_line": 5,
+      "cap": 29,
+      "new_problem": 1
+    },
+    "original_tokens_charged": 76043,
+    "counterfactual_tokens_if_online_stopped": 73719,
+    "counterfactual_tokens_saved": 2324
+  },
+  "smoke_training_16resp_1024": {
+    "count": 16,
+    "transitions": {
+      "0->0": 9,
+      "0->1": 5,
+      "1->1": 2
+    },
+    "stop_reasons": {
+      "answer_line": 10,
+      "eos": 3,
+      "new_problem": 3
+    },
+    "original_tokens_charged": 8689,
+    "counterfactual_tokens_if_online_stopped": 3287,
+    "counterfactual_tokens_saved": 5402
+  },
+  "paired_stats_self_test": {
+    "questions": 30,
+    "mean_a": 0.3333333333333333,
+    "mean_b": 0.2,
+    "diff_a_minus_b": 0.13333333333333333,
+    "bootstrap_95_ci": [
+      -0.1,
+      0.36666666666666664
+    ],
+    "seed": 20261203,
+    "replicates": 10000,
+    "mcnemar": {
+      "both_correct": 2,
+      "a_only_win": 8,
+      "b_only_win": 4,
+      "both_wrong": 16,
+      "discordant": 12,
+      "exact_two_sided_p": 0.3876953125
+    },
+    "transitions_b_to_a": {
+      "1->1": 2,
+      "0->0": 16,
+      "0->1": 8,
+      "1->0": 4
+    }
+  },
+  "note": "Historical trajectories retain original full token cost in Pass 3 accounting; counterfactual savings measure online stopping impact.",
+  "elapsed_seconds": 9.408
+}

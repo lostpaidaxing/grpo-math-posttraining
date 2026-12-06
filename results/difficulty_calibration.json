@@ -1,0 +1,43 @@
+{
+  "config": {
+    "model": "Qwen/Qwen2.5-Math-1.5B",
+    "model_revision": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+    "candidate_sha256": "4eb4b5f9a389ac6f722759f6787598ad064c50eb209c0907e47730e5ce66c140",
+    "batch_prompts": 8,
+    "samples": 4,
+    "max_new_tokens": 512,
+    "temperature": 0.8,
+    "top_k": 40,
+    "seed": 20261202,
+    "prompt_template": "Solve the problem step by step. End with the integer on a separate line in the form Answer: <integer>.\n\nProblem: {problem}\n\nSolution:",
+    "dtype": "float16",
+    "torch": "2.7.1+cu126"
+  },
+  "rollout_file": "difficulty_rollouts_4e67940f8909.jsonl",
+  "problems": 128,
+  "generated_tokens": 223139,
+  "sample_count": 512,
+  "correct": 23,
+  "unparsed": 388,
+  "truncated": 323,
+  "group_outcomes": {
+    "mixed": 19,
+    "all_wrong": 109
+  },
+  "training_arms": {
+    "rows_per_arm": 19,
+    "overlap": 4,
+    "mixed_selected": {
+      "mixed": 19
+    },
+    "random_matched": {
+      "all_wrong": 15,
+      "mixed": 4
+    },
+    "matched_by": [
+      "source",
+      "topic",
+      "length_bin"
+    ]
+  }
+}

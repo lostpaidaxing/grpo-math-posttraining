@@ -1,0 +1,604 @@
+{
+  "dev_8_greedy": {
+    "questions": 8,
+    "correct": 1,
+    "loose_correct": 1,
+    "parsed": 4,
+    "truncated": 0,
+    "stop_reasons": {
+      "answer_line": 4,
+      "new_problem": 3,
+      "eos": 1
+    },
+    "statuses": {
+      "parsed": 4,
+      "new_problem": 3,
+      "missing_final_line": 1
+    },
+    "tokens": 1266,
+    "seconds": 35.03,
+    "pass3_baseline_comparison": {
+      "pass3_dev_base_correct": 0,
+      "pass3_dev_base_new_problem": 7,
+      "pass3_dev_base_tokens": 6529
+    },
+    "records": [
+      {
+        "id": "dapo-d1873c66-f1e5-4d0c-9a8d-498739c9baa9",
+        "gold": "252",
+        "generated": 90,
+        "stop_reason": "answer_line",
+        "truncated": false,
+        "answer": "252",
+        "status": "parsed",
+        "correct": true,
+        "loose_answer": "252",
+        "loose_correct": true
+      },
+      {
+        "id": "dapo-85f8cfb5-b69a-49a5-96a8-faff2491924c",
+        "gold": "98",
+        "generated": 124,
+        "stop_reason": "new_problem",
+        "truncated": false,
+        "answer": null,
+        "status": "new_problem",
+        "correct": false,
+        "loose_answer": null,
+        "loose_correct": false
+      },
+      {
+        "id": "dapo-96feb170-86d1-43cb-914d-5d2b9dbde4f5",
+        "gold": "25",
+        "generated": 109,
+        "stop_reason": "answer_line",
+        "truncated": false,
+        "answer": "35",
+        "status": "parsed",
+        "correct": false,
+        "loose_answer": "35",
+        "loose_correct": false
+      },
+      {
+        "id": "dapo-b1afb1c1-d878-440a-9aef-2d8d5e288032",
+        "gold": "749",
+        "generated": 328,
+        "stop_reason": "eos",
+        "truncated": false,
+        "answer": null,
+        "status": "missing_final_line",
+        "correct": false,
+        "loose_answer": null,
+        "loose_correct": false
+      },
+      {
+        "id": "dapo-6af9024e-6d1b-4e27-b155-8740e87f94a5",
+        "gold": "167",
+        "generated": 90,
+        "stop_reason": "new_problem",
+        "truncated": false,
+        "answer": null,
+        "status": "new_problem",
+        "correct": false,
+        "loose_answer": null,
+        "loose_correct": false
+      },
+      {
+        "id": "dapo-c46faf23-0f45-465c-8fe6-5a8ab7c2890e",
+        "gold": "91",
+        "generated": 268,
+        "stop_reason": "new_problem",
+        "truncated": false,
+        "answer": null,
+        "status": "new_problem",
+        "correct": false,
+        "loose_answer": null,
+        "loose_correct": false
+      },
+      {
+        "id": "dapo-8f41bb26-f371-4a24-9fd7-c2258c9d9605",
+        "gold": "5760",
+        "generated": 152,
+        "stop_reason": "answer_line",
+        "truncated": false,
+        "answer": "288",
+        "status": "parsed",
+        "correct": false,
+        "loose_answer": "288",
+        "loose_correct": false
+      },
+      {
+        "id": "dapo-456177d9-20f7-407b-805d-c6d5d760aa11",
+        "gold": "17",
+        "generated": 105,
+        "stop_reason": "answer_line",
+        "truncated": false,
+        "answer": "29",
+        "status": "parsed",
+        "correct": false,
+        "loose_answer": "29",
+        "loose_correct": false
+      }
+    ]
+  },
+  "clean_candidates_8x4": {
+    "questions": 8,
+    "responses": 32,
+    "strict_correct": 0,
+    "loose_correct": 1,
+    "strict_loose_agreement": 31,
+    "parsed": 7,
+    "truncated": 1,
+    "strict_mixed_groups": 0,
+    "loose_mixed_groups": 1,
+    "strict_only_format_mixed": 0,
+    "stop_reasons": {
+      "eos": 14,
+      "new_problem": 11,
+      "answer_line": 6,
+      "cap": 1
+    },
+    "statuses": {
+      "missing_final_line": 13,
+      "new_problem": 11,
+      "parsed": 7,
+      "invalid_integer": 1
+    },
+    "tokens": 8127,
+    "seconds": 214.52,
+    "peak_memory": {
+      "allocated": 1856570880,
+      "reserved": 2210398208
+    },
+    "records": [
+      {
+        "id": "dapo-eb9cd3d2-6470-4bcf-863f-4bd4ab633a9a",
+        "topic": "algebra",
+        "length_bin": "<=96",
+        "gold": "-58",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 208,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 67,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 86,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 288,
+            "stop_reason": "answer_line",
+            "truncated": false,
+            "answer": "2009",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "2009",
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-c68c5f97-88d1-4413-a4a7-349ae216e3e8",
+        "topic": "combinatorics",
+        "length_bin": "<=96",
+        "gold": "62",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 83,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 277,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "invalid_integer",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 51,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 225,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-5751901b-0563-4257-be37-97b1473b5216",
+        "topic": "geometry",
+        "length_bin": "<=96",
+        "gold": "20",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 1024,
+            "stop_reason": "cap",
+            "truncated": true,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 305,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 216,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 201,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-f495a1d7-515f-4a0a-af47-61e3bdf7cf42",
+        "topic": "number_theory",
+        "length_bin": "97-192",
+        "gold": "7",
+        "strict_correct_count": 0,
+        "loose_correct_count": 1,
+        "strict_mixed": false,
+        "loose_mixed": true,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 161,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 954,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": "19",
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 615,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": "7",
+            "loose_correct": true
+          },
+          {
+            "sample": 3,
+            "generated": 349,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-4e686ad0-0413-4a47-9367-1323d5f186f8",
+        "topic": "other",
+        "length_bin": "97-192",
+        "gold": "8",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 24,
+            "stop_reason": "answer_line",
+            "truncated": false,
+            "answer": "9",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "9",
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 69,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 121,
+            "stop_reason": "answer_line",
+            "truncated": false,
+            "answer": "3",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "3",
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 53,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-d6913deb-8b96-46a1-9a03-d418ca8d81c6",
+        "topic": "other",
+        "length_bin": "<=96",
+        "gold": "93",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 213,
+            "stop_reason": "answer_line",
+            "truncated": false,
+            "answer": "68",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "68",
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 882,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 276,
+            "stop_reason": "answer_line",
+            "truncated": false,
+            "answer": "68",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "68",
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 139,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-532598e5-73ea-458d-9201-780eccd1dca9",
+        "topic": "other",
+        "length_bin": "<=96",
+        "gold": "40",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 217,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 153,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 129,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 105,
+            "stop_reason": "new_problem",
+            "truncated": false,
+            "answer": null,
+            "status": "new_problem",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      },
+      {
+        "id": "dapo-d3f6c9a9-cf8f-4fa9-9f29-6c85768660d4",
+        "topic": "other",
+        "length_bin": "<=96",
+        "gold": "19",
+        "strict_correct_count": 0,
+        "loose_correct_count": 0,
+        "strict_mixed": false,
+        "loose_mixed": false,
+        "samples": [
+          {
+            "sample": 0,
+            "generated": 77,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": "13",
+            "loose_correct": false
+          },
+          {
+            "sample": 1,
+            "generated": 19,
+            "stop_reason": "answer_line",
+            "truncated": false,
+            "answer": "15",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "15",
+            "loose_correct": false
+          },
+          {
+            "sample": 2,
+            "generated": 252,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": "25",
+            "status": "parsed",
+            "correct": false,
+            "loose_answer": "25",
+            "loose_correct": false
+          },
+          {
+            "sample": 3,
+            "generated": 288,
+            "stop_reason": "eos",
+            "truncated": false,
+            "answer": null,
+            "status": "missing_final_line",
+            "correct": false,
+            "loose_answer": null,
+            "loose_correct": false
+          }
+        ]
+      }
+    ]
+  }
+}

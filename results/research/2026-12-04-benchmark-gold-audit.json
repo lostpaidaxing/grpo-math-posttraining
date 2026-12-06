@@ -1,0 +1,42 @@
+{
+  "aime24": {
+    "count": 30,
+    "answer_types": {
+      "integer": 30
+    },
+    "gold_parse_failures": []
+  },
+  "aime25": {
+    "count": 30,
+    "answer_types": {
+      "integer": 30
+    },
+    "gold_parse_failures": []
+  },
+  "amc23": {
+    "count": 40,
+    "answer_types": {
+      "integer": 40
+    },
+    "gold_parse_failures": []
+  },
+  "gsm8k": {
+    "count": 1319,
+    "answer_types": {
+      "integer": 1319
+    },
+    "gold_parse_failures": []
+  },
+  "math500": {
+    "count": 500,
+    "answer_types": {
+      "symbolic": 188,
+      "integer": 312
+    },
+    "gold_parse_failures": []
+  },
+  "dapo_en_dev": {
+    "count": 386,
+    "gold_parse_failures": []
+  }
+}

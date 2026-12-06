@@ -1,0 +1,100 @@
+{
+  "candidate_pattern": "(largest|highest|greatest|maximum) power of .{1,35}(divid|factor)",
+  "candidates": [
+    {
+      "id": "dapo-057673a4-43a3-4554-a519-1baa7cfc7e2e",
+      "problem": "Find the number of $4$-digit positive integers $n$ such that the largest power of 2 that divides $n!$ is $2^{n-1}$.",
+      "answer": "4"
+    },
+    {
+      "id": "dapo-17d6bb9d-0d6d-4dd4-b8e2-aba3d8314d57",
+      "problem": "Let $n$ be a natural number such that $n!$ is a multiple of $2023$ and is not divisible by $37$. Find the largest power of $11$ that divides $n!$.",
+      "answer": "3"
+    },
+    {
+      "id": "dapo-7724a232-cc03-469c-b0a2-61556fba8b44",
+      "problem": "For all positive integers $n$, denote by $\\sigma(n)$ the sum of the positive divisors of $n$ and $\\nu_p(n)$ the largest power of $p$ which divides $n$. Compute the largest positive integer $k$ such that $5^k$ divides \\[ \\sum_{d|N}\\nu_3(d!)(-1)^{\\sigma(d)}, \\] where $N=6^{1999}$.",
+      "answer": "8"
+    },
+    {
+      "id": "dapo-18c14a08-0aa3-421f-9fbf-8e8b45dd6e91",
+      "problem": "Let $(x_n)$ be a sequence of positive integers defined by $x_1=2$ and $x_{n+1}=2x_n^3+x_n$ for all integers $n \\ge 1$. Determine the largest power of $5$ that divides $x_{2014}^2 + 1$.",
+      "answer": "2014"
+    },
+    {
+      "id": "dapo-8d83774a-b160-4256-85c2-fdc27fac53d1",
+      "problem": "For each  even positive integer $x$, let $g(x)$ denote the greatest power of 2 that  divides $x.$ For example, $g(20)=4$ and $g(16)=16.$ For each positive integer $n,$ let $S_n=\\sum_{k=1}^{2^{n-1}}g(2k).$ Find the greatest integer $n$ less than 1000 such that $S_n$ is a perfect square.",
+      "answer": "899"
+    },
+    {
+      "id": "dapo-0a97c611-046d-4e9f-a08e-84e900a8708f",
+      "problem": "When \\(p = \\sum_{k=1}^{6} k \\ln{k}\\), the number \\(e^p\\) is an integer. What is the largest power of \\(2\\) that is a factor of \\(e^p\\)? If the answer is \\(2^x\\), what is the value of \\(x\\)?",
+      "answer": "16"
+    },
+    {
+      "id": "dapo-550936ee-5d53-4d8b-987a-040142690a2f",
+      "problem": "What is the greatest power of $2$ that is a factor of $10^{1002} - 4^{501}$? If the answer is $2^n$, what is the value of $n$?",
+      "answer": "1005"
+    },
+    {
+      "id": "dapo-d814c8cd-c3ac-4810-b6dc-af53c2f286d9",
+      "problem": "Find the highest power of $2$ that divides exactly into $1996! = 1 \\times 2 \\times \\cdots \\times 1996$.",
+      "answer": "1989"
+    },
+    {
+      "id": "dapo-af9089ec-686b-4471-ae02-8d196030763b",
+      "problem": "Determine the greatest power of $2$ that is a factor of $3^{15} + 3^{11} + 3^{6} + 1$.",
+      "answer": "64"
+    },
+    {
+      "id": "dapo-f624c2a3-b3c0-4e76-b015-0ea968978534",
+      "problem": "Find the number of positive integers $n$ such that the highest power of $7$ dividing $n!$ is $8$.",
+      "answer": "7"
+    },
+    {
+      "id": "dapo-437558b5-fd97-4779-9a5e-57bb1332285e",
+      "problem": "Find the ones digit of the largest power of $2$ that divides into $(2^4)!$.",
+      "answer": "8"
+    },
+    {
+      "id": "dapo-0cca4ecc-fc4b-4e8d-bb81-eecab403d095",
+      "problem": "The two-digit integers from $19$ to $92$ are written consecutively to form the larger integer $N = 19202122\\ldots909192$. If $3^{k}$ is the highest power of $3$ that is a factor of $N$, what is the value of $k$?",
+      "answer": "1"
+    }
+  ],
+  "feasible_factorial_inputs": [
+    34,
+    35,
+    36
+  ],
+  "exact_checks": [
+    {
+      "id": "dapo-17d6bb9d-0d6d-4dd4-b8e2-aba3d8314d57",
+      "prime": 11,
+      "exponent": 3,
+      "gold": "3",
+      "gold_is_power": false,
+      "gold_is_exponent": true
+    },
+    {
+      "id": "dapo-d814c8cd-c3ac-4810-b6dc-af53c2f286d9",
+      "prime": 2,
+      "exponent": 1989,
+      "gold": "1989",
+      "gold_is_power": false,
+      "gold_is_exponent": true
+    },
+    {
+      "id": "dapo-af9089ec-686b-4471-ae02-8d196030763b",
+      "prime": 2,
+      "exponent": 6,
+      "gold": "64",
+      "gold_is_power": true,
+      "gold_is_exponent": false
+    }
+  ],
+  "quarantine_ids": [
+    "dapo-17d6bb9d-0d6d-4dd4-b8e2-aba3d8314d57",
+    "dapo-d814c8cd-c3ac-4810-b6dc-af53c2f286d9"
+  ]
+}

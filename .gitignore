@@ -1,7 +1,49 @@
 /.runtime/
 /models/
-/data/
-/results/
 __pycache__/
 *.pyc
+writer.lock
 
+# Ignore raw multi-GB upstream downloads and unused large SFT/OpenR1 dumps;
+# keep the frozen clean RL pools and 6 evaluation benchmarks used in formal runs.
+/data/*
+!/data/README.md
+!/data/processed/
+/data/processed/*
+!/data/processed/eval/
+!/data/processed/rl/
+/data/processed/rl/*
+!/data/processed/rl/dapo_en_train_pool.jsonl
+!/data/processed/rl/dapo_probe_candidates.jsonl
+!/data/processed/rl/dapo_en_dev.jsonl
+!/data/processed/rl/dapo_smoke.jsonl
+
+# Ignore local scratch/debug runs, watchdog daemon logs, and duplicate tarballs;
+# keep data-processing manifests, chronological research audits, and all 4 formal runs.
+/results/*
+!/results/README.md
+!/results/dapo_processing.json
+!/results/dapo_eval_overlap.jsonl
+!/results/openr1_processing.json
+!/results/openr1_eval_overlap.jsonl
+!/results/light_r1_processing.json
+!/results/light_r1_eval_overlap.jsonl
+!/results/difficulty_calibration.json
+!/results/verification.json
+!/results/research/
+!/results/colab_formal/
+/results/colab_formal/*
+!/results/colab_formal/extracted_results/
+!/results/colab_job2_seed73/
+/results/colab_job2_seed73/*
+!/results/colab_job2_seed73/extracted_results/
+!/results/colab_qwen3_4b_test_s42/
+/results/colab_qwen3_4b_test_s42/*
+!/results/colab_qwen3_4b_test_s42/extracted_results/
+!/results/colab_qwen3_4b_test1_s73/
+/results/colab_qwen3_4b_test1_s73/*
+!/results/colab_qwen3_4b_test1_s73/extracted_results/
+*.tar.gz
+*.safetensors
+*.pt
+*.bin
