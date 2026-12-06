@@ -87,7 +87,7 @@ PY
 
 "@
 
-($wslCmd -replace "`r`n", "`n") | wsl -d Ubuntu-Colab -- bash -s
+($wslCmd -replace "`r", "") | wsl -d Ubuntu-Colab -- bash -s
 if ($LASTEXITCODE -ne 0) { throw "Colab launch failed with exit code $LASTEXITCODE" }
 
 New-Item -ItemType Directory -Force -Path $LocalOutDir | Out-Null

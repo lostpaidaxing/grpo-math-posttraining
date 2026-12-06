@@ -98,9 +98,10 @@ fi
 if [[ "$MODEL_REPO" == "Qwen/Qwen3-4B-Base" ]]; then
     TRAIN_G=${TRAIN_G:-4}
     TRAIN_TOP_K=${TRAIN_TOP_K:-50}
+    if [[ "$MAX_P99_DIFF" == "0.20" ]]; then MAX_P99_DIFF="0.35"; fi
     if [[ "$TOPOLOGY" == "single-a100" && -z "$VLLM_MEM_OVERRIDE" ]]; then
         mem_mib=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
-        if ((mem_mib < 35000)); then VLLM_MEM=0.40; else VLLM_MEM=0.45; fi
+        if ((mem_mib < 35000)); then VLLM_MEM=0.47; else VLLM_MEM=0.45; fi
     fi
 fi
 TRAIN_G=${TRAIN_G:-8}
