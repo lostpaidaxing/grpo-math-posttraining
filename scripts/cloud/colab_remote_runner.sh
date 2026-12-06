@@ -3,7 +3,7 @@
 # Guarantees via EXIT trap that regardless of success or failure:
 #   1. All lightweight logs, JSON summaries, predictions, dynamics, and plots are archived to /content/cloud_results_to_download.tar.gz
 #   2. /content/run_status.json transitions atomically from RUNNING -> COMPLETED / FAILED so the local watchdog immediately downloads & calls `colab stop`.
-set -uo pipefail
+set -euo pipefail
 
 MODE="formal"
 if [[ "${1:-}" == "--mode" ]]; then
@@ -65,7 +65,7 @@ on_exit() {
         --exclude="*.safetensors" \
         --exclude="*.bin" \
         --exclude="_sync_tmp" \
-        -C "${OUT_ROOT}" . >> "${LOG_FILE}" 2>&1 && mv -f "${RESULTS_TAR}.tmp" "${RESULTS_TAR}"
+        -C "${OUT_ROOT}" . >> "${LOG_FILE}" 2>&1 && mv -f "${RESULTS_TAR}.tmp" "${RESULTS_TAR}" || ec=1
     if [[ "${ec}" -eq 0 ]]; then
         write_status "COMPLETED" 0
     else
@@ -83,36 +83,12 @@ write_status "RUNNING" 0
     which uv && uv --version || echo "uv not preinstalled"
     df -h /content
     if [[ "${MODE}" == "smoke-cpu" ]]; then
-        echo "[smoke-cpu] Testing bundle manifest & clean pool code imports on CPU VM..."
-        PYTHONPATH="${REPO_ROOT}/src" python3 -B - <<'PY'
-from pathlib import Path
-from pack_for_cloud import verify_bundle_against_manifest
-m = verify_bundle_against_manifest(
-    Path("/content/cloud_data_bundle.tar.gz"),
-    Path("/content/grpo-math-posttraining"),
-    Path("/content/grpo-math-posttraining/configs/cloud_bundle_manifest.json"),
-    check_extracted=False,
-)
-print("Verified pre-extraction tarball against manifest:", m["bundle_sha256"])
-PY
-        tar -xzf /content/cloud_data_bundle.tar.gz -C "${REPO_ROOT}"
-        PYTHONPATH="${REPO_ROOT}/src" python3 -B - <<'PY'
-from pathlib import Path
-from pack_for_cloud import verify_bundle_against_manifest
-from build_arms import load_verified_clean_pools
-verify_bundle_against_manifest(
-    Path("/content/cloud_data_bundle.tar.gz"),
-    Path("/content/grpo-math-posttraining"),
-    Path("/content/grpo-math-posttraining/configs/cloud_bundle_manifest.json"),
-    check_extracted=True,
-)
-t, c, man = load_verified_clean_pools()
-print(f"[smoke-cpu] Clean pool verified: train={len(t)}, cand={len(c)}, version={man['version']}")
-PY
+        tar -xzf /content/cloud_data_bundle.tar.gz -C "$REPO_ROOT"
+        PYTHONPATH=src python3 -B -c 'from build_arms import load_verified_clean_pools; t,c,_ = load_verified_clean_pools(); print(len(t), len(c))'
         echo '{"smoke_cpu": "passed"}' > "${OUT_ROOT}/smoke_cpu_ok.json"
         echo "[smoke-cpu] All CPU smoke checks passed!"
     elif [[ "${MODE}" == "formal" ]]; then
-        if [[ -f "/content/shared_c0_s42arms.tar.gz" ]]; then
+        if [[ -f "/content/shared_c0_s42arms.tar.gz" && " $* " != *" --model-repo "* ]]; then
             echo "Unpacking pre-evaluated Base & Seed 42 arms into ${OUT_ROOT}..."
             tar -xzf /content/shared_c0_s42arms.tar.gz -C "${OUT_ROOT}"
         fi

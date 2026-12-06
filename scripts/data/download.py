@@ -116,6 +116,8 @@ def main():
     with ThreadPoolExecutor(max_workers=args.workers) as transfers:
         jobs = []
         for source in sources:
+            if source.get("cloud_weights"):
+                source = {**source, "include": ["*.json", "*.txt"]}
             try:
                 entries = metadata(source, endpoint)
                 if not entries:

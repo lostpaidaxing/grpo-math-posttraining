@@ -65,10 +65,8 @@
 
 ```text
 grpo-math-posttraining/
-├── configs/                         # 数据源版本、干净题池清单与模型权重 SHA-256 指纹
+├── configs/                         # 数据源版本、基座版本与干净题池清单
 │   ├── clean_pool_manifest.json     # 11,636 道干净训练母池与 783 道隔离题散列清单
-│   ├── cloud_bundle_manifest.json   # 云端轻量数据包 SHA-256 校验清单
-│   ├── model_sha256.json            # Qwen2.5 基座模型全部分片 SHA-256 指纹
 │   └── sources.json                 # 上游模型与数据集固定 commit 版本
 ├── docs/                            # 技术报告与实验设计文档
 │   ├── TECHNICAL_REPORT.md          # 完整双种子实验结果、机制分析与消融报告
@@ -79,22 +77,21 @@ grpo-math-posttraining/
 │   ├── stopping.py                  # 同源逐行在线前缀停止器与双层物理 token 记账
 │   ├── build_arms.py                # 候选难度探测、信息隔离三维配额建臂与预算账本
 │   ├── train_grpo.py                # 支持 HF/NF4 与 vLLM + BF16 LoRA 的 GRPO / Dr. GRPO 训练器
-│   ├── evaluate.py                  # 权重指纹绑定评测、10,000 次配对 Bootstrap 与 McNemar 检验
+│   ├── evaluate.py                  # 逐题评测、10,000 次配对 Bootstrap 与 McNemar 检验
 │   ├── plot_dynamics.py             # 训练动态曲线与长度演化 SVG 绘制
-│   └── pack_for_cloud.py            # 权重流式哈希校验与云端数据包打包工具
+│   └── pack_for_cloud.py            # 按文件清单打包云端训练与评测数据
 ├── scripts/                         # 数据流水线、云端编排与前期机制诊断脚本
 │   ├── data/                        # 数据下载、清洗、跨集去污染检索与母池冻结
 │   ├── cloud/                       # 云端 Python 3.12 环境引导、C0–C2 实验编排与自动停机监控
 │   └── diagnostics/                 # 前期模板消融、低显存可行性与判分边界探索脚本
 ├── tests/                           # 单元测试、CPU 全链路测试与正式结果独立复算套件
 │   ├── test_stopping_and_grading.py # 停止器、符号判分与统计边界单测
-│   ├── test_pipeline_cpu.py         # 训练、打包与评测全链路 CPU 集成测试
-│   ├── test_preflight_boundaries.py # 步前门禁、权重篡改拦截与超时保护回归测试
+│   ├── test_pipeline_cpu.py         # 训练、停止、恢复与评测 CPU 集成测试
 │   └── verify_formal_results.py     # 双种子正式实验账本与六基准配对统计独立复算脚本
 └── requirements.txt                 # 数据处理与符号判分固定依赖清单
 ```
 
-*(注：`models/`、`data/`、`results/` 与 `.runtime/` 因体积原因已在 `.gitignore` 中忽略，全部数据与模型分片的 SHA-256 指纹受版本管理于 `configs/` 下。)*
+*(注：`models/`、`data/`、`results/` 与 `.runtime/` 因体积原因已在 `.gitignore` 中忽略，固定的数据源、模型版本与干净题池清单保存在 `configs/` 下。)*
 
 ---
 
@@ -138,3 +135,15 @@ bash scripts/cloud/run_cloud_suite.sh --topology single-a100
 # 4. 实验回传后在纯 CPU 环境下独立复核全部账本、哈希与配对统计
 CUDA_VISIBLE_DEVICES="" python -B tests/verify_formal_results.py
 ~~~
+
+### Qwen3-4B-Base 同预算实验
+
+本地 CPU 测试使用该版本的小文件（配置和分词器），完整 4B 权重在云端获取。先在本地运行 `python src/pack_for_cloud.py`。云端使用独立的输出目录，按固定版本下载模型，再运行两颗种子的四臂评测。
+
+~~~bash
+bash scripts/cloud/colab_launch.sh /content/cloud_data_bundle.tar.gz \
+  --model-repo Qwen/Qwen3-4B-Base --seeds "42 73" --budget 2000000 \
+  --max-probe 600000 --skip-c2 --out-root /content/grpo_work/qwen3_4b
+~~~
+
+4B 训练默认每题采样 4 次、top-k 50。历史 1.5B 训练使用每题 8 次、top-k 关闭；复用历史采样设置可附加 `--g 8 --top-k 0`。两种设置均将筛题计入物理生成预算。

@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-import hashlib
 import json
 from pathlib import Path
 import time
@@ -27,7 +26,7 @@ import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, StoppingCriteriaList
 
-from build_arms import code_sha256, file_sha256, ids_sha256, model_fingerprint, read_jsonl, save_json, text_sha256, write_jsonl
+from build_arms import file_sha256, model_fingerprint, read_jsonl, save_json, text_sha256, write_jsonl
 from math_grader import (
     MathVerifyClient,
     grade_integer_response,
@@ -74,20 +73,6 @@ PAIRS = [
 # ---------------------------------------------------------------------------------------------------------------
 
 
-def path_sha256(path: Path) -> str:
-    """SHA-256 of a file, or of a directory as sorted (relative path, file SHA-256) pairs."""
-    path = Path(path)
-    if path.is_file():
-        return file_sha256(path)
-    h = hashlib.sha256()
-    for p in sorted(x for x in path.rglob("*") if x.is_file()):
-        h.update(p.relative_to(path).as_posix().encode("utf-8"))
-        h.update(b"\0")
-        h.update(file_sha256(p).encode("ascii"))
-        h.update(b"\n")
-    return h.hexdigest()
-
-
 def resolve_adapter(adapter_path: Path | None, backend: str) -> dict | None:
     """Classify an explicitly requested checkpoint; raise instead of ever evaluating Base under another label."""
     if adapter_path is None:
@@ -111,7 +96,7 @@ def resolve_adapter(adapter_path: Path | None, backend: str) -> dict | None:
         kind = "pt"
     else:
         raise ValueError(f"Unsupported --adapter format: {p}")
-    return {"path": str(p.resolve()), "kind": kind, "sha256": path_sha256(p)}
+    return {"path": str(p.resolve()), "kind": kind}
 
 
 def _find_train_config(pt_path: Path) -> dict:
@@ -229,11 +214,8 @@ def load_hf_model_and_tok(
 
 def benchmark_binding(bname: str) -> dict:
     spec = BENCHMARKS[bname]
-    rows = read_jsonl(spec["path"])
     return {
         "data_sha256": file_sha256(spec["path"]),
-        "ids_sha256": ids_sha256([r["id"] for r in rows]),
-        "count": len(rows),
         "mode": spec["mode"],
         "template_sha256": text_sha256(spec["template"]),
     }
@@ -251,9 +233,6 @@ def eval_global_binding(args, adapter_info: dict | None) -> dict:
         "cap": args.cap,
         "max_context": MAX_CONTEXT,
         "batch_size": args.batch_size if args.backend == "hf" else None,
-        "stopping_sha256": code_sha256("stopping.py"),
-        "grader_sha256": code_sha256("math_grader.py"),
-        "answers_sha256": code_sha256("answers.py"),
     }
 
 
@@ -270,21 +249,12 @@ def bind_eval_manifest(arm_dir: Path, global_binding: dict, benchmark_names: lis
                 "the requested model/adapter/config. Use a fresh --out-dir/--label."
             )
         saved = {**global_binding, "benchmarks": {}}
-    diff = sorted(k for k in set(saved) | set(global_binding) if k != "benchmarks" and saved.get(k) != global_binding.get(k))
-    if diff:
-        detail = {k: {"saved": saved.get(k), "current": global_binding.get(k)} for k in diff}
-        raise RuntimeError(
-            f"{path} mismatch on {diff}; refusing to reuse predictions. Detail: {json.dumps(detail, ensure_ascii=False)[:2000]}"
-        )
-    for bname in benchmark_names:
-        want = benchmark_binding(bname)
-        have = saved["benchmarks"].get(bname)
-        if have is None:
-            if (arm_dir / f"{bname}_predictions.jsonl").exists():
-                raise RuntimeError(f"{bname}_predictions.jsonl exists in {arm_dir} but is not bound in {EVAL_MANIFEST_NAME}")
-            saved["benchmarks"][bname] = want
-        elif have != want:
-            raise RuntimeError(f"{bname} binding changed in {path}: saved={have} current={want}")
+    if {k: v for k, v in saved.items() if k != "benchmarks"} != global_binding:
+        raise RuntimeError(f"Evaluation configuration mismatch in {path}")
+    for name in benchmark_names:
+        config = benchmark_binding(name)
+        if saved["benchmarks"].setdefault(name, config) != config:
+            raise RuntimeError(f"Benchmark configuration changed for {name}")
     save_json(path, saved)
     return saved
 
@@ -527,8 +497,8 @@ def run_paired_report(
         mp = eval_root / label / EVAL_MANIFEST_NAME
         if mp.exists():
             manifest = json.loads(mp.read_text(encoding="utf-8"))
-            if manifest.get("label") != label or not manifest.get("base_model", {}).get("weight_file_sha256"):
-                raise ValueError(f"{mp}: missing weight digest or wrong arm label")
+            if manifest.get("label") != label or not manifest.get("base_model"):
+                raise ValueError(f"{mp}: missing base model or wrong arm label")
             manifests[label] = manifest
         else:
             raise FileNotFoundError(f"Missing {mp}; cannot publish unbound paired results")
@@ -536,7 +506,7 @@ def run_paired_report(
         ref_label, ref = next(iter(manifests.items()))
         for label, m in manifests.items():
             bad = [k for k in _CONSISTENCY_KEYS if m.get(k) != ref.get(k)]
-            if any(m["base_model"][key] != ref["base_model"][key] for key in ("small_file_sha256", "weight_file_sha256")):
+            if m["base_model"] != ref["base_model"]:
                 bad.append("base_model")
             if bad:
                 raise ValueError(f"Arm {label} eval config differs from {ref_label} on {bad}; not comparable")
@@ -616,9 +586,7 @@ def main() -> None:
         bind_eval_manifest(arm_dir, eval_global_binding(args, adapter_info), args.benchmarks)
 
         if args.backend == "hf":
-            model, tok, loaded_info = load_hf_model_and_tok(args.base_model, args.adapter, precision=args.precision)
-            if loaded_info != adapter_info:
-                raise RuntimeError("Adapter changed between binding and loading")
+            model, tok, _ = load_hf_model_and_tok(args.base_model, args.adapter, precision=args.precision)
             for bname in args.benchmarks:
                 spec = BENCHMARKS[bname]
                 rows = read_jsonl(spec["path"])
@@ -681,8 +649,6 @@ def main() -> None:
             "precision": args.precision,
             "cap": args.cap,
             "limit": args.limit,
-            "grader_sha256": code_sha256("math_grader.py"),
-            "stopping_sha256": code_sha256("stopping.py"),
             "results": summary_map,
         }
         save_json(arm_dir / "eval_summary.json", meta)

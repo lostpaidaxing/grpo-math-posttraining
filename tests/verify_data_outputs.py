@@ -48,8 +48,12 @@ def main():
     manifest = json_file(RESULTS / "download_manifest.json")
     ensure(not manifest["errors"], "Download manifest contains errors")
     files = manifest["verified_files"]
-    sources = {row["repo"]: row["revision"] for row in json_file(ROOT / "configs/sources.json")}
-    ensure({row["repo"]: row["revision"] for row in files} == sources, "Source list or revisions differ")
+    sources = json_file(ROOT / "configs/sources.json")
+    expected = {s["repo"]: s["revision"] for s in sources}
+    required = {s["repo"] for s in sources if not s.get("cloud_weights")}
+    recorded = {r["repo"]: r["revision"] for r in files}
+    ensure(required <= recorded.keys() and all(expected.get(k) == v for k, v in recorded.items()),
+           "Source list or revisions differ")
     sizes = Counter()
     for entry in files:
         path = ROOT / entry["path"]
@@ -57,7 +61,7 @@ def main():
         sizes[entry["repo"]] += entry["size"]
 
     model_tensors = {}
-    for repo in (repo for repo in sizes if repo.startswith("Qwen/")):
+    for repo in (repo for repo in sizes if repo.startswith("Qwen/") and repo in required):
         directory = ROOT / "models" / repo
         weights = sorted(directory.glob("*.safetensors"))
         ensure(weights and (directory / "config.json").is_file() and (directory / "tokenizer.json").is_file(),

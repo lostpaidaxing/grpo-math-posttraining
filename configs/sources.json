@@ -5,6 +5,7 @@
   {"type":"datasets","repo":"opencompass/AIME2025","revision":"a6ad95f611d72cf628a80b58bd0432ef6638f958","include":["*.jsonl","*.md"]},
   {"type":"datasets","repo":"knoveleng/AMC-23","revision":"55c4747921a0971a18408979dcc2bc85af98f136","include":["*/*.parquet","*.md"]},
   {"type":"datasets","repo":"openai/gsm8k","revision":"740312add88f781978c0658806c59bc2815b9866","include":["*/*.parquet","*.md","*.yaml"]},
+  {"type":"models","repo":"Qwen/Qwen3-4B-Base","cloud_weights":true,"revision":"906bfd4b4dc7f14ee4320094d8b41684abff8539","include":["*.json","*.txt","*.safetensors","*.md","LICENSE"]},
   {"type":"models","repo":"Qwen/Qwen2.5-0.5B","revision":"060db6499f32faf8b98477b0a26969ef7d8b9987","include":["*.json","*.txt","*.safetensors","*.md","LICENSE"]},
   {"type":"models","repo":"Qwen/Qwen2.5-Math-1.5B","revision":"4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2","include":["*.json","*.txt","*.safetensors","*.md","LICENSE"]},
   {"type":"datasets","repo":"open-r1/OpenR1-Math-220k","revision":"e4e141ec9dea9f8326f4d347be56105859b2bd68","include":["all/train-*.parquet","data/train-*.parquet","extended/train-*.parquet","*.md"]},

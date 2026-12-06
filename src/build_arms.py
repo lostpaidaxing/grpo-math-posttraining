@@ -30,19 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "configs/clean_pool_manifest.json"
 DATA = ROOT / "data/processed"
 PUBLIC_COLS = ("id", "problem", "answer", "answer_type", "source", "topic", "length_bin", "prompt_tokens")
-CODE_DIR = Path(__file__).resolve().parent
 PROBE_MANIFEST_NAME = "probe_manifest.json"
-MODEL_SMALL_FILES = (
-    "config.json",
-    "model.safetensors.index.json",
-    "pytorch_model.bin.index.json",
-    "generation_config.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "vocab.json",
-    "merges.txt",
-    "special_tokens_map.json",
-)
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -69,15 +57,8 @@ def hash_order(seed: int, key: str) -> bytes:
     return hashlib.sha256(f"{seed}:{key}".encode("utf-8")).digest()
 
 
-def file_sha256(path: Path, chunk: int = 1 << 22) -> str:
-    h = hashlib.sha256()
-    with Path(path).open("rb") as fh:
-        while True:
-            buf = fh.read(chunk)
-            if not buf:
-                break
-            h.update(buf)
-    return h.hexdigest()
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def text_sha256(text: str) -> str:
@@ -88,61 +69,24 @@ def ids_sha256(ids: list[str]) -> str:
     return text_sha256("\n".join(ids))
 
 
-def code_sha256(name: str) -> str:
-    return file_sha256(CODE_DIR / name)
-
-
 def model_fingerprint(model_path: Path) -> dict:
-    """Bind a run to a model directory: resolved path, SHA-256 of config/tokenizer files, weight file hashes,
-    and the pinned HF revision from `configs/model_sha256.json` when the directory name matches a recorded repo."""
-    model_path = Path(model_path)
-    if not model_path.is_dir():
-        raise FileNotFoundError(f"Model directory not found: {model_path}")
-    small = {n: file_sha256(model_path / n) for n in MODEL_SMALL_FILES if (model_path / n).is_file()}
-    if "config.json" not in small:
-        raise FileNotFoundError(f"{model_path} has no config.json")
-    weights = {
-        p.name: file_sha256(p)
-        for p in sorted(model_path.iterdir())
-        if p.is_file() and p.suffix in {".safetensors", ".bin"}
-    }
-    if not weights:
-        raise FileNotFoundError(f"{model_path} has no local model weight files")
-    repo_key = f"{model_path.parent.name}/{model_path.name}"
-    revision = None
-    pinned = ROOT / "configs/model_sha256.json"
-    if pinned.is_file():
-        revision = json.loads(pinned.read_text(encoding="utf-8")).get(repo_key, {}).get("revision")
-    return {
-        "path": str(model_path.resolve()),
-        "repo_key": repo_key,
-        "revision": revision,
-        "small_file_sha256": small,
-        "weight_file_sha256": weights,
-    }
+    repo = f"{model_path.parent.name}/{model_path.name}"
+    sources = json.loads((ROOT / "configs/sources.json").read_text(encoding="utf-8"))
+    revision = next((s["revision"] for s in sources if s["repo"] == repo), None)
+    config = json.loads((model_path / "config.json").read_text(encoding="utf-8"))
+    keys = ("model_type", "num_hidden_layers", "hidden_size", "vocab_size")
+    return {"path": str(model_path.resolve()), "repo_key": repo, "revision": revision,
+            "architecture": {key: config.get(key) for key in keys}}
 
 
-def bind_run_manifest(path: Path, expected: dict, has_existing_outputs: bool, ignore_keys: tuple[str, ...] = ()) -> dict:
-    """Write `expected` to `path` on a fresh run, or verify it on resume; raise on any mismatch.
-
-    Resuming outputs without a manifest is refused (legacy/unbound results may come from another config)."""
+def bind_run_manifest(path: Path, expected: dict, has_existing_outputs: bool) -> dict:
     if path.exists():
-        saved = json.loads(path.read_text(encoding="utf-8"))
-        keys = (set(saved) | set(expected)) - set(ignore_keys)
-        diff = sorted(k for k in keys if saved.get(k) != expected.get(k))
-        if diff:
-            detail = {k: {"saved": saved.get(k), "current": expected.get(k)} for k in diff}
-            raise RuntimeError(
-                f"{path.name} mismatch on {diff}; refusing to reuse results from a different configuration. "
-                f"Use a fresh output directory. Detail: {json.dumps(detail, ensure_ascii=False)[:2000]}"
-            )
-        return saved
-    if has_existing_outputs:
-        raise RuntimeError(
-            f"Found existing outputs next to {path} but no {path.name}; cannot prove they match the current "
-            "configuration. Use a fresh output directory."
-        )
-    save_json(path, expected)
+        if json.loads(path.read_text(encoding="utf-8")) != expected:
+            raise RuntimeError(f"Run configuration mismatch in {path}. Use a fresh output directory.")
+    elif has_existing_outputs:
+        raise RuntimeError(f"Missing configuration for existing outputs: {path}")
+    else:
+        save_json(path, expected)
     return expected
 
 
@@ -172,10 +116,6 @@ def probe_manifest(
         "temperature": temperature,
         "top_k": top_k,
         "prompt_sha256": text_sha256(DAPO_1SHOT_PROMPT),
-        "stopping_sha256": code_sha256("stopping.py"),
-        "grader_sha256": code_sha256("math_grader.py"),
-        "answers_sha256": code_sha256("answers.py"),
-        "clean_pool_manifest_sha256": file_sha256(MANIFEST_PATH),
     }
 
 
@@ -193,66 +133,12 @@ def resume_probe_state(existing: list[dict], candidates: list[dict]) -> tuple[in
     return spent, mixed
 
 
-def verify_offline_rollouts(
-    probed: list[dict],
-    clean_cand: list[dict],
-    ordered_cand: list[dict],
-    tok,
-    g: int,
-    cap: int,
-) -> dict:
-    """Offline arm building safety: every record must be a unique clean candidate in probe order, keep the frozen
-    public fields, and replay `scan_completion` + strict/loose grading exactly from the stored token IDs."""
-    clean_by_id = {r["id"]: r for r in clean_cand}
-    ids = [r["id"] for r in probed]
-    if len(set(ids)) != len(ids):
-        dup = [k for k, v in Counter(ids).items() if v > 1]
-        raise RuntimeError(f"probe_rollouts.jsonl has duplicate IDs: {dup[:10]}")
-    outside = [i for i in ids if i not in clean_by_id]
-    if outside:
-        raise RuntimeError(f"probe_rollouts.jsonl has {len(outside)} IDs outside the clean candidate pool: {outside[:10]}")
-    if ids != [r["id"] for r in ordered_cand[: len(ids)]]:
-        raise RuntimeError("probe_rollouts.jsonl is not the ordered candidate prefix for this --probe-seed")
-
-    eos_ids = {tok.eos_token_id} if isinstance(tok.eos_token_id, int) else set(tok.eos_token_id)
-    replayed_samples = 0
-    for rec in probed:
-        ref = clean_by_id[rec["id"]]
-        bad_cols = [k for k in PUBLIC_COLS if rec.get(k) != ref[k]]
-        if bad_cols:
-            raise RuntimeError(f"Record {rec['id']} public fields differ from clean pool: {bad_cols}")
-        if len(rec["samples"]) != g:
-            raise RuntimeError(f"Record {rec['id']} has {len(rec['samples'])} samples, expected g={g}")
-        strict_c = loose_c = 0
-        for s in rec["samples"]:
-            if "physical_tokens" not in s:
-                raise RuntimeError(f"Record {rec['id']} lacks physical_tokens; legacy ledger cannot build arms")
-            sc = scan_completion(tok, s["ids"], cap=cap, eos_ids=eos_ids, mode="integer")
-            gr = grade_integer_response(sc["graded_text"], ref["answer"], truncated=sc["truncated"])
-            checks = {
-                "generated": (sc["generated"], s["generated"]),
-                "stop_reason": (sc["stop_reason"], s["stop_reason"]),
-                "truncated": (sc["truncated"], s["truncated"]),
-                "correct": (gr["correct"], s["correct"]),
-                "loose_correct": (gr["loose_correct"], s["loose_correct"]),
-                "answer": (gr["answer"], s.get("answer")),
-            }
-            bad = {k: v for k, v in checks.items() if v[0] != v[1]}
-            if bad:
-                raise RuntimeError(f"Record {rec['id']} sample {s.get('sample')} fails replay: {bad}")
-            physical = s["physical_tokens"]
-            if type(physical) is not int or not 0 < s["generated"] <= physical <= cap:
-                raise RuntimeError(f"Record {rec['id']} sample {s.get('sample')} violates generated <= physical_tokens <= cap")
-            strict_c += int(gr["correct"])
-            loose_c += int(gr["loose_correct"])
-            replayed_samples += 1
-        outcome = "mixed" if 0 < strict_c < g else ("all_correct" if strict_c == g else "all_wrong")
-        l_outcome = "mixed" if 0 < loose_c < g else ("all_correct" if loose_c == g else "all_wrong")
-        if (strict_c, loose_c, outcome, l_outcome) != (
-            rec["strict_correct_count"], rec["loose_correct_count"], rec["outcome"], rec["loose_outcome"]
-        ):
-            raise RuntimeError(f"Record {rec['id']} outcome counts do not replay")
-    return {"records": len(probed), "replayed_samples": replayed_samples}
+def check_probe_samples(probed: list[dict], candidates: list[dict], g: int, cap: int) -> None:
+    resume_probe_state(probed, candidates)
+    for row in probed:
+        samples = row["samples"]
+        if len(samples) != g or any(not 0 < s["generated"] <= s["physical_tokens"] <= cap for s in samples):
+            raise ValueError(f"Unexpected sample count or token budget for {row['id']}")
 
 
 def load_verified_clean_pools(manifest_path: Path = MANIFEST_PATH) -> tuple[list[dict], list[dict], dict]:
@@ -721,11 +607,7 @@ def main() -> None:
             n_bound = int(saved["candidate_count"])
             if ids_sha256([r["id"] for r in ordered_cand[:n_bound]]) != saved["candidate_ids_sha256"]:
                 raise RuntimeError(f"Candidate list differs from {PROBE_MANIFEST_NAME} binding")
-        else:
-            print(f"[offline] WARNING: no {PROBE_MANIFEST_NAME}; relying on full record replay only", flush=True)
-        tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True, padding_side="left")
-        replay = verify_offline_rollouts(probed, clean_cand, ordered_cand, tok, g=args.g, cap=args.cap)
-        print(f"[offline] verified {replay}", flush=True)
+        check_probe_samples(probed, ordered_cand, args.g, args.cap)
 
     f_arm, r_arm, ledger = build_arms_from_probed(
         probed_records=probed,

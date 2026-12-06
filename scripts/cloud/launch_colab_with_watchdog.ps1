@@ -4,7 +4,7 @@ param(
     [string]$Session = "grpo-formal",
     [ValidateSet("smoke-cpu", "formal")]
     [string]$Mode = "formal",
-    [string]$VllmGpuMem = "0.42",
+    [string]$VllmGpuMem = "",
     [string[]]$ExtraSuiteArgs = @(),
     [string]$SharedTarRel = "",
     [string]$ColabConfigWsl = "",
@@ -15,13 +15,19 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoWsl = "/mnt/e/Workspace/grpo-math-posttraining"
+if ((Test-Path $LocalOutDir) -and (Get-ChildItem -LiteralPath $LocalOutDir -Force | Select-Object -First 1)) {
+    throw "Choose an empty -LocalOutDir to preserve previous results."
+}
 $outWsl = $LocalOutDir.Replace("E:\", "/mnt/e/").Replace("\", "/")
 
 $gpuFlag = if ($Gpu -eq "CPU") { "" } else { "--gpu $Gpu" }
 $cfgFlag = if ($ColabConfigWsl) { "--config '$ColabConfigWsl'" } else { "" }
 
 $pyArgsList = @()
-if ($Mode -eq "formal") {
+if (-not $VllmGpuMem -and $ExtraSuiteArgs -notcontains "--model-repo") {
+    $VllmGpuMem = "0.42"
+}
+if ($Mode -eq "formal" -and $VllmGpuMem) {
     $pyArgsList += @("--vllm-gpu-mem", $VllmGpuMem)
 }
 foreach ($a in $ExtraSuiteArgs) {
@@ -41,7 +47,7 @@ set -euo pipefail
 export PATH="`$HOME/.local/bin:`$PATH"
 cd '$repoWsl'
 sed -i 's/\r$//' scripts/cloud/*.sh
-bash -n scripts/cloud/*.sh
+for script in scripts/cloud/*.sh; do bash -n "`$script"; done
 tar -czf .runtime/cloud_bundle/code_repo.tar.gz src configs scripts tests docs README.md requirements.txt
 
 echo "=== [1/3] Allocating Colab session '$Session' ($Gpu) ==="
@@ -84,7 +90,6 @@ PY
 ($wslCmd -replace "`r`n", "`n") | wsl -d Ubuntu-Colab -- bash -s
 if ($LASTEXITCODE -ne 0) { throw "Colab launch failed with exit code $LASTEXITCODE" }
 
-if (Test-Path $LocalOutDir) { Remove-Item -Recurse -Force $LocalOutDir }
 New-Item -ItemType Directory -Force -Path $LocalOutDir | Out-Null
 
 $cfgArgForWatchdog = if ($ColabConfigWsl) { " $ColabConfigWsl" } else { "" }

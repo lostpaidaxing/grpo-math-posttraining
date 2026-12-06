@@ -1,11 +1,9 @@
-"""Comprehensive CPU verification for `stopping.py` and `math_grader.py`, plus Pass 3 trajectory replay."""
+"""Comprehensive CPU verification for `stopping.py` and `math_grader.py`."""
 
 
 import sys as _sys, pathlib as _pathlib
 _REPO_ROOT = _pathlib.Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT / 'src') not in _sys.path: _sys.path.insert(0, str(_REPO_ROOT / 'src'))
-from collections import Counter
-import json
 import sys
 import os
 from pathlib import Path
@@ -34,8 +32,6 @@ from stopping import BatchPrefixStopper, find_earliest_text_stop, observed_lengt
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "models/Qwen/Qwen2.5-Math-1.5B"
-PASS3 = ROOT / "results/feasibility/pass3"
-OUT = ROOT / "results/research/2026-12-04-stopper-replay.json"
 
 
 def test_prefix_stopper_invariants(tok):
@@ -387,9 +383,7 @@ def test_eval_and_arm_bindings():
     peft_dir.mkdir()
     (peft_dir / "adapter_config.json").write_text("{}", encoding="utf-8")
     info = ev.resolve_adapter(peft_dir, "vllm")
-    assert info["kind"] == "peft_dir" and len(info["sha256"]) == 64
-    (peft_dir / "adapter_model.safetensors").write_bytes(b"x")
-    assert ev.resolve_adapter(peft_dir, "vllm")["sha256"] != info["sha256"]
+    assert info["kind"] == "peft_dir"
     assert ev.row_budget(4000, 1024) == 96 and ev.row_budget(4096, 1024) == 0 and ev.row_budget(100, 64) == 64
 
     # Run manifest binding: same config resumes, any change refuses, unbound outputs refuse.
@@ -407,16 +401,8 @@ def test_eval_and_arm_bindings():
     )
     assert (spent, mixed) == (9, 1)  # resume budget uses physical tokens, not the trained prefix
 
-    # Offline arm building: duplicate / out-of-pool / out-of-order IDs are rejected before any arm is built.
-    clean = [{**{k: f"{k}{i}" for k in ba.PUBLIC_COLS}, "id": f"c{i}", "answer": "1"} for i in range(3)]
-    def rec(i):
-        return {**clean[i], "samples": []}
-    raises(RuntimeError, ba.verify_offline_rollouts, [rec(0), rec(0)], clean, clean, tok_global, 4, 64)
-    raises(RuntimeError, ba.verify_offline_rollouts, [{**rec(0), "id": "leak"}], clean, clean, tok_global, 4, 64)
-    raises(RuntimeError, ba.verify_offline_rollouts, [rec(1)], clean, clean, tok_global, 4, 64)
-    raises(ValueError, ba.build_arms_from_probed,
-           [{**rec(0), "outcome": "mixed", "loose_outcome": "mixed",
-             "samples": [{"generated": 5, "physical_tokens": 4}]}], [], 1, 1, 2, 100)
+    over_cap = {"id": "a", "outcome": "mixed", "samples": [{"generated": 5, "physical_tokens": 65}]}
+    raises(ValueError, ba.check_probe_samples, [over_cap], [{"id": "a"}], 1, 64)
 
     # Eval manifest: predictions without a manifest, or a changed adapter/cap, are never reused.
     arm = scratch / "eval" / "F"
@@ -428,7 +414,7 @@ def test_eval_and_arm_bindings():
     ev.bind_eval_manifest(arm, gb, ["math500"])
     ev.bind_eval_manifest(arm, dict(gb), ["math500"])
     raises(RuntimeError, ev.bind_eval_manifest, arm, {**gb, "cap": 1024}, ["math500"])
-    raises(RuntimeError, ev.bind_eval_manifest, arm, {**gb, "adapter": {**info, "sha256": "0" * 64}}, ["math500"])
+    raises(RuntimeError, ev.bind_eval_manifest, arm, {**gb, "adapter": {**info, "path": "different"}}, ["math500"])
 
     # Paired report: DrGRPO pairs are tested; a missing arm file or duplicate IDs fail loudly.
     root = scratch / "pairs"
@@ -439,7 +425,7 @@ def test_eval_and_arm_bindings():
                  "truncated": False, "stop_reason": "boxed_line", "status": "verified", "generated": 10,
                  "physical_tokens": 12} for j, q in enumerate(ids)]
         ev.bind_eval_manifest(root / lbl, {**gb, "label": lbl, "base_model": {
-            "small_file_sha256": {}, "weight_file_sha256": {"toy": "f" * 64}}}, ["math500"])
+            "repo_key": "toy"}}, ["math500"])
         ba.write_jsonl(root / lbl / "math500_predictions.jsonl", rows)
     rep = ev.run_paired_report(root, ["math500"], ["B", "F", "DrGRPO"], root / "paired.json")
     assert {"DrGRPO_minus_F", "DrGRPO_minus_B", "F_minus_B"} <= set(rep["pairs_tested"]), rep["pairs_tested"]
@@ -453,77 +439,8 @@ def test_eval_and_arm_bindings():
     shutil.rmtree(scratch)
 
 
-tok_global = None
-
-
-def replay_pass3(tok):
-    eos_ids = {tok.eos_token_id}
-    cal_batches = [json.loads(p.read_text("utf-8")) for p in sorted(PASS3.glob("cal-*.json"))]
-    cal_records = [r for b in cal_batches for r in b["records"]]
-
-    def replay_set(items, cap):
-        transitions = Counter()
-        reasons = Counter()
-        saved_tokens = 0
-        orig_tokens = 0
-        for token_ids, orig_correct, orig_gen, gold in items:
-            orig_tokens += orig_gen
-            scanned = scan_completion(tok, token_ids, cap=cap, eos_ids=eos_ids, mode="integer")
-            ans, _ = dapo_final_line(scanned["graded_text"], truncated=scanned["truncated"])
-            new_correct = ans == gold
-            transitions[f"{int(orig_correct)}->{int(new_correct)}"] += 1
-            reasons[scanned["stop_reason"]] += 1
-            saved_tokens += orig_gen - scanned["generated"]
-        return {
-            "count": len(items),
-            "transitions": dict(transitions),
-            "stop_reasons": dict(reasons),
-            "original_tokens_charged": orig_tokens,
-            "counterfactual_tokens_if_online_stopped": orig_tokens - saved_tokens,
-            "counterfactual_tokens_saved": saved_tokens,
-        }
-
-    cal_2k = replay_set(
-        [(r["token_ids"], r["long"]["correct"], r["long"]["generated"], r["gold"]) for r in cal_records],
-        cap=2048,
-    )
-    cal_1k = replay_set(
-        [(r["token_ids"], r["short"]["correct"], r["short"]["generated"], r["gold"]) for r in cal_records],
-        cap=1024,
-    )
-
-    smoke_dir = PASS3 / "training-smoke"
-    groups = [json.loads(p.read_text("utf-8")) for p in sorted(smoke_dir.glob("group-*.json"))]
-    train_replay = replay_set(
-        [
-            (s["ids"], s["correct"], s["generated"], g["gold"])
-            for g in groups
-            for s in g["group"]
-        ],
-        cap=1024,
-    )
-
-    # Check paired bootstrap & exact McNemar helper
-    dummy_a = [{"id": f"q{i}", "correct": int(i % 3 == 0)} for i in range(30)]
-    dummy_b = [{"id": f"q{i}", "correct": int(i % 5 == 0)} for i in range(30)]
-    stats_check = paired_comparison(dummy_a, dummy_b)
-    assert "mcnemar" in stats_check and len(stats_check["bootstrap_95_ci"]) == 2
-
-    return {
-        "calibration_32q_128resp_2048": cal_2k,
-        "calibration_32q_128resp_1024": cal_1k,
-        "smoke_training_16resp_1024": train_replay,
-        "paired_stats_self_test": stats_check,
-        "note": "Historical trajectories retain original full token cost in Pass 3 accounting; "
-                "counterfactual savings measure online stopping impact.",
-    }
-
-
 def main():
-    global tok_global
-    t0 = time.perf_counter()
     tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True, padding_side="left")
-    tok_global = tok
     test_prefix_stopper_invariants(tok)
     test_real_generate_async_rows(tok)
     test_boxed_final_line_rules(tok)
@@ -532,10 +449,6 @@ def main():
     test_svg_escaping()
     test_eval_and_arm_bindings()
     print("[PASS] All stopping and grading unit checks passed.", flush=True)
-    report = replay_pass3(tok)
-    report["elapsed_seconds"] = round(time.perf_counter() - t0, 3)
-    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

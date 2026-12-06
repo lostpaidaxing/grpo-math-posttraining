@@ -36,24 +36,18 @@ if [[ "${GPU_MEM_MIB}" -lt 20000 ]]; then
     exit 1
 fi
 
-AUTO_VLLM_MEM="0.38"
-if [[ "${GPU_MEM_MIB}" -ge 70000 ]]; then
-    AUTO_VLLM_MEM="0.38"
-elif [[ "${GPU_MEM_MIB}" -ge 35000 ]]; then
-    AUTO_VLLM_MEM="0.35"
-else
-    AUTO_VLLM_MEM="0.30"
-    echo "WARNING: 24GB-class GPU detected; using conservative --vllm-gpu-mem ${AUTO_VLLM_MEM} (1.5B only)."
-fi
-
+BOOTSTRAP_ARGS=()
 WITH_7B_FLAG=""
-HAS_VLLM_MEM=0
-for arg in "$@"; do
-    if [[ "${arg}" == "--with-7b" ]]; then
-        WITH_7B_FLAG="--with-7b"
-    elif [[ "${arg}" == "--vllm-gpu-mem" ]]; then
-        HAS_VLLM_MEM=1
-    fi
+MODEL_REPO="Qwen/Qwen2.5-Math-1.5B"
+HAS_MEM=0
+EXTRA_ARGS=("$@")
+while (($#)); do
+    case "$1" in
+        --vllm-gpu-mem) HAS_MEM=1; shift 2 ;;
+        --model-repo) MODEL_REPO="$2"; BOOTSTRAP_ARGS+=("$1" "$2"); shift 2 ;;
+        --with-7b) WITH_7B_FLAG="$1"; BOOTSTRAP_ARGS+=("$1"); shift ;;
+        *) shift ;;
+    esac
 done
 
 if [[ -n "${WITH_7B_FLAG}" && "${GPU_MEM_MIB}" -lt 70000 ]]; then
@@ -62,12 +56,12 @@ if [[ -n "${WITH_7B_FLAG}" && "${GPU_MEM_MIB}" -lt 70000 ]]; then
 fi
 
 echo "=== [Colab Step 1/2] Running cloud_bootstrap.sh ==="
-bash scripts/cloud/cloud_bootstrap.sh "${BUNDLE_PATH}" ${WITH_7B_FLAG}
-
-echo "=== [Colab Step 2/2] Running run_cloud_suite.sh (--topology single-a100) ==="
-EXTRA_ARGS=("$@")
-if [[ "${HAS_VLLM_MEM}" -eq 0 ]]; then
-    EXTRA_ARGS=("--vllm-gpu-mem" "${AUTO_VLLM_MEM}" "${EXTRA_ARGS[@]}")
+bash scripts/cloud/cloud_bootstrap.sh "$BUNDLE_PATH" "${BOOTSTRAP_ARGS[@]}"
+if [[ "$HAS_MEM" == 0 && "$MODEL_REPO" == "Qwen/Qwen2.5-Math-1.5B" ]]; then
+    if (( GPU_MEM_MIB >= 70000 )); then mem=0.38
+    elif (( GPU_MEM_MIB >= 35000 )); then mem=0.35
+    else mem=0.30
+    fi
+    EXTRA_ARGS+=(--vllm-gpu-mem "$mem")
 fi
-
 bash scripts/cloud/run_cloud_suite.sh --topology single-a100 "${EXTRA_ARGS[@]}"

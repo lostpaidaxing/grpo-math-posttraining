@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # End-to-End Formal Cloud Experiment Orchestrator (2xRTX 4090 or 1xA100 80GB)
 # Runs:
-#   Phase C0: Unconditional zero-step (+ LoRA sync) vLLM vs PyTorch parity gate FIRST, then Frozen 1.5B Base eval
-#   Phase C1: Qwen2.5-Math-1.5B Iso-Token Controlled Study (B vs F vs R vs R_train_matched, actual-spend matched)
+#   Phase C0: vLLM/PyTorch sampling parity, then frozen base evaluation
+#   Phase C1: Iso-token controlled study (B vs F vs R vs R_train_matched, actual-spend matched)
 #   Phase C2: Standard GRPO vs Dr. GRPO algorithmic ablation (including paired DrGRPO-F / DrGRPO-B comparison)
 #   Phase C3 (optional --with-7b): Qwen2.5-Math-7B parity gate, scale-up & 6-benchmark evaluation
 #
@@ -11,6 +11,10 @@
 #   bash scripts/cloud/run_cloud_suite.sh --topology single-a100 [--budget 2000000] [--seeds "42 73"] [--with-7b]
 set -euo pipefail
 
+MODEL_REPO="Qwen/Qwen2.5-Math-1.5B"
+TRAIN_G=""
+TRAIN_TOP_K=""
+BATCH_PROMPTS=4
 TOPOLOGY="dual-4090"
 BUDGET=2000000
 MAX_PROBE_TOKENS=600000
@@ -27,6 +31,10 @@ ONLY_C2_SEED=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --model-repo) MODEL_REPO="$2"; shift 2 ;;
+        --g) TRAIN_G="$2"; shift 2 ;;
+        --top-k) TRAIN_TOP_K="$2"; shift 2 ;;
+        --batch-prompts) BATCH_PROMPTS="$2"; shift 2 ;;
         --topology) TOPOLOGY="$2"; shift 2 ;;
         --budget) BUDGET="$2"; shift 2 ;;
         --max-probe) MAX_PROBE_TOKENS="$2"; shift 2 ;;
@@ -79,20 +87,24 @@ if [[ "${TOPOLOGY}" == "dual-4090" ]]; then
     VLLM_DEV="0"
     LEARNER_DEV="cuda:1"
     VLLM_MEM="0.85"
-    TRAIN_MODE_15B="lora"
-    LORA_R_15B=32
-    LORA_ALPHA_15B=64
 elif [[ "${TOPOLOGY}" == "single-a100" ]]; then
     VLLM_DEV="0"
     LEARNER_DEV="cuda:0"
     VLLM_MEM="0.38"
-    TRAIN_MODE_15B="lora"
-    LORA_R_15B=32
-    LORA_ALPHA_15B=64
 else
     echo "Unsupported --topology ${TOPOLOGY} (expected dual-4090 or single-a100)"
     exit 1
 fi
+if [[ "$MODEL_REPO" == "Qwen/Qwen3-4B-Base" ]]; then
+    TRAIN_G=${TRAIN_G:-4}
+    TRAIN_TOP_K=${TRAIN_TOP_K:-50}
+    if [[ "$TOPOLOGY" == "single-a100" && -z "$VLLM_MEM_OVERRIDE" ]]; then
+        mem_mib=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)
+        if ((mem_mib < 35000)); then VLLM_MEM=0.40; else VLLM_MEM=0.45; fi
+    fi
+fi
+TRAIN_G=${TRAIN_G:-8}
+TRAIN_TOP_K=${TRAIN_TOP_K:-0}
 if [[ -n "${VLLM_MEM_OVERRIDE}" ]]; then
     VLLM_MEM="${VLLM_MEM_OVERRIDE}"
 fi
@@ -102,7 +114,17 @@ EVAL_CVD=$(python3 -B -c "import os; from train_grpo import resolve_visible_cuda
 
 ALL_LINEAR="q_proj k_proj v_proj o_proj gate_proj up_proj down_proj"
 BENCHMARKS="math500 aime24 aime25 amc23 gsm8k dapo_dev"
-MODEL_15B="${REPO_ROOT}/models/Qwen/Qwen2.5-Math-1.5B"
+MODEL_PATH="${REPO_ROOT}/models/${MODEL_REPO}"
+BASE_EVAL_DIR="${OUT_ROOT}/eval_${MODEL_REPO##*/}_base"
+if [[ "$MODEL_REPO" == "Qwen/Qwen2.5-Math-1.5B" ]]; then BASE_EVAL_DIR="${OUT_ROOT}/eval_15b_base"; fi
+
+TRAIN_ARGS=(
+    --base-model "$MODEL_PATH" --rollout-backend vllm
+    --vllm-device "$VLLM_DEV" --vllm-gpu-mem "$VLLM_MEM" --learner-device "$LEARNER_DEV"
+    --precision bf16 --train-mode lora --lora-r 32 --lora-alpha 64 --lora-targets ${ALL_LINEAR}
+    --batch-prompts "$BATCH_PROMPTS" --g "$TRAIN_G" --cap 1024 --temperature 0.8
+    --lr 1e-5 --max-p99-logp-diff "$MAX_P99_DIFF" --strict-parity-gate
+)
 
 echo "=== [Phase C0.1] Unconditional Zero-Step + LoRA-Sync Parity & GPU-UUID Gate (FIRST) ==="
 mkdir -p "${OUT_ROOT}/c0_zero_step_parity"
@@ -116,30 +138,15 @@ write_jsonl(Path(sys.argv[1]), clean_cand[:4])
 PY
 
 python3 -B src/train_grpo.py \
+    "${TRAIN_ARGS[@]}" \
     --data "${OUT_ROOT}/c0_zero_step_parity/clean_probe_4.jsonl" \
     --arm-label C0_parity \
     --out-dir "${OUT_ROOT}/c0_zero_step_parity" \
-    --base-model "${MODEL_15B}" \
     --train-budget-tokens 32768 \
-    --rollout-backend vllm \
-    --vllm-device "${VLLM_DEV}" \
-    --vllm-gpu-mem "${VLLM_MEM}" \
-    --learner-device "${LEARNER_DEV}" \
-    --precision bf16 \
-    --train-mode "${TRAIN_MODE_15B}" \
-    --lora-r "${LORA_R_15B}" \
-    --lora-alpha "${LORA_ALPHA_15B}" \
-    --lora-targets ${ALL_LINEAR} \
-    --batch-prompts 4 \
-    --g 8 \
-    --cap 1024 \
-    --temperature 0.8 \
     --top-k 0 \
     --seed 42 \
-    --max-p99-logp-diff "${MAX_P99_DIFF}" \
     --verify-zero-step-only \
-    --verify-lora-sync \
-    --strict-parity-gate
+    --verify-lora-sync
 
 python3 -B - "${OUT_ROOT}/c0_zero_step_parity/zero_step_parity.json" "${TOPOLOGY}" <<'PY'
 import json, sys
@@ -162,14 +169,14 @@ print(f"Phase C0 gate passed ({topo}): learner_uuid={l_uuid}, vllm_uuid={v_uuid}
 PY
 
 if [[ "${SKIP_BASE_EVAL}" -eq 1 ]]; then
-    echo "=== [Phase C0.2] Reusing pre-evaluated Frozen 1.5B Base (Arm B) in ${OUT_ROOT}/eval_15b_base ==="
-    test -f "${OUT_ROOT}/eval_15b_base/B/eval_manifest.json"
+    echo "=== [Phase C0.2] Reusing pre-evaluated Frozen ${MODEL_REPO} (Arm B) in ${BASE_EVAL_DIR} ==="
+    test -f "${BASE_EVAL_DIR}/B/eval_manifest.json"
 else
-    echo "=== [Phase C0.2] Evaluating Frozen 1.5B Base (Arm B) across all 6 benchmarks ==="
+    echo "=== [Phase C0.2] Evaluating Frozen ${MODEL_REPO} (Arm B) across all 6 benchmarks ==="
     CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B src/evaluate.py \
-        --out-dir "${OUT_ROOT}/eval_15b_base" \
+        --out-dir "${BASE_EVAL_DIR}" \
         --label B \
-        --base-model "${MODEL_15B}" \
+        --base-model "${MODEL_PATH}" \
         --backend vllm \
         --precision bf16 \
         --benchmarks ${BENCHMARKS} \
@@ -186,7 +193,7 @@ for SEED in ${SEEDS}; do
     echo "=== [Phase C1 | Seed ${SEED}] Probing clean candidates & constructing F / R arms ==="
     CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B src/build_arms.py \
         --out-dir "${SEED_DIR}/arms" \
-        --model "${MODEL_15B}" \
+        --model "${MODEL_PATH}" \
         --backend vllm \
         --precision bf16 \
         --batch-prompts 64 \
@@ -207,64 +214,32 @@ for SEED in ${SEEDS}; do
 
     echo "=== [Phase C1 | Seed ${SEED}] Training Filtered Arm F (nominal_train=${F_BUDGET}, C_probe=${C_PROBE}) ==="
     python3 -B src/train_grpo.py \
+        "${TRAIN_ARGS[@]}" \
         --data "${SEED_DIR}/arms/F_mixed_arm.jsonl" \
         --arm-label F \
         --out-dir "${SEED_DIR}/train_F" \
-        --base-model "${MODEL_15B}" \
         --train-budget-tokens "${F_BUDGET}" \
         --initial-cost-offset "${C_PROBE}" \
-        --rollout-backend vllm \
-        --vllm-device "${VLLM_DEV}" \
-        --vllm-gpu-mem "${VLLM_MEM}" \
-        --learner-device "${LEARNER_DEV}" \
-        --precision bf16 \
-        --train-mode "${TRAIN_MODE_15B}" \
-        --lora-r "${LORA_R_15B}" \
-        --lora-alpha "${LORA_ALPHA_15B}" \
-        --lora-targets ${ALL_LINEAR} \
         --loss-type grpo \
-        --batch-prompts 4 \
-        --g 8 \
-        --cap 1024 \
-        --temperature 0.8 \
-        --top-k 0 \
-        --lr 1e-5 \
+        --top-k "$TRAIN_TOP_K" \
         --seed "${SEED}" \
-        --min-nonzero-updates "${MIN_UPDATES}" \
-        --max-p99-logp-diff "${MAX_P99_DIFF}" \
-        --strict-parity-gate
+        --min-nonzero-updates "${MIN_UPDATES}"
 
     F_ACTUAL_TRAIN=$(python3 -c "import json; print(json.load(open('${SEED_DIR}/train_F/run_summary.json'))['spent_train_tokens'])")
     F_ACTUAL_TOTAL=$(python3 -c "import json; print(json.load(open('${SEED_DIR}/train_F/run_summary.json'))['total_accounted_tokens'])")
 
     echo "=== [Phase C1 | Seed ${SEED}] Training Random Arm R matched to F actuals (total=${F_ACTUAL_TOTAL}, R_train_matched=${F_ACTUAL_TRAIN}) ==="
     python3 -B src/train_grpo.py \
+        "${TRAIN_ARGS[@]}" \
         --data "${SEED_DIR}/arms/R_random_arm.jsonl" \
         --arm-label R \
         --out-dir "${SEED_DIR}/train_R" \
-        --base-model "${MODEL_15B}" \
         --train-budget-tokens "${F_ACTUAL_TOTAL}" \
         --extra-milestone-tokens "${F_ACTUAL_TRAIN}" \
-        --rollout-backend vllm \
-        --vllm-device "${VLLM_DEV}" \
-        --vllm-gpu-mem "${VLLM_MEM}" \
-        --learner-device "${LEARNER_DEV}" \
-        --precision bf16 \
-        --train-mode "${TRAIN_MODE_15B}" \
-        --lora-r "${LORA_R_15B}" \
-        --lora-alpha "${LORA_ALPHA_15B}" \
-        --lora-targets ${ALL_LINEAR} \
         --loss-type grpo \
-        --batch-prompts 4 \
-        --g 8 \
-        --cap 1024 \
-        --temperature 0.8 \
-        --top-k 0 \
-        --lr 1e-5 \
+        --top-k "$TRAIN_TOP_K" \
         --seed "${SEED}" \
-        --min-nonzero-updates "${MIN_UPDATES}" \
-        --max-p99-logp-diff "${MAX_P99_DIFF}" \
-        --strict-parity-gate
+        --min-nonzero-updates "${MIN_UPDATES}"
 
     echo "=== [Phase C1 | Seed ${SEED}] Verifying actual-spend iso-budget gap <= 2% & R_train_matched checkpoint ==="
     python3 -B - "${SEED_DIR}" "${C_PROBE}" <<'PY'
@@ -322,21 +297,21 @@ PY
 
     # Copy Base predictions so paired comparison runs in one directory
     mkdir -p "${SEED_DIR}/eval/B"
-    cp -r "${OUT_ROOT}/eval_15b_base/B/"* "${SEED_DIR}/eval/B/"
+    cp -r "${BASE_EVAL_DIR}/B/"* "${SEED_DIR}/eval/B/"
 
     CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B src/evaluate.py \
-        --out-dir "${SEED_DIR}/eval" --label F --base-model "${MODEL_15B}" \
+        --out-dir "${SEED_DIR}/eval" --label F --base-model "${MODEL_PATH}" \
         --adapter "${SEED_DIR}/train_F/checkpoint-final" --backend vllm --precision bf16 \
         --benchmarks ${BENCHMARKS} --cap 1024
 
     CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B src/evaluate.py \
-        --out-dir "${SEED_DIR}/eval" --label R --base-model "${MODEL_15B}" \
+        --out-dir "${SEED_DIR}/eval" --label R --base-model "${MODEL_PATH}" \
         --adapter "${SEED_DIR}/train_R/checkpoint-final" --backend vllm --precision bf16 \
         --benchmarks ${BENCHMARKS} --cap 1024
 
     if [[ "${F_ACTUAL_TRAIN}" -lt "${F_ACTUAL_TOTAL}" ]]; then
         CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B src/evaluate.py \
-            --out-dir "${SEED_DIR}/eval" --label R_train_matched --base-model "${MODEL_15B}" \
+            --out-dir "${SEED_DIR}/eval" --label R_train_matched --base-model "${MODEL_PATH}" \
             --adapter "${SEED_DIR}/train_R/checkpoint-R_train_matched" --backend vllm --precision bf16 \
             --benchmarks ${BENCHMARKS} --cap 1024 --compare-arms B F R R_train_matched
     else
@@ -366,35 +341,19 @@ if [[ "${SKIP_C2}" -eq 0 ]]; then
 
     echo "=== [Phase C2] Running Dr. GRPO Ablation on Seed ${FIRST_SEED} (train_budget=${F_ACTUAL_TRAIN_1}, C_probe=${C_PROBE_1}) ==="
     python3 -B src/train_grpo.py \
+        "${TRAIN_ARGS[@]}" \
         --data "${FIRST_DIR}/arms/F_mixed_arm.jsonl" \
         --arm-label DrGRPO \
         --out-dir "${FIRST_DIR}/train_DrGRPO" \
-        --base-model "${MODEL_15B}" \
         --train-budget-tokens "${F_ACTUAL_TRAIN_1}" \
         --initial-cost-offset "${C_PROBE_1}" \
-        --rollout-backend vllm \
-        --vllm-device "${VLLM_DEV}" \
-        --vllm-gpu-mem "${VLLM_MEM}" \
-        --learner-device "${LEARNER_DEV}" \
-        --precision bf16 \
-        --train-mode "${TRAIN_MODE_15B}" \
-        --lora-r "${LORA_R_15B}" \
-        --lora-alpha "${LORA_ALPHA_15B}" \
-        --lora-targets ${ALL_LINEAR} \
         --loss-type dr_grpo \
-        --batch-prompts 4 \
-        --g 8 \
-        --cap 1024 \
-        --temperature 0.8 \
-        --top-k 0 \
-        --lr 1e-5 \
+        --top-k "$TRAIN_TOP_K" \
         --seed "${FIRST_SEED}" \
-        --min-nonzero-updates "${MIN_UPDATES}" \
-        --max-p99-logp-diff "${MAX_P99_DIFF}" \
-        --strict-parity-gate
+        --min-nonzero-updates "${MIN_UPDATES}"
 
     mkdir -p "${FIRST_DIR}/eval/B"
-    cp -r "${OUT_ROOT}/eval_15b_base/B/"* "${FIRST_DIR}/eval/B/"
+    cp -r "${BASE_EVAL_DIR}/B/"* "${FIRST_DIR}/eval/B/"
 
     if [[ -f "${FIRST_DIR}/train_F/run_summary.json" ]]; then
         python3 -B - "${FIRST_DIR}" <<'PY'
@@ -423,7 +382,7 @@ PY
     fi
 
     CUDA_VISIBLE_DEVICES="${EVAL_CVD}" python3 -B src/evaluate.py \
-        --out-dir "${FIRST_DIR}/eval" --label DrGRPO --base-model "${MODEL_15B}" \
+        --out-dir "${FIRST_DIR}/eval" --label DrGRPO --base-model "${MODEL_PATH}" \
         --adapter "${FIRST_DIR}/train_DrGRPO/checkpoint-final" --backend vllm --precision bf16 \
         --benchmarks ${BENCHMARKS} --cap 1024 --compare-arms ${COMPARE_ARMS_C2}
 
@@ -501,6 +460,6 @@ fi
 
 echo "=== Packaging lightweight summary & dynamics archive (excluding large checkpoints) ==="
 tar -czf "${OUT_ROOT}/cloud_results_to_download.tar.gz" \
-    --exclude="*.pt" --exclude="*.safetensors" --exclude="*.bin" \
+    --exclude="./cloud_results_to_download.tar.gz" --exclude="*.pt" --exclude="*.safetensors" --exclude="*.bin" \
     -C "${OUT_ROOT}" .
 echo "All done! Download: ${OUT_ROOT}/cloud_results_to_download.tar.gz"

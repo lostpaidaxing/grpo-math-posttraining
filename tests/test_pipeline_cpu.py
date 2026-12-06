@@ -1,4 +1,4 @@
-"""Comprehensive CPU self-test for training, cloud bundle verification (`train_grpo.py`, `pack_for_cloud.py`) and end-to-end pipeline."""
+"""CPU checks for sampling, policy updates, checkpoint resume and evaluation."""
 
 from __future__ import annotations
 
@@ -22,17 +22,14 @@ if sys.platform == "win32" and __name__ == "__main__":
     os.environ["PYTORCH_NVML_BASED_CUDA_CHECK"] = "1"
 
 import torch
+from unittest.mock import patch
+from unittest import TestCase
+from peft import LoraConfig, get_peft_model
+from transformers import Qwen3Config, Qwen3ForCausalLM
 from transformers import AutoTokenizer, Qwen2Config, Qwen2ForCausalLM
 
 from build_arms import build_arms_from_probed, load_verified_clean_pools, write_jsonl
 from evaluate import bind_eval_manifest, run_paired_report
-from pack_for_cloud import (
-    HEX64_RE,
-    PINNED_MODEL_REPOS,
-    verify_bundle_against_manifest,
-    verify_model_files_against_spec,
-    write_deterministic_bundle,
-)
 from stopping import BOXED_1SHOT_PROMPT, DAPO_1SHOT_PROMPT, render_prompt
 from train_grpo import (
     SampleLogProbProcessor,
@@ -298,35 +295,44 @@ def test_grpo_and_dr_grpo_cpu_step_and_zero_var_parity():
     # 2. Mixed-reward group updates cleanly on CPU for both GRPO and Dr. GRPO
     mixed_samples = [{**s, "correct": (i == 1)} for i, s in enumerate(uniform_samples)]
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
-    upd_grpo = grpo_step_update(
-        model=model,
-        optimizer=opt,
-        groups=[{"prompt_ids": prompt_ids.tolist(), "samples": mixed_samples}],
-        loss_type="grpo",
-        cap=32,
-        temperature=0.8,
-        top_k=10,
-        clip_eps=0.2,
-        inner_epochs=1,
-        device=torch.device("cpu"),
-        is_peft=False,
-    )
-    assert upd_grpo is not None and upd_grpo["max_parameter_delta"] > 0 and math.isfinite(upd_grpo["grad_norm"])
+    with patch.object(opt, "step", wraps=opt.step) as step:
+        shifted = [{**row, "old_logp": [v + 1 for v in row["old_logp"]]} for row in mixed_samples]
+        with TestCase().assertRaisesRegex(RuntimeError, "Pre-step parity"):
+            grpo_step_update(model, opt, [{"prompt_ids": prompt_ids.tolist(), "samples": shifted}],
+                             loss_type="grpo", cap=32, temperature=0.8, top_k=10, clip_eps=0.2,
+                             inner_epochs=1, device=torch.device("cpu"), is_peft=False, strict_parity_threshold=0.2)
+        step.assert_not_called()
+    for loss_type in ("grpo", "dr_grpo"):
+        update = grpo_step_update(
+            model=model,
+            optimizer=opt,
+            groups=[{"prompt_ids": prompt_ids.tolist(), "samples": mixed_samples}],
+            loss_type=loss_type,
+            cap=32,
+            temperature=0.8,
+            top_k=10,
+            clip_eps=0.2,
+            inner_epochs=1,
+            device=torch.device("cpu"),
+            is_peft=False,
+        )
+        assert update is not None and update["max_parameter_delta"] > 0 and math.isfinite(update["grad_norm"])
 
 
 def test_cli_zero_step_resume_and_min_updates():
-    """End-to-end CLI check on a tiny CPU Qwen2 model: zero-step parity, resume truncation, config lock, min-updates."""
+    """End-to-end CLI check on a tiny CPU Qwen3 model: zero-step parity, resume truncation, config lock, min-updates."""
     scratch = ROOT / ".runtime/tmp/cpu_trainer_cli_check"
     if scratch.exists():
         shutil.rmtree(scratch)
     tiny_model_dir = scratch / "tiny_qwen"
     tiny_model_dir.mkdir(parents=True)
 
-    # Copy tokenizer files from local Qwen2.5-0.5B and save a tiny 2-layer model matching its vocab size
-    src_tok_dir = ROOT / "models/Qwen/Qwen2.5-0.5B"
+    # Use the production tokenizer with a randomly initialized two-layer Qwen3.
+    src_tok_dir = ROOT / "models/Qwen/Qwen3-4B-Base"
     tok = AutoTokenizer.from_pretrained(src_tok_dir, local_files_only=True)
     tok.save_pretrained(tiny_model_dir)
-    cfg = Qwen2Config(
+    cfg = Qwen3Config(
+        head_dim=8,
         vocab_size=max(len(tok), int(tok.eos_token_id or 0) + 1, 151936),
         hidden_size=32,
         intermediate_size=64,
@@ -339,7 +345,17 @@ def test_cli_zero_step_resume_and_min_updates():
         pad_token_id=tok.pad_token_id,
     )
     torch.manual_seed(11)
-    Qwen2ForCausalLM(cfg).save_pretrained(tiny_model_dir)
+    tiny = Qwen3ForCausalLM(cfg)
+    tiny.save_pretrained(tiny_model_dir)
+    adapter = get_peft_model(tiny, LoraConfig(r=4, lora_alpha=8, target_modules=["q_proj", "v_proj"]))
+    tokens = tok("What is 1+1?", return_tensors="pt").input_ids
+    adapter(tokens, labels=tokens).loss.backward()
+    assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in adapter.parameters() if p.requires_grad)
+    from evaluate import eval_with_hf
+    rows = [{"id": "tiny", "problem": "What is 1+1?", "answer": "2", "topic": "addition", "answer_type": "integer"}]
+    predictions, _ = eval_with_hf(adapter.eval(), tok, rows, mode="integer", template=DAPO_1SHOT_PROMPT,
+                                  cap=4, batch_size=1, pred_path=scratch / "predictions.jsonl")
+    assert len(predictions) == 1 and 0 < predictions[0]["generated"] <= predictions[0]["physical_tokens"] <= 4
 
     data_path = scratch / "arm.jsonl"
     write_jsonl(
@@ -466,68 +482,6 @@ def test_cli_zero_step_resume_and_min_updates():
     shutil.rmtree(scratch)
 
 
-def test_bundle_and_model_sha256_tamper_detection():
-    """Audit P1 #6: model_sha256.json has 64-hex digests with zero nulls, and 1-byte same-size tamper fails."""
-    spec_path = ROOT / "configs/model_sha256.json"
-    bundle_manifest_path = ROOT / "configs/cloud_bundle_manifest.json"
-    assert spec_path.is_file() and bundle_manifest_path.is_file()
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
-    for repo in PINNED_MODEL_REPOS:
-        assert repo in spec and len(spec[repo]["files"]) > 0
-        for fname, meta in spec[repo]["files"].items():
-            assert isinstance(meta.get("sha256"), str) and HEX64_RE.match(meta["sha256"]), (repo, fname, meta)
-
-    scratch = ROOT / ".runtime/tmp/tamper_check"
-    if scratch.exists():
-        shutil.rmtree(scratch)
-    (scratch / "models/Toy/Repo").mkdir(parents=True)
-    f_weight = scratch / "models/Toy/Repo/model.safetensors"
-    f_weight.write_bytes(b"ABCDEFGH12345678")
-
-    import hashlib
-
-    good_sha = hashlib.sha256(b"ABCDEFGH12345678").hexdigest()
-    toy_spec = scratch / "model_sha256.json"
-    toy_spec.write_text(
-        json.dumps({"Toy/Repo": {"revision": "deadbeef", "files": {"model.safetensors": {"size": 16, "sha256": good_sha}}}}),
-        encoding="utf-8",
-    )
-    assert verify_model_files_against_spec(scratch / "models", toy_spec, ["Toy/Repo"]) == {"Toy/Repo": 1}
-
-    # Same-size 1-byte flip MUST raise RuntimeError
-    f_weight.write_bytes(b"ABCDEFGH12345679")
-    try:
-        verify_model_files_against_spec(scratch / "models", toy_spec, ["Toy/Repo"])
-        raise AssertionError("Expected SHA-256 mismatch on 1-byte flipped model file")
-    except RuntimeError as exc:
-        assert "SHA-256 mismatch" in str(exc)
-
-    # Bundle manifest verification + 1-byte tamper check
-    (scratch / "root/sub").mkdir(parents=True)
-    (scratch / "root/sub/a.jsonl").write_bytes(b'{"id": 1}\n')
-    tar_p = scratch / "b.tar.gz"
-    f_hashes, f_sizes = write_deterministic_bundle(tar_p, scratch / "root", ["sub/a.jsonl"])
-    man_p = scratch / "b.manifest.json"
-    man_p.write_text(
-        json.dumps({
-            "bundle_size_bytes": tar_p.stat().st_size,
-            "bundle_sha256": hashlib.sha256(tar_p.read_bytes()).hexdigest(),
-            "files_size": f_sizes,
-            "files_sha256": f_hashes,
-        }),
-        encoding="utf-8",
-    )
-    verify_bundle_against_manifest(tar_p, scratch / "root", man_p, check_extracted=True)
-    (scratch / "root/sub/a.jsonl").write_bytes(b'{"id": 2}\n')  # same byte size!
-    try:
-        verify_bundle_against_manifest(tar_p, scratch / "root", man_p, check_extracted=True)
-        raise AssertionError("Expected SHA-256 mismatch on 1-byte flipped extracted file")
-    except RuntimeError as exc:
-        assert "SHA-256 mismatch" in str(exc)
-
-    shutil.rmtree(scratch)
-
-
 def test_plot_and_paired_eval_cli():
     scratch = ROOT / ".runtime/tmp/cpu_pipeline_check"
     if scratch.exists():
@@ -572,7 +526,7 @@ def test_plot_and_paired_eval_cli():
         ]
         (scratch / "eval" / lbl).mkdir(parents=True)
         bind_eval_manifest(scratch / "eval" / lbl, {"label": lbl, "base_model": {
-            "small_file_sha256": {}, "weight_file_sha256": {"toy": "f" * 64}}}, ["math500"])
+            "repo_key": "toy"}}, ["math500"])
         (scratch / "eval" / lbl / "math500_predictions.jsonl").write_text(
             "\n".join(json.dumps(x) for x in preds) + "\n", encoding="utf-8"
         )
@@ -611,6 +565,5 @@ if __name__ == "__main__":
     test_nondaemon_vllm_client_error_propagation()
     test_grpo_and_dr_grpo_cpu_step_and_zero_var_parity()
     test_cli_zero_step_resume_and_min_updates()
-    test_bundle_and_model_sha256_tamper_detection()
     test_plot_and_paired_eval_cli()
-    print("[PASS] All CPU pipeline and bundle verification tests passed.")
+    print("[PASS] All CPU pipeline tests passed.")

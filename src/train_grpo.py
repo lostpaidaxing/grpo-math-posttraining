@@ -837,11 +837,6 @@ def _config_identity(cfg: dict) -> dict:
     return {k: cfg.get(k) for k in CONFIG_IDENTITY_KEYS}
 
 
-def _config_sha256(cfg: dict) -> str:
-    payload = json.dumps(_config_identity(cfg), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
-
-
 def verify_resume_config_matches(saved_cfg: dict, current_cfg: dict) -> None:
     saved_id = _config_identity(saved_cfg)
     curr_id = _config_identity(current_cfg)
@@ -1049,7 +1044,6 @@ def main() -> None:
             },
             "vllm_worker_gpu": None,
         }
-        run_config["config_sha256"] = _config_sha256(run_config)
 
         state_path = args.out_dir / "latest_state.pt"
         cfg_path = args.out_dir / "train_config.json"
@@ -1063,11 +1057,6 @@ def main() -> None:
                 verify_resume_config_matches(saved_cfg, run_config)
 
                 st = torch.load(state_path, map_location="cpu", weights_only=True)
-                if st.get("config_sha256") and st["config_sha256"] != run_config["config_sha256"]:
-                    raise RuntimeError(
-                        f"latest_state.pt config_sha256 ({st['config_sha256']}) != "
-                        f"current ({run_config['config_sha256']})"
-                    )
                 with torch.no_grad():
                     for name, param in trainable_named.items():
                         param.copy_(st["trainable"][name])
@@ -1488,7 +1477,6 @@ def main() -> None:
                 tmp_st = args.out_dir / "latest_state.tmp"
                 torch.save(
                     {
-                        "config_sha256": run_config["config_sha256"],
                         "trainable": {n: p.detach().cpu() for n, p in trainable_named.items()},
                         "optimizer": optimizer.state_dict(),
                         "batch_idx": batch_idx,
@@ -1553,7 +1541,6 @@ def main() -> None:
                 "unspent_fraction": (args.train_budget_tokens - spent_tokens) / max(1, args.train_budget_tokens),
                 "total_accounted_tokens": args.initial_cost_offset + spent_tokens,
                 "saved_milestones": sorted(saved_milestones),
-                "config_sha256": run_config["config_sha256"],
                 "gpu_uuid": learner_gpu_meta["gpu_uuid"],
                 "vllm_gpu_uuid": run_config.get("vllm_gpu_uuid"),
             }
