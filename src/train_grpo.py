@@ -32,6 +32,7 @@ from transformers import (
     StoppingCriteriaList,
 )
 
+from k_sampler import PromptSampler, clean_stream, total_milestones
 from build_arms import hash_order, model_fingerprint, read_jsonl, save_json, write_jsonl
 from math_grader import grade_integer_response
 from stopping import BatchPrefixStopper, DAPO_1SHOT_PROMPT, observed_lengths, render_prompt, scan_completion
@@ -44,6 +45,7 @@ REFLECTION_RE = re.compile(
 )
 
 CONFIG_IDENTITY_KEYS = (
+    "allocation",
     "arm_label",
     "data_sha256",
     "base_model",
@@ -430,9 +432,11 @@ class VLLMRolloutClient:
         top_k: int,
         seed: int,
         lora_dir: Path | None = None,
+        lora_id: int | None = None,
     ) -> list[list[dict]]:
-        if lora_dir is not None:
+        if lora_dir is not None and lora_id is None:
             self._lora_counter += 1
+            lora_id = self._lora_counter
         self._conn.send({
             "op": "generate",
             "prompts": prompts,
@@ -442,7 +446,7 @@ class VLLMRolloutClient:
             "top_k": top_k,
             "seed": seed,
             "lora_dir": str(lora_dir) if lora_dir else None,
-            "lora_id": self._lora_counter,
+            "lora_id": lora_id or self._lora_counter,
         })
         resp = self._recv_with_timeout(stage="generate")
         if resp.get("status") != "ok":
@@ -561,6 +565,7 @@ def rollout_vllm_batch(
     top_k: int,
     seed: int,
     lora_dir: Path | None,
+    lora_id: int | None = None,
 ) -> list[dict]:
     eos_id = tok.eos_token_id
     eos_ids = {eos_id} if isinstance(eos_id, int) else set(eos_id)
@@ -574,6 +579,7 @@ def rollout_vllm_batch(
         top_k=top_k,
         seed=seed,
         lora_dir=lora_dir,
+        lora_id=lora_id,
     )
     elapsed = time.perf_counter() - t0
     groups = []
@@ -867,6 +873,11 @@ def save_export_checkpoint(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sampler-mode", choices=["cyclic", "streaming_random", "dynamic_sampling", "frontier_buffer"], default="cyclic")
+    parser.add_argument("--use-clean-train-pool", action="store_true")
+    parser.add_argument("--target-active-groups", type=int, default=0)
+    parser.add_argument("--max-prompt-visits", type=int, default=3)
+    parser.add_argument("--total-milestone-tokens", type=int, nargs="+", default=[])
     parser.add_argument("--data", type=Path, required=True, help="JSONL file of training arm (F or R)")
     parser.add_argument("--arm-label", type=str, default=None, help="Arm identifier (e.g. F, R)")
     parser.add_argument("--out-dir", type=Path, required=True)
@@ -934,7 +945,16 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     lock = FileLock(str(args.out_dir / "writer.lock"), timeout=0)
     with lock:
-        rows = read_jsonl(args.data)
+        streaming = args.sampler_mode != "cyclic"
+        if streaming and not args.use_clean_train_pool:
+            raise ValueError("Streaming modes require --use-clean-train-pool")
+        if args.target_active_groups < 0 or args.max_prompt_visits < 1:
+            raise ValueError("Invalid sampler size")
+        if args.sampler_mode in ("dynamic_sampling", "frontier_buffer") and not args.target_active_groups:
+            raise ValueError("This sampler requires a positive active-group target")
+        if args.target_active_groups and args.inner_epochs != 1:
+            raise ValueError("Active-group updates require one optimizer step")
+        rows = clean_stream() if args.use_clean_train_pool else read_jsonl(args.data)
         if not rows:
             raise ValueError(f"Empty training dataset: {args.data}")
 
@@ -1045,6 +1065,12 @@ def main() -> None:
             "vllm_worker_gpu": None,
         }
 
+        allocation = streaming or args.target_active_groups > 0
+        if allocation or args.total_milestone_tokens or args.use_clean_train_pool:
+            run_config["allocation"] = dict(mode=args.sampler_mode, target=args.target_active_groups,
+                                            visits=args.max_prompt_visits, clean=args.use_clean_train_pool,
+                                            total_milestones=args.total_milestone_tokens)
+        sampler_state = None
         state_path = args.out_dir / "latest_state.pt"
         cfg_path = args.out_dir / "train_config.json"
         dynamics_path = args.out_dir / "dynamics.jsonl"
@@ -1062,6 +1088,7 @@ def main() -> None:
                         param.copy_(st["trainable"][name])
                 optimizer.load_state_dict(st["optimizer"])
                 batch_idx = int(st["batch_idx"])
+                sampler_state = st.get("sampler_state")
                 cursor = int(st["cursor"])
                 epoch_idx = int(st["epoch_idx"])
                 update_step = int(st["update_step"])
@@ -1108,6 +1135,7 @@ def main() -> None:
         if 0 < args.extra_milestone_tokens <= args.train_budget_tokens:
             milestones["R_train_matched"] = args.extra_milestone_tokens
 
+        total_targets = total_milestones(args.total_milestone_tokens, args.initial_cost_offset, args.train_budget_tokens)
         vllm_client: VLLMRolloutClient | None = None
         shm_dir = Path("/dev/shm") if Path("/dev/shm").is_dir() else (args.out_dir / "_sync_tmp")
         shm_dir.mkdir(parents=True, exist_ok=True)
@@ -1276,28 +1304,32 @@ def main() -> None:
                 return
 
             min_group_reserve = args.g * args.cap
-            while True:
-                if args.max_steps > 0 and batch_idx >= args.max_steps:
-                    break
-                remaining = args.train_budget_tokens - spent_tokens
-                if remaining < min_group_reserve:
-                    break
+            sampler = PromptSampler(rows, args.seed, args.sampler_mode, args.max_prompt_visits,
+                                    cursor, epoch_idx, sampler_state)
+            exported_step = -1
+            live_lora = None
 
-                eff_prompts = min(args.batch_prompts, remaining // min_group_reserve)
-                # Build deterministic epoch-shuffled problem stream
-                epoch_order = sorted(rows, key=lambda r: hash_order(args.seed + 10000 * epoch_idx, r["id"]))
-                batch_rows = []
-                while len(batch_rows) < eff_prompts:
-                    if cursor >= len(epoch_order):
-                        epoch_idx += 1
-                        cursor = 0
-                        epoch_order = sorted(rows, key=lambda r: hash_order(args.seed + 10000 * epoch_idx, r["id"]))
-                    batch_rows.append(epoch_order[cursor])
-                    cursor += 1
+            def save_total_crossings(train_tokens, completed_batches):
+                for name, target in total_targets.items():
+                    if name in saved_milestones or train_tokens < target:
+                        continue
+                    save_export_checkpoint(
+                        model=model, tok=tok, is_peft=is_peft,
+                        export_dir=args.out_dir / f"checkpoint-{name}",
+                        meta=dict(milestone=name, target_train_tokens=target, actual_train_tokens=train_tokens,
+                                  target_total_tokens=args.initial_cost_offset + target,
+                                  total_accounted_tokens=args.initial_cost_offset + train_tokens,
+                                  batch_idx=completed_batches, update_step=update_step,
+                                  selection_rule="first_rollout_batch_crossing"),
+                    )
+                    saved_milestones.add(name)
 
+            def rollout(batch_rows, sub_index):
                 rollout_seed = args.seed + 1000 + batch_idx
+                if allocation:
+                    rollout_seed += sub_index * 1000003
                 if args.rollout_backend == "hf":
-                    groups = rollout_hf_batch(
+                    return rollout_hf_batch(
                         model=model,
                         tok=tok,
                         batch_rows=batch_rows,
@@ -1310,13 +1342,7 @@ def main() -> None:
                     )
                 else:
                     assert vllm_client is not None
-                    live_lora = None
-                    if is_peft and update_step > 0:
-                        live_lora = shm_dir / f"live_lora_{os.getpid()}"
-                        if live_lora.exists():
-                            shutil.rmtree(live_lora)
-                        model.save_pretrained(live_lora)
-                    groups = rollout_vllm_batch(
+                    return rollout_vllm_batch(
                         vllm_client=vllm_client,
                         tok=tok,
                         batch_rows=batch_rows,
@@ -1326,8 +1352,30 @@ def main() -> None:
                         top_k=args.top_k,
                         seed=rollout_seed,
                         lora_dir=live_lora,
+                        lora_id=update_step if live_lora is not None else None,
                     )
 
+            while True:
+                if args.max_steps > 0 and batch_idx >= args.max_steps:
+                    break
+                remaining = args.train_budget_tokens - spent_tokens
+                if remaining < min_group_reserve:
+                    break
+                if args.rollout_backend == "vllm" and is_peft and update_step > 0 and exported_step != update_step:
+                    live_lora = shm_dir / f"live_lora_{os.getpid()}"
+                    model.save_pretrained(live_lora)
+                    exported_step = update_step
+                if allocation:
+                    groups, update_groups = sampler.collect(rollout, update_step, remaining, args.g, args.cap,
+                                                            args.batch_prompts, args.target_active_groups,
+                                                            lambda used: save_total_crossings(spent_tokens + used, batch_idx))
+                    if not groups:
+                        break
+                else:
+                    n = min(args.batch_prompts, remaining // min_group_reserve)
+                    groups = rollout([sampler.next_fresh() for _ in range(n)], 0)
+                    update_groups = groups
+                cursor, epoch_idx = sampler.cursor, sampler.epoch
                 prev_spent = spent_tokens
                 batch_tokens = sum(
                     int(s.get("physical_tokens", s["generated"]))
@@ -1399,7 +1447,7 @@ def main() -> None:
                 upd_info = grpo_step_update(
                     model=model,
                     optimizer=optimizer,
-                    groups=groups,
+                    groups=update_groups,
                     loss_type=args.loss_type,
                     cap=args.cap,
                     temperature=args.temperature,
@@ -1409,12 +1457,15 @@ def main() -> None:
                     strict_parity_threshold=args.max_p99_logp_diff if args.strict_parity_gate else None,
                     device=learner_dev,
                     is_peft=is_peft,
-                )
+                ) if update_groups else None
 
                 if upd_info is None:
                     zero_var_batches += 1
                 else:
                     update_step += 1
+                    if allocation:
+                        sampler.updated.update(grp["id"] for grp in update_groups
+                                               if 0 < sum(x["correct"] for x in grp["samples"]) < args.g)
 
                 all_s = [s for grp in groups for s in grp["samples"]]
                 corr_lens = [s["generated"] for s in all_s if s["correct"]]
@@ -1449,9 +1500,14 @@ def main() -> None:
                 if zero_step_parity_summary is not None:
                     step_record["zero_step_parity_p99"] = zero_step_parity_summary["logp_diff_p99"]
 
+                if allocation:
+                    step_record.update(sampler.metrics())
+                    step_record["group_correct_counts"] = [sum(s["correct"] for s in grp["samples"]) for grp in groups]
+                    step_record["visits"] = [grp["visit"] for grp in groups]
                 dynamics.append(step_record)
                 write_jsonl(dynamics_path, dynamics)
 
+                save_total_crossings(spent_tokens, batch_idx + 1)
                 # Save any crossed milestones whose nearest node is post-batch `spent_tokens`
                 for m_name, m_target in milestones.items():
                     if m_name not in saved_milestones and spent_tokens >= m_target:
@@ -1481,6 +1537,7 @@ def main() -> None:
                         "optimizer": optimizer.state_dict(),
                         "batch_idx": batch_idx,
                         "cursor": cursor,
+                        **({"sampler_state": sampler.state()} if allocation else {}),
                         "epoch_idx": epoch_idx,
                         "update_step": update_step,
                         "spent_tokens": spent_tokens,
@@ -1530,6 +1587,7 @@ def main() -> None:
                 "arm_label": args.arm_label,
                 "loss_type": args.loss_type,
                 "batches_attempted": batch_idx,
+                **(sampler.metrics() if allocation else {}),
                 "nonzero_updates": update_step,
                 "min_nonzero_updates_required": args.min_nonzero_updates,
                 "meets_min_nonzero_updates": bool(update_step >= args.min_nonzero_updates),

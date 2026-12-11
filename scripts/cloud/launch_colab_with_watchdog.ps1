@@ -2,7 +2,7 @@ param(
     [ValidateSet("CPU", "T4", "L4", "A100", "G4")]
     [string]$Gpu = "L4",
     [string]$Session = "grpo-formal",
-    [ValidateSet("smoke-cpu", "formal")]
+    [ValidateSet("smoke-cpu", "formal", "phase2")]
     [string]$Mode = "formal",
     [string]$VllmGpuMem = "",
     [string[]]$ExtraSuiteArgs = @(),
@@ -24,10 +24,10 @@ $gpuFlag = if ($Gpu -eq "CPU") { "" } else { "--gpu $Gpu" }
 $cfgFlag = if ($ColabConfigWsl) { "--config '$ColabConfigWsl'" } else { "" }
 
 $pyArgsList = @()
-if (-not $VllmGpuMem -and $ExtraSuiteArgs -notcontains "--model-repo") {
+if ($Mode -eq "formal" -and -not $VllmGpuMem -and $ExtraSuiteArgs -notcontains "--model-repo") {
     $VllmGpuMem = "0.42"
 }
-if ($Mode -eq "formal" -and $VllmGpuMem) {
+if ($Mode -in @("formal", "phase2") -and $VllmGpuMem) {
     $pyArgsList += @("--vllm-gpu-mem", $VllmGpuMem)
 }
 foreach ($a in $ExtraSuiteArgs) {
@@ -60,7 +60,7 @@ colab $cfgFlag upload -s '$Session' .runtime/cloud_bundle/cloud_data_bundle.tar.
 $uploadSharedLine
 
 echo "=== [3/3] Starting detached remote runner ($Mode) ==="
-cat << 'PY' | colab $cfgFlag exec -s '$Session'
+cat << 'PY' | timeout 45 colab $cfgFlag exec -s '$Session'
 import json, os, subprocess
 if os.path.exists("/usr/bin/nvidia-smi") or os.path.exists("/bin/nvidia-smi"):
     try:
@@ -87,13 +87,17 @@ PY
 
 "@
 
-($wslCmd -replace "`r", "") | wsl -d Ubuntu-Colab -- bash -s
+$tmpShWin = "E:\Workspace\grpo-math-posttraining\.runtime\tmp\launch_colab_$Session.sh"
+$tmpShWsl = "/mnt/e/Workspace/grpo-math-posttraining/.runtime/tmp/launch_colab_$Session.sh"
+New-Item -ItemType Directory -Force -Path (Split-Path $tmpShWin) | Out-Null
+[System.IO.File]::WriteAllText($tmpShWin, ($wslCmd -replace "`r", "") + "`n", [System.Text.UTF8Encoding]::new($false))
+wsl -d Ubuntu-Colab -u root -- bash $tmpShWsl
 if ($LASTEXITCODE -ne 0) { throw "Colab launch failed with exit code $LASTEXITCODE" }
 
 New-Item -ItemType Directory -Force -Path $LocalOutDir | Out-Null
 
 $cfgArgForWatchdog = if ($ColabConfigWsl) { " $ColabConfigWsl" } else { "" }
-$cmdLine = "C:\Windows\System32\wsl.exe -d Ubuntu-Colab -- bash $repoWsl/scripts/cloud/colab_local_watchdog.sh $Session $outWsl $MaxHours $PollSeconds$cfgArgForWatchdog"
+$cmdLine = "C:\Windows\System32\wsl.exe -d Ubuntu-Colab -u root -- bash $repoWsl/scripts/cloud/colab_local_watchdog.sh $Session $outWsl $MaxHours $PollSeconds$cfgArgForWatchdog"
 $si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
 $res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
     CommandLine = $cmdLine

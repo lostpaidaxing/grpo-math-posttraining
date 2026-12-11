@@ -93,6 +93,13 @@ write_status "RUNNING" 0
             tar -xzf /content/shared_c0_s42arms.tar.gz -C "${OUT_ROOT}"
         fi
         bash scripts/cloud/colab_launch.sh /content/cloud_data_bundle.tar.gz --out-root "${OUT_ROOT}" "$@"
+    elif [[ "${MODE}" == "phase2" ]]; then
+        if [[ -f "/content/shared_c0_s42arms.tar.gz" ]]; then
+            echo "Unpacking pre-evaluated Phase 2 shared Base/arms into ${OUT_ROOT}..."
+            tar -xzf /content/shared_c0_s42arms.tar.gz -C "${OUT_ROOT}"
+        fi
+        bash scripts/cloud/cloud_bootstrap.sh /content/cloud_data_bundle.tar.gz --model-repo Qwen/Qwen3-4B-Base
+        COLAB_REMOTE_RUNNER=1 bash scripts/cloud/run_phase2_k_suite.sh --out-root "${OUT_ROOT}" "$@"
     else
         echo "ERROR: Unknown --mode ${MODE}"
         exit 2

@@ -57,7 +57,8 @@ BENCHMARKS = {
     "dapo_dev": {"path": DATA / "rl/dapo_en_dev.jsonl", "mode": "integer", "template": DAPO_1SHOT_PROMPT},
 }
 
-PAIRS = [
+PHASE2_ARMS = ["B", "S_R", "S_DS", "S_Frontier", "F_static"]
+PAIRS = [(arm, other) for i, arm in enumerate(PHASE2_ARMS) for other in PHASE2_ARMS[:i]] + [
     ("F", "R"),
     ("F", "B"),
     ("R", "B"),
@@ -229,7 +230,8 @@ def eval_global_binding(args, adapter_info: dict | None) -> dict:
         "precision": args.precision,
         "base_model": model_fingerprint(args.base_model),
         "adapter": adapter_info,
-        "decoding": "greedy",
+        "decoding": ("greedy" if not args.temperature else
+                     {"temperature": args.temperature, "num_samples": args.num_samples}),
         "cap": args.cap,
         "max_context": MAX_CONTEXT,
         "batch_size": args.batch_size if args.backend == "hf" else None,
@@ -264,8 +266,38 @@ def bind_eval_manifest(arm_dir: Path, global_binding: dict, benchmark_names: lis
 # ---------------------------------------------------------------------------------------------------------------
 
 
+def aggregate_samples(row, samples):
+    n = len(samples)
+    return {
+        "id": row["id"], "topic": row.get("topic"), "samples": samples,
+        "correct": sum(s["correct"] for s in samples) / n,
+        "loose_correct": sum(s["loose_correct"] for s in samples) / n,
+        "pass_at_k": any(s["correct"] for s in samples),
+        "infra_failure": any(s.get("infra_failure") for s in samples),
+    }
+
+
+def evaluate_samples(generate, rows, pred_path, num_samples, temperature, **kwargs):
+    if num_samples == 1:
+        return generate(rows=rows, pred_path=pred_path, temperature=temperature, **kwargs)
+    # Unique draw IDs let both generation backends reuse their batched prefix-resume logic.
+    draws = [{**row, "id": f"{row['id']}/{j}"} for row in rows for j in range(num_samples)]
+    raw, elapsed = generate(rows=draws, pred_path=pred_path.with_suffix(".draws.jsonl"),
+                            temperature=temperature, **kwargs)
+    questions = [aggregate_samples(row, raw[i*num_samples:(i+1)*num_samples]) for i, row in enumerate(rows)]
+    write_jsonl(pred_path, questions)
+    return questions, elapsed
+
+
 def summarize_benchmark(records: list[dict], seconds: float) -> dict:
     n = len(records)
+    if n and "samples" in records[0]:
+        return {"questions": n, "num_samples": len(records[0]["samples"]),
+                "mean_strict_acc": sum(r["correct"] for r in records) / n,
+                "mean_loose_acc": sum(r["loose_correct"] for r in records) / n,
+                "pass_at_k": sum(r["pass_at_k"] for r in records) / n,
+                "infra_failure_count": sum(r["infra_failure"] for r in records),
+                "physical_tokens": sum(s["physical_tokens"] for r in records for s in r["samples"])}
     tokens = sum(r["generated"] for r in records)
     physical = sum(int(r.get("physical_tokens", r["generated"])) for r in records)
     by_topic: dict[str, list[dict]] = {}
@@ -361,6 +393,7 @@ def eval_with_hf(
     batch_size: int,
     pred_path: Path,
     max_context: int = MAX_CONTEXT,
+    temperature: float = 0.0,
 ) -> tuple[list[dict], float]:
     existing = read_jsonl(pred_path) if pred_path.exists() else []
     if [r["id"] for r in existing] != [r["id"] for r in rows[: len(existing)]]:
@@ -391,7 +424,8 @@ def eval_with_hf(
                 with torch.inference_mode():
                     seqs = model.generate(
                         **inp,
-                        do_sample=False,
+                        do_sample=temperature > 0,
+                        **({"temperature": temperature, "top_p": 1.0, "top_k": 0} if temperature else {}),
                         max_new_tokens=max(sub_caps),
                         pad_token_id=tok.pad_token_id,
                         stopping_criteria=StoppingCriteriaList([stopper]),
@@ -422,6 +456,7 @@ def eval_with_vllm(
     cap: int,
     pred_path: Path,
     max_context: int = MAX_CONTEXT,
+    temperature: float = 0.0,
 ) -> tuple[list[dict], float]:
     from vllm import SamplingParams
 
@@ -442,7 +477,8 @@ def eval_with_vllm(
     params = [
         SamplingParams(
             n=1,
-            temperature=0.0,
+            temperature=temperature,
+            **({"top_p": 1.0, "top_k": -1, "seed": int(text_sha256(f"avgk:{remaining[i]['id']}")[:8], 16)} if temperature else {}),
             max_tokens=caps[i],
             stop=["\nProblem:", "\nQuestion:"],
             include_stop_str_in_output=True,
@@ -574,7 +610,11 @@ def main() -> None:
     parser.add_argument("--cap", type=int, default=1024)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--compare-arms", nargs="*", default=[], help="Arm labels under --out-dir to compare")
+    parser.add_argument("--num-samples", type=int, default=1)
+    parser.add_argument("--temperature", type=float, default=0.0)
     args = parser.parse_args()
+    if args.num_samples < 1 or args.temperature < 0 or (args.num_samples > 1 and args.temperature == 0):
+        parser.error("Multiple draws require a positive temperature and sample count")
 
     if args.backend != "compare-only":
         if args.backend == "vllm" and args.precision == "nf4":
@@ -592,10 +632,9 @@ def main() -> None:
                 rows = read_jsonl(spec["path"])
                 if args.limit > 0:
                     rows = rows[: args.limit]
-                preds, sec = eval_with_hf(
-                    model,
-                    tok,
-                    rows,
+                preds, sec = evaluate_samples(
+                    eval_with_hf, rows=rows, model=model, tok=tok,
+                    num_samples=args.num_samples, temperature=args.temperature,
                     mode=spec["mode"],
                     template=spec["template"],
                     cap=args.cap,
@@ -629,11 +668,9 @@ def main() -> None:
                 rows = read_jsonl(spec["path"])
                 if args.limit > 0:
                     rows = rows[: args.limit]
-                preds, sec = eval_with_vllm(
-                    llm,
-                    lora_req,
-                    tok,
-                    rows,
+                preds, sec = evaluate_samples(
+                    eval_with_vllm, rows=rows, llm=llm, lora_request=lora_req, tok=tok,
+                    num_samples=args.num_samples, temperature=args.temperature,
                     mode=spec["mode"],
                     template=spec["template"],
                     cap=args.cap,

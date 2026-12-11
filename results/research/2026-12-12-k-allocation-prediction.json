@@ -1,0 +1,445 @@
+{
+  "budget": 2000000,
+  "seeds": {
+    "42": {
+      "fresh": {
+        "groups": 56,
+        "mixed": 0.35714285714285715,
+        "cost": 2711.339285714286
+      },
+      "mixed_rate_and_cost_by_visit": [
+        {
+          "groups": 56,
+          "mixed": 0.75,
+          "cost": 2308.2321428571427
+        },
+        {
+          "groups": 56,
+          "mixed": 0.75,
+          "cost": 2819.8571428571427
+        },
+        {
+          "groups": 56,
+          "mixed": 0.7857142857142857,
+          "cost": 3264.6071428571427
+        }
+      ],
+      "probe_tokens": 353271,
+      "estimated_second_visit_mastery": 0.006211417061941964,
+      "predictions": {
+        "S_R": {
+          "active_groups": 263,
+          "four_active_group_equivalents": 65,
+          "optimizer_steps": 158,
+          "unique_attempted_training": 738,
+          "unique_updated": 263,
+          "unique_touched_including_probe": 738
+        },
+        "S_DS": {
+          "active_groups": 263,
+          "four_active_group_equivalents": 65,
+          "optimizer_steps": 65,
+          "unique_attempted_training": 738,
+          "unique_updated": 263,
+          "unique_touched_including_probe": 738
+        },
+        "S_Frontier": {
+          "active_groups": 371,
+          "four_active_group_equivalents": 92,
+          "optimizer_steps": 92,
+          "unique_attempted_training": 410,
+          "unique_updated": 146,
+          "unique_touched_including_probe": 410
+        },
+        "F_static": {
+          "active_groups": 415,
+          "four_active_group_equivalents": 103,
+          "optimizer_steps": 103,
+          "unique_attempted_training": 56,
+          "unique_updated": 56,
+          "unique_touched_including_probe": 256
+        }
+      }
+    },
+    "73": {
+      "fresh": {
+        "groups": 60,
+        "mixed": 0.38333333333333336,
+        "cost": 2718.8333333333335
+      },
+      "mixed_rate_and_cost_by_visit": [
+        {
+          "groups": 60,
+          "mixed": 0.7666666666666667,
+          "cost": 2497.9
+        },
+        {
+          "groups": 56,
+          "mixed": 0.8035714285714286,
+          "cost": 2568.1071428571427
+        },
+        {
+          "groups": 56,
+          "mixed": 0.8571428571428571,
+          "cost": 2632.1964285714284
+        }
+      ],
+      "probe_tokens": 405043,
+      "estimated_second_visit_mastery": 0.004317737016521516,
+      "predictions": {
+        "S_R": {
+          "active_groups": 282,
+          "four_active_group_equivalents": 70,
+          "optimizer_steps": 172,
+          "unique_attempted_training": 736,
+          "unique_updated": 282,
+          "unique_touched_including_probe": 736
+        },
+        "S_DS": {
+          "active_groups": 282,
+          "four_active_group_equivalents": 70,
+          "optimizer_steps": 70,
+          "unique_attempted_training": 736,
+          "unique_updated": 282,
+          "unique_touched_including_probe": 736
+        },
+        "S_Frontier": {
+          "active_groups": 433,
+          "four_active_group_equivalents": 108,
+          "optimizer_steps": 108,
+          "unique_attempted_training": 425,
+          "unique_updated": 163,
+          "unique_touched_including_probe": 425
+        },
+        "F_static": {
+          "active_groups": 419,
+          "four_active_group_equivalents": 104,
+          "optimizer_steps": 104,
+          "unique_attempted_training": 61,
+          "unique_updated": 61,
+          "unique_touched_including_probe": 256
+        }
+      }
+    }
+  },
+  "sensitivity": {
+    "lengths": {
+      "correct": 258.9622641509434,
+      "wrong": 379.6394917946003,
+      "zero_of_four": 392.6015228426396
+    },
+    "counts": {
+      "0": 394,
+      "1": 84,
+      "2": 28,
+      "3": 5,
+      "4": 1
+    },
+    "table": [
+      {
+        "pi0": 0.2,
+        "g1": 2,
+        "effective_gain": -0.05634532377996615,
+        "std_weighted_gain": -0.014999357958254467,
+        "variance_weighted_gain": 0.026673999052723607,
+        "missed_active_fraction": 0.6261166802089163,
+        "physical_cost_saved_fraction": 0.6037922248329912
+      },
+      {
+        "pi0": 0.2,
+        "g1": 3,
+        "effective_gain": 0.005495665290399465,
+        "std_weighted_gain": 0.049551176759387916,
+        "variance_weighted_gain": 0.09395553450652949,
+        "missed_active_fraction": 0.4391750203133744,
+        "physical_cost_saved_fraction": 0.442240281041239
+      },
+      {
+        "pi0": 0.2,
+        "g1": 4,
+        "effective_gain": 0.014042099410473075,
+        "std_weighted_gain": 0.04993215936626605,
+        "variance_weighted_gain": 0.08608981104847024,
+        "missed_active_fraction": 0.3100504516139435,
+        "physical_cost_saved_fraction": 0.31960463102353653
+      },
+      {
+        "pi0": 0.25,
+        "g1": 2,
+        "effective_gain": -0.03119265252981185,
+        "std_weighted_gain": 0.011195736440893889,
+        "variance_weighted_gain": 0.05309974009370855,
+        "missed_active_fraction": 0.622919101510589,
+        "physical_cost_saved_fraction": 0.6107782424709425
+      },
+      {
+        "pi0": 0.25,
+        "g1": 3,
+        "effective_gain": 0.03022464263364122,
+        "std_weighted_gain": 0.07530023273232689,
+        "variance_weighted_gain": 0.11986073002920383,
+        "missed_active_fraction": 0.4343786522658837,
+        "physical_cost_saved_fraction": 0.45097280308867815
+      },
+      {
+        "pi0": 0.25,
+        "g1": 4,
+        "effective_gain": 0.03458065191151993,
+        "std_weighted_gain": 0.07120430058896532,
+        "variance_weighted_gain": 0.10739206494125053,
+        "missed_active_fraction": 0.3052792579286724,
+        "physical_cost_saved_fraction": 0.3285001601491946
+      },
+      {
+        "pi0": 0.3,
+        "g1": 2,
+        "effective_gain": -0.004141406537516379,
+        "std_weighted_gain": 0.039159067742184916,
+        "variance_weighted_gain": 0.08107021042723561,
+        "missed_active_fraction": 0.6193472537009512,
+        "physical_cost_saved_fraction": 0.6177642601088937
+      },
+      {
+        "pi0": 0.3,
+        "g1": 3,
+        "effective_gain": 0.05679205443292723,
+        "std_weighted_gain": 0.1027419487978134,
+        "variance_weighted_gain": 0.14721750272939182,
+        "missed_active_fraction": 0.42902088055142684,
+        "physical_cost_saved_fraction": 0.45970532513611717
+      },
+      {
+        "pi0": 0.3,
+        "g1": 4,
+        "effective_gain": 0.05651349001516781,
+        "std_weighted_gain": 0.09374528486537259,
+        "variance_weighted_gain": 0.12976425900205935,
+        "missed_active_fraction": 0.29994960717667996,
+        "physical_cost_saved_fraction": 0.33739568927485264
+      },
+      {
+        "pi0": 0.35,
+        "g1": 2,
+        "effective_gain": 0.025100449398649305,
+        "std_weighted_gain": 0.06911088595010595,
+        "variance_weighted_gain": 0.11073684358134361,
+        "missed_active_fraction": 0.6153313410815726,
+        "physical_cost_saved_fraction": 0.6247502777468451
+      },
+      {
+        "pi0": 0.35,
+        "g1": 3,
+        "effective_gain": 0.0854854607696065,
+        "std_weighted_gain": 0.13208839517155102,
+        "variance_weighted_gain": 0.17616638950452246,
+        "missed_active_fraction": 0.4229970116223587,
+        "physical_cost_saved_fraction": 0.4684378471835564
+      },
+      {
+        "pi0": 0.35,
+        "g1": 4,
+        "effective_gain": 0.08005684574776906,
+        "std_weighted_gain": 0.11771094971381135,
+        "variance_weighted_gain": 0.1533058577569646,
+        "missed_active_fraction": 0.2939573553080381,
+        "physical_cost_saved_fraction": 0.3462912184005106
+      },
+      {
+        "pi0": 0.4,
+        "g1": 2,
+        "effective_gain": 0.056897359031397476,
+        "std_weighted_gain": 0.1013136899404794,
+        "variance_weighted_gain": 0.14227272240688538,
+        "missed_active_fraction": 0.6107830631650727,
+        "physical_cost_saved_fraction": 0.6317362953847965
+      },
+      {
+        "pi0": 0.4,
+        "g1": 3,
+        "effective_gain": 0.11666472382919646,
+        "std_weighted_gain": 0.16359279065069976,
+        "variance_weighted_gain": 0.20686804939420433,
+        "missed_active_fraction": 0.416174594747609,
+        "physical_cost_saved_fraction": 0.47717036923099554
+      },
+      {
+        "pi0": 0.4,
+        "g1": 4,
+        "effective_gain": 0.10548170418123437,
+        "std_weighted_gain": 0.1432874887563802,
+        "variance_weighted_gain": 0.17813046740792493,
+        "missed_active_fraction": 0.2871707467765843,
+        "physical_cost_saved_fraction": 0.3551867475261685
+      },
+      {
+        "pi0": 0.45,
+        "g1": 2,
+        "effective_gain": 0.09171135542885822,
+        "std_weighted_gain": 0.1360833888631583,
+        "variance_weighted_gain": 0.17587673137838689,
+        "missed_active_fraction": 0.6055890466638612,
+        "physical_cost_saved_fraction": 0.6387223130227477
+      },
+      {
+        "pi0": 0.45,
+        "g1": 3,
+        "effective_gain": 0.15078731229478115,
+        "std_weighted_gain": 0.19756045690208746,
+        "variance_weighted_gain": 0.23950714313247534,
+        "missed_active_fraction": 0.40838356999579184,
+        "physical_cost_saved_fraction": 0.48590289127843467
+      },
+      {
+        "pi0": 0.45,
+        "g1": 4,
+        "effective_gain": 0.13313304427725114,
+        "std_weighted_gain": 0.17069957246616108,
+        "variance_weighted_gain": 0.20436856971698303,
+        "missed_active_fraction": 0.2794206142326253,
+        "physical_cost_saved_fraction": 0.3640822766518266
+      },
+      {
+        "pi0": 0.5,
+        "g1": 2,
+        "effective_gain": 0.13013872014693506,
+        "std_weighted_gain": 0.17380427355755157,
+        "variance_weighted_gain": 0.21177872196212122,
+        "missed_active_fraction": 0.5996012662541614,
+        "physical_cost_saved_fraction": 0.645708330660699
+      },
+      {
+        "pi0": 0.5,
+        "g1": 3,
+        "effective_gain": 0.18844516702560554,
+        "std_weighted_gain": 0.23436352641921943,
+        "variance_weighted_gain": 0.27429716365536905,
+        "missed_active_fraction": 0.39940189938124215,
+        "physical_cost_saved_fraction": 0.4946354133258739
+      },
+      {
+        "pi0": 0.5,
+        "g1": 4,
+        "effective_gain": 0.16345788336694334,
+        "std_weighted_gain": 0.20022125864158014,
+        "variance_weighted_gain": 0.23217092835296738,
+        "missed_active_fraction": 0.27048608508577565,
+        "physical_cost_saved_fraction": 0.3729778057774845
+      },
+      {
+        "pi0": 0.55,
+        "g1": 2,
+        "effective_gain": 0.17296475823348212,
+        "std_weighted_gain": 0.21494941897071373,
+        "variance_weighted_gain": 0.25024599469569897,
+        "missed_active_fraction": 0.5926227102190045,
+        "physical_cost_saved_fraction": 0.6526943482986504
+      },
+      {
+        "pi0": 0.55,
+        "g1": 3,
+        "effective_gain": 0.23041981820248525,
+        "std_weighted_gain": 0.27446100381269667,
+        "variance_weighted_gain": 0.3114865034978813,
+        "missed_active_fraction": 0.3889340653285067,
+        "physical_cost_saved_fraction": 0.5033679353733129
+      },
+      {
+        "pi0": 0.55,
+        "g1": 4,
+        "effective_gain": 0.19704722180364453,
+        "std_weighted_gain": 0.23219088268324395,
+        "variance_weighted_gain": 0.26171287036282687,
+        "missed_active_fraction": 0.2600731928230551,
+        "physical_cost_saved_fraction": 0.38187333490314257
+      },
+      {
+        "pi0": 0.6,
+        "g1": 2,
+        "effective_gain": 0.2212481139957747,
+        "std_weighted_gain": 0.26010898003716654,
+        "variance_weighted_gain": 0.2915915108481564,
+        "missed_active_fraction": 0.5843852887443427,
+        "physical_cost_saved_fraction": 0.6596803659366017
+      },
+      {
+        "pi0": 0.6,
+        "g1": 3,
+        "effective_gain": 0.2777672706717609,
+        "std_weighted_gain": 0.3184266110372367,
+        "variance_weighted_gain": 0.35136614806266486,
+        "missed_active_fraction": 0.376577933116514,
+        "physical_cost_saved_fraction": 0.5121004574207522
+      },
+      {
+        "pi0": 0.6,
+        "g1": 4,
+        "effective_gain": 0.23470066154945202,
+        "std_weighted_gain": 0.26703173614752096,
+        "variance_weighted_gain": 0.2931997185576263,
+        "missed_active_fraction": 0.2477819133798358,
+        "physical_cost_saved_fraction": 0.3907688640288005
+      },
+      {
+        "pi0": 0.65,
+        "g1": 2,
+        "effective_gain": 0.2764551111659179,
+        "std_weighted_gain": 0.31003021095917527,
+        "variance_weighted_gain": 0.33618440215282264,
+        "missed_active_fraction": 0.5745146015903186,
+        "physical_cost_saved_fraction": 0.666666383574553
+      },
+      {
+        "pi0": 0.65,
+        "g1": 3,
+        "effective_gain": 0.3319533070247149,
+        "std_weighted_gain": 0.3669881976464977,
+        "variance_weighted_gain": 0.3942795306108948,
+        "missed_active_fraction": 0.36177190238547796,
+        "physical_cost_saved_fraction": 0.5208329794681912
+      },
+      {
+        "pi0": 0.65,
+        "g1": 4,
+        "effective_gain": 0.2775294305812843,
+        "std_weighted_gain": 0.3052813471515958,
+        "variance_weighted_gain": 0.3268737548461995,
+        "missed_active_fraction": 0.23305359402894543,
+        "physical_cost_saved_fraction": 0.39966439315445845
+      },
+      {
+        "pi0": 0.7,
+        "g1": 2,
+        "effective_gain": 0.34068263121584397,
+        "std_weighted_gain": 0.3656753240565589,
+        "variance_weighted_gain": 0.38446357213977245,
+        "missed_active_fraction": 0.5624714425666077,
+        "physical_cost_saved_fraction": 0.6736524012125044
+      },
+      {
+        "pi0": 0.7,
+        "g1": 3,
+        "effective_gain": 0.39507803586792845,
+        "std_weighted_gain": 0.42108475515215993,
+        "variance_weighted_gain": 0.4406352972588765,
+        "missed_active_fraction": 0.34370716384991173,
+        "physical_cost_saved_fraction": 0.5295655015156304
+      },
+      {
+        "pi0": 0.7,
+        "g1": 4,
+        "effective_gain": 0.3271273945456328,
+        "std_weighted_gain": 0.3476338567663466,
+        "variance_weighted_gain": 0.3630232453519786,
+        "missed_active_fraction": 0.21508367062574463,
+        "physical_cost_saved_fraction": 0.4085599222801165
+      }
+    ]
+  },
+  "assumptions": [
+    "Use pure visit-index batches only; mixed batch totals cannot identify per-ID retention.",
+    "First-visit random costs and historic filtered revisit rates proxy the new policies.",
+    "Assume stationary lengths and ignore the final incomplete reserve/batch.",
+    "Sweep latent pi0; 0/4 is not evidence of permanent failure. Use half-count smoothing.",
+    "Signal weights are latent-p proxies. No training accuracy is predicted."
+  ]
+}
