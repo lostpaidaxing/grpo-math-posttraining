@@ -1,6 +1,5 @@
 """Clean-pool difficulty probing, information-isolated F/R arm construction, and iso-token budget ledger.
 
-Implements information-isolated arm selection and budget accounting (PROJECT_PLAN.md §3):
 1. Enforces `configs/clean_pool_manifest.json` SHA-256 hashes (11,636 clean train pool; 3,735 clean probe candidates).
 2. Charges F for 100% of generated tokens (`C_probe`) spent probing candidates up to the selection cursor
    (including all-wrong, all-correct, and unpicked items; counting real sampled EOS once, excluding pad).

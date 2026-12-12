@@ -1,4 +1,6 @@
 /.runtime/
+/docs/PROJECT_PLAN.md
+/results/research/2026-12-03-pass-*.md
 /models/
 __pycache__/
 *.pyc

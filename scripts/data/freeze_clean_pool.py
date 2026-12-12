@@ -1,6 +1,5 @@
 """Second-pass LaTeX/stem-normalized cross-split audit + 50/50 spot-check + frozen clean pool manifest.
 
-Follows PROJECT_PLAN.md §4.1:
 1. Audits the 50 highest below-0.72 pairs and 50 random pairs from Pass 2's raw-token cosine filter.
 2. Normalizes LaTeX delimiters (\\(...\\), \\[...\\], $), fraction macros, and strips DAPO integer-conversion
    suffix sentences so stem-identical rewrites (such as amc23-0025 and 4 dev duplicates found in the spot check)
