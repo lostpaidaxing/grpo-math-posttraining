@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="476" viewBox="0 0 1120 476" role="img"><title>相同预算上限下的采样与更新</title><rect width="1120" height="476" fill="white"/><g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="32" y="41" font-size="24" fill="#152f43" text-anchor="start" font-weight="700">相同预算上限下的采样与更新</text>
+<text x="32" y="91" font-size="16" fill="#4c6473" text-anchor="start" font-weight="600">种子</text>
+<text x="110" y="91" font-size="16" fill="#4c6473" text-anchor="start" font-weight="600">采样策略</text>
+<text x="270" y="91" font-size="16" fill="#4c6473" text-anchor="start" font-weight="600">探测 + 训练（百万 token）</text>
+<text x="603" y="91" font-size="16" fill="#4c6473" text-anchor="start" font-weight="600">有效组 / 尝试组</text>
+<text x="927" y="91" font-size="16" fill="#4c6473" text-anchor="start" font-weight="600">更新步数</text>
+<text x="1021" y="91" font-size="16" fill="#4c6473" text-anchor="start" font-weight="600">更新题数</text>
+<line x1="32" y1="107" x2="1088" y2="107" stroke="#d7e1e7" stroke-width="1"/>
+<text x="32" y="140" font-size="18" fill="#152f43" text-anchor="start" font-weight="700">42</text>
+<text x="110" y="140" font-size="17" fill="#426395" text-anchor="start" font-weight="600">单遍动态</text>
+<line x1="270" y1="134" x2="270.0" y2="134" stroke="#c38736" stroke-width="14"/>
+<line x1="270.0" y1="134" x2="505.153704" y2="134" stroke="#69849a" stroke-width="14"/>
+<text x="568" y="140" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">1.993</text>
+<line x1="603" y1="134" x2="730.84" y2="134" stroke="#d9e3e9" stroke-width="14"/>
+<line x1="603" y1="134" x2="655.405" y2="134" stroke="#426395" stroke-width="14"/>
+<text x="887" y="140" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">223 / 544</text>
+<text x="965" y="140" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">55</text>
+<text x="1055" y="140" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">220</text>
+<text x="110" y="186" font-size="17" fill="#007967" text-anchor="start" font-weight="600">在线复用</text>
+<line x1="270" y1="180" x2="270.0" y2="180" stroke="#c38736" stroke-width="14"/>
+<line x1="270.0" y1="180" x2="505.499916" y2="180" stroke="#69849a" stroke-width="14"/>
+<text x="568" y="186" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">1.996</text>
+<line x1="603" y1="180" x2="783.245" y2="180" stroke="#d9e3e9" stroke-width="14"/>
+<line x1="603" y1="180" x2="708.515" y2="180" stroke="#007967" stroke-width="14"/>
+<text x="887" y="186" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">449 / 767</text>
+<text x="965" y="186" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">112</text>
+<text x="1055" y="186" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">175</text>
+<text x="110" y="232" font-size="17" fill="#b24e19" text-anchor="start" font-weight="600">静态筛题</text>
+<line x1="270" y1="226" x2="311.12182" y2="226" stroke="#c38736" stroke-width="14"/>
+<line x1="311.12182" y1="226" x2="505.175298" y2="226" stroke="#69849a" stroke-width="14"/>
+<text x="568" y="232" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">1.993</text>
+<line x1="603" y1="226" x2="771.495" y2="226" stroke="#d9e3e9" stroke-width="14"/>
+<line x1="603" y1="226" x2="728.725" y2="226" stroke="#b24e19" stroke-width="14"/>
+<text x="887" y="232" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">535 / 717</text>
+<text x="965" y="232" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">133</text>
+<text x="1055" y="232" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">46</text>
+<line x1="32" y1="258" x2="1088" y2="258" stroke="#d7e1e7" stroke-width="1"/>
+<text x="32" y="291" font-size="18" fill="#152f43" text-anchor="start" font-weight="700">73</text>
+<text x="110" y="291" font-size="17" fill="#426395" text-anchor="start" font-weight="600">单遍动态</text>
+<line x1="270" y1="285" x2="270.0" y2="285" stroke="#c38736" stroke-width="14"/>
+<line x1="270.0" y1="285" x2="505.272058" y2="285" stroke="#69849a" stroke-width="14"/>
+<text x="568" y="291" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">1.994</text>
+<line x1="603" y1="285" x2="748.7" y2="285" stroke="#d9e3e9" stroke-width="14"/>
+<line x1="603" y1="285" x2="663.865" y2="285" stroke="#426395" stroke-width="14"/>
+<text x="887" y="291" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">259 / 620</text>
+<text x="965" y="291" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">64</text>
+<text x="1055" y="291" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">256</text>
+<text x="110" y="337" font-size="17" fill="#007967" text-anchor="start" font-weight="600">在线复用</text>
+<line x1="270" y1="331" x2="270.0" y2="331" stroke="#c38736" stroke-width="14"/>
+<line x1="270.0" y1="331" x2="505.041958" y2="331" stroke="#69849a" stroke-width="14"/>
+<text x="568" y="337" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">1.992</text>
+<line x1="603" y1="331" x2="757.16" y2="331" stroke="#d9e3e9" stroke-width="14"/>
+<line x1="603" y1="331" x2="695.12" y2="331" stroke="#007967" stroke-width="14"/>
+<text x="887" y="337" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">392 / 656</text>
+<text x="965" y="337" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">98</text>
+<text x="1055" y="337" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">150</text>
+<text x="110" y="383" font-size="17" fill="#b24e19" text-anchor="start" font-weight="600">静态筛题</text>
+<line x1="270" y1="377" x2="318.420946" y2="377" stroke="#c38736" stroke-width="14"/>
+<line x1="318.420946" y1="377" x2="505.186626" y2="377" stroke="#69849a" stroke-width="14"/>
+<text x="568" y="383" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">1.993</text>
+<line x1="603" y1="377" x2="709.22" y2="377" stroke="#d9e3e9" stroke-width="14"/>
+<line x1="603" y1="377" x2="687.365" y2="377" stroke="#b24e19" stroke-width="14"/>
+<text x="887" y="383" font-size="16" fill="#152f43" text-anchor="end" font-weight="400">359 / 452</text>
+<text x="965" y="383" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">89</text>
+<text x="1055" y="383" font-size="18" fill="#152f43" text-anchor="middle" font-weight="600">57</text>
+<line x1="32" y1="405" x2="1088" y2="405" stroke="#d7e1e7" stroke-width="1"/>
+<text x="32" y="445" font-size="16" fill="#4c6473" text-anchor="start" font-weight="400">左图金色为探测，蓝灰色为训练。右图浅灰为全对或全错的组。更新题数按题目 ID 去重，尾批不足 4 个有效组时不更新。</text>
+</g></svg>

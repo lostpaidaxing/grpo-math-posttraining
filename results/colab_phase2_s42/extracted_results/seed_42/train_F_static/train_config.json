@@ -1,0 +1,78 @@
+{
+  "arm_label": "F_static",
+  "data_path": "/content/grpo_work/formal_run/seed_42/arms/F_mixed_arm.jsonl",
+  "data_sha256": "446daea094a9c132224ff8c912cf2f4023845baa8c2375492410d4d761e1787d",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "base_model_fingerprint": {
+    "path": "/content/grpo_work/models/Qwen/Qwen3-4B-Base",
+    "repo_key": "Qwen/Qwen3-4B-Base",
+    "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+    "architecture": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "vocab_size": 151936
+    }
+  },
+  "strict_parity_threshold": 0.35,
+  "train_budget_tokens": 1651510,
+  "initial_cost_offset": 348490,
+  "extra_milestone_tokens": 0,
+  "rollout_backend": "vllm",
+  "precision": "bf16",
+  "train_mode": "lora",
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_targets": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "loss_type": "grpo",
+  "batch_prompts": 4,
+  "g": 8,
+  "cap": 1024,
+  "temperature": 0.8,
+  "top_k": 0,
+  "clip_eps": 0.2,
+  "inner_epochs": 1,
+  "lr": 1e-05,
+  "seed": 42,
+  "min_nonzero_updates": 1,
+  "trainable_parameters": 66060288,
+  "gpu_uuid": "GPU-3c720f35-531d-3ea5-8ef3-cd82d2d5cd7f",
+  "learner_gpu": {
+    "pid": 73677,
+    "device": "cuda:0",
+    "device_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_uuid": "GPU-3c720f35-531d-3ea5-8ef3-cd82d2d5cd7f",
+    "total_memory_mib": 81152.75,
+    "cuda_visible_devices": null,
+    "resolved_visible_device": "0"
+  },
+  "vllm_worker_gpu": {
+    "status": "ready",
+    "pid": 73782,
+    "cuda_visible_devices": "0",
+    "gpu_uuid": "GPU-3c720f35-531d-3ea5-8ef3-cd82d2d5cd7f",
+    "device_name": "NVIDIA A100-SXM4-80GB",
+    "total_memory_mib": 81152.75,
+    "logprobs_mode": "processed_logprobs",
+    "logprobs_mode_target": "engine"
+  },
+  "allocation": {
+    "mode": "cyclic",
+    "target": 4,
+    "visits": 3,
+    "clean": false,
+    "total_milestones": [
+      1000000,
+      1500000
+    ]
+  },
+  "vllm_gpu_uuid": "GPU-3c720f35-531d-3ea5-8ef3-cd82d2d5cd7f"
+}

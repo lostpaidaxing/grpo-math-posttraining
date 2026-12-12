@@ -1,0 +1,32 @@
+{
+  "arm_label": "F_static",
+  "loss_type": "grpo",
+  "batches_attempted": 90,
+  "attempted_groups_total": 452,
+  "active_groups_total": 359,
+  "discarded_zero_groups": 77,
+  "discarded_all_correct_groups": 16,
+  "frontier_enqueued_total": 0,
+  "frontier_retired_mastered": 0,
+  "frontier_retired_max_visits": 0,
+  "unique_prompts_attempted": 58,
+  "unique_prompts_updated": 57,
+  "nonzero_updates": 89,
+  "min_nonzero_updates_required": 1,
+  "meets_min_nonzero_updates": true,
+  "zero_variance_batches_skipped": 1,
+  "spent_train_tokens": 1582760,
+  "spent_prefix_tokens": 1547679,
+  "train_budget_tokens": 1589653,
+  "unspent_train_tokens": 6893,
+  "unspent_fraction": 0.004336166446387985,
+  "total_accounted_tokens": 1993107,
+  "saved_milestones": [
+    "pct_50",
+    "pct_75",
+    "tok_1000k",
+    "tok_1500k"
+  ],
+  "gpu_uuid": "GPU-5e33a64b-5bde-1bb9-329c-2c851c102dc3",
+  "vllm_gpu_uuid": "GPU-5e33a64b-5bde-1bb9-329c-2c851c102dc3"
+}

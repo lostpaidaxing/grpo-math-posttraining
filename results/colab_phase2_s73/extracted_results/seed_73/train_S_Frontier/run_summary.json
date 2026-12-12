@@ -1,0 +1,32 @@
+{
+  "arm_label": "S_Frontier",
+  "loss_type": "grpo",
+  "batches_attempted": 99,
+  "attempted_groups_total": 656,
+  "active_groups_total": 392,
+  "discarded_zero_groups": 258,
+  "discarded_all_correct_groups": 6,
+  "frontier_enqueued_total": 298,
+  "frontier_retired_mastered": 1,
+  "frontier_retired_max_visits": 146,
+  "unique_prompts_attempted": 361,
+  "unique_prompts_updated": 150,
+  "nonzero_updates": 98,
+  "min_nonzero_updates_required": 1,
+  "meets_min_nonzero_updates": true,
+  "zero_variance_batches_skipped": 1,
+  "spent_train_tokens": 1991881,
+  "spent_prefix_tokens": 1959646,
+  "train_budget_tokens": 2000000,
+  "unspent_train_tokens": 8119,
+  "unspent_fraction": 0.0040595,
+  "total_accounted_tokens": 1991881,
+  "saved_milestones": [
+    "pct_50",
+    "pct_75",
+    "tok_1000k",
+    "tok_1500k"
+  ],
+  "gpu_uuid": "GPU-5e33a64b-5bde-1bb9-329c-2c851c102dc3",
+  "vllm_gpu_uuid": "GPU-5e33a64b-5bde-1bb9-329c-2c851c102dc3"
+}

@@ -1,0 +1,10 @@
+{
+  "milestone": "tok_1000k",
+  "target_train_tokens": 1000000,
+  "actual_train_tokens": 1003551,
+  "target_total_tokens": 1000000,
+  "total_accounted_tokens": 1003551,
+  "batch_idx": 62,
+  "update_step": 62,
+  "selection_rule": "first_rollout_batch_crossing"
+}

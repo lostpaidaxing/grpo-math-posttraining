@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="490" viewBox="0 0 1120 490" role="img"><title>MATH-500   /   总生成预算与严格正确率</title><rect width="1120" height="490" fill="white"/><g font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="32" y="41" font-size="24" fill="#152f43" text-anchor="start" font-weight="700">MATH-500   /   总生成预算与严格正确率</text>
+<line x1="556" y1="34" x2="591" y2="34" stroke="#426395" stroke-width="3"/>
+<circle cx="573" cy="34" r="5" fill="#426395"/>
+<text x="602" y="40" font-size="16" fill="#152f43" text-anchor="start" font-weight="400">单遍动态 · K=1</text>
+<line x1="750" y1="34" x2="785" y2="34" stroke="#007967" stroke-width="3"/>
+<rect x="762" y="29" width="10" height="10" fill="#007967"/>
+<text x="796" y="40" font-size="16" fill="#152f43" text-anchor="start" font-weight="400">在线复用 · K=3</text>
+<line x1="944" y1="34" x2="979" y2="34" stroke="#b24e19" stroke-width="3"/>
+<path d="M961 27l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<text x="990" y="40" font-size="16" fill="#152f43" text-anchor="start" font-weight="400">静态筛题</text>
+<text x="83" y="92" font-size="19" fill="#152f43" text-anchor="start" font-weight="700">Seed 42</text>
+<line x1="83" y1="380.2" x2="431" y2="380.2" stroke="#d7e1e7" stroke-width="1"/>
+<text x="70" y="385.2" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">50%</text>
+<line x1="83" y1="330.7" x2="431" y2="330.7" stroke="#d7e1e7" stroke-width="1"/>
+<text x="70" y="335.7" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">55%</text>
+<line x1="83" y1="281.2" x2="431" y2="281.2" stroke="#d7e1e7" stroke-width="1"/>
+<text x="70" y="286.2" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">60%</text>
+<line x1="83" y1="231.7" x2="431" y2="231.7" stroke="#d7e1e7" stroke-width="1"/>
+<text x="70" y="236.7" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">65%</text>
+<line x1="83" y1="182.2" x2="431" y2="182.2" stroke="#d7e1e7" stroke-width="1"/>
+<text x="70" y="187.2" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">70%</text>
+<line x1="83" y1="132.7" x2="431" y2="132.7" stroke="#d7e1e7" stroke-width="1"/>
+<text x="70" y="137.7" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">75%</text>
+<text x="83.0" y="425" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">1.0M</text>
+<text x="254.0" y="425" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">1.5M</text>
+<text x="425.0" y="425" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">2.0M</text>
+<line x1="84.88" y1="328.72" x2="254.18" y2="302.98" stroke="#426395" stroke-width="3"/>
+<line x1="254.18" y1="302.98" x2="422.55" y2="289.12" stroke="#426395" stroke-width="3"/>
+<circle cx="84.88" cy="328.72" r="5" fill="#426395"/>
+<circle cx="254.18" cy="302.98" r="5" fill="#426395"/>
+<circle cx="422.55" cy="289.12" r="5" fill="#426395"/>
+<text x="439" y="295.12" font-size="18" fill="#426395" text-anchor="start" font-weight="700">59.2%</text>
+<line x1="84.21" y1="312.88" x2="256.17" y2="269.32" stroke="#007967" stroke-width="3"/>
+<line x1="256.17" y1="269.32" x2="423.55" y2="221.8" stroke="#007967" stroke-width="3"/>
+<rect x="79.21" y="307.88" width="10" height="10" fill="#007967"/>
+<rect x="251.17000000000002" y="264.32" width="10" height="10" fill="#007967"/>
+<rect x="418.55" y="216.8" width="10" height="10" fill="#007967"/>
+<text x="439" y="233.8" font-size="18" fill="#007967" text-anchor="start" font-weight="700">66.0%</text>
+<line x1="85.15" y1="326.74" x2="254.48" y2="253.48" stroke="#b24e19" stroke-width="3"/>
+<line x1="254.48" y1="253.48" x2="422.61" y2="196.06" stroke="#b24e19" stroke-width="3"/>
+<path d="M85.15 319.74l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<path d="M254.48 246.48l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<path d="M422.61 189.06l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<text x="439" y="192.06" font-size="18" fill="#b24e19" text-anchor="start" font-weight="700">68.6%</text>
+<text x="621" y="92" font-size="19" fill="#152f43" text-anchor="start" font-weight="700">Seed 73</text>
+<line x1="621" y1="380.2" x2="969" y2="380.2" stroke="#d7e1e7" stroke-width="1"/>
+<text x="608" y="385.2" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">50%</text>
+<line x1="621" y1="330.7" x2="969" y2="330.7" stroke="#d7e1e7" stroke-width="1"/>
+<text x="608" y="335.7" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">55%</text>
+<line x1="621" y1="281.2" x2="969" y2="281.2" stroke="#d7e1e7" stroke-width="1"/>
+<text x="608" y="286.2" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">60%</text>
+<line x1="621" y1="231.7" x2="969" y2="231.7" stroke="#d7e1e7" stroke-width="1"/>
+<text x="608" y="236.7" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">65%</text>
+<line x1="621" y1="182.2" x2="969" y2="182.2" stroke="#d7e1e7" stroke-width="1"/>
+<text x="608" y="187.2" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">70%</text>
+<line x1="621" y1="132.7" x2="969" y2="132.7" stroke="#d7e1e7" stroke-width="1"/>
+<text x="608" y="137.7" font-size="15" fill="#4c6473" text-anchor="end" font-weight="400">75%</text>
+<text x="621.0" y="425" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">1.0M</text>
+<text x="792.0" y="425" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">1.5M</text>
+<text x="963.0" y="425" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">2.0M</text>
+<line x1="625.8" y1="366.34" x2="796.78" y2="342.58" stroke="#426395" stroke-width="3"/>
+<line x1="796.78" y1="342.58" x2="960.89" y2="261.4" stroke="#426395" stroke-width="3"/>
+<circle cx="625.8" cy="366.34" r="5" fill="#426395"/>
+<circle cx="796.78" cy="342.58" r="5" fill="#426395"/>
+<circle cx="960.89" cy="261.4" r="5" fill="#426395"/>
+<text x="977" y="267.4" font-size="18" fill="#426395" text-anchor="start" font-weight="700">62.0%</text>
+<line x1="623.07" y1="332.68" x2="792.91" y2="219.82" stroke="#007967" stroke-width="3"/>
+<line x1="792.91" y1="219.82" x2="960.22" y2="156.46" stroke="#007967" stroke-width="3"/>
+<rect x="618.07" y="327.68" width="10" height="10" fill="#007967"/>
+<rect x="787.91" y="214.82" width="10" height="10" fill="#007967"/>
+<rect x="955.22" y="151.46" width="10" height="10" fill="#007967"/>
+<text x="977" y="168.46" font-size="18" fill="#007967" text-anchor="start" font-weight="700">72.6%</text>
+<line x1="621.88" y1="320.8" x2="793.47" y2="198.04" stroke="#b24e19" stroke-width="3"/>
+<line x1="793.47" y1="198.04" x2="960.64" y2="146.56" stroke="#b24e19" stroke-width="3"/>
+<path d="M621.88 313.8l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<path d="M793.47 191.04l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<path d="M960.64 139.56l7 7 -7 7 -7 -7Z" fill="#b24e19"/>
+<text x="977" y="142.56" font-size="18" fill="#b24e19" text-anchor="start" font-weight="700">73.6%</text>
+<text x="560" y="467" font-size="16" fill="#4c6473" text-anchor="middle" font-weight="400">横轴按实际生成 token 计费，包含探测、补采和未进入更新的组。各点为同一训练轨迹的检查点。</text>
+</g></svg>

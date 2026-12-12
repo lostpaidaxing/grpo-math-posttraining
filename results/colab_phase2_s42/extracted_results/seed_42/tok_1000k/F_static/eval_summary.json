@@ -1,0 +1,54 @@
+{
+  "label": "F_static",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/seed_42/train_F_static/checkpoint-tok_1000k",
+    "kind": "peft_dir"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "math500": {
+      "questions": 500,
+      "strict_correct": 277,
+      "strict_accuracy": 0.554,
+      "loose_correct": 292,
+      "loose_accuracy": 0.584,
+      "parsed_count": 425,
+      "parse_rate": 0.85,
+      "truncated_count": 31,
+      "truncation_rate": 0.062,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "boxed_line": 358,
+        "eos": 70,
+        "new_problem": 41,
+        "cap": 31
+      },
+      "statuses": {
+        "verified": 424,
+        "new_problem": 41,
+        "missing_final_answer": 29,
+        "box_not_final": 5,
+        "pred_parse_failed": 1
+      },
+      "generated_tokens": 120656,
+      "physical_tokens": 121372,
+      "mean_tokens": 241.312,
+      "mean_physical_tokens": 242.744,
+      "wall_seconds": 32.68,
+      "by_topic_strict_accuracy": {
+        "Algebra": 0.7258,
+        "Counting & Probability": 0.5263,
+        "Geometry": 0.4634,
+        "Intermediate Algebra": 0.3196,
+        "Number Theory": 0.6452,
+        "Prealgebra": 0.7073,
+        "Precalculus": 0.3393
+      }
+    }
+  }
+}

@@ -19,7 +19,7 @@ writer.lock
 !/data/processed/rl/dapo_smoke.jsonl
 
 # Ignore local scratch/debug runs, watchdog daemon logs, and duplicate tarballs;
-# keep data-processing manifests, chronological research audits, and all 4 formal runs.
+# Keep processing records and published experiments.
 /results/*
 !/results/README.md
 !/results/dapo_processing.json
@@ -43,6 +43,17 @@ writer.lock
 !/results/colab_qwen3_4b_test1_s73/
 /results/colab_qwen3_4b_test1_s73/*
 !/results/colab_qwen3_4b_test1_s73/extracted_results/
+
+# Phase 2: sampled answers are embedded in the per-question JSONL files.
+!/results/colab_phase2_s42/
+!/results/colab_phase2_s73/
+/results/colab_phase2_s*/*
+!/results/colab_phase2_s*/extracted_results/
+/results/colab_phase2_s*/extracted_results/**
+!/results/colab_phase2_s*/extracted_results/**/
+!/results/colab_phase2_s*/extracted_results/**/*.json
+!/results/colab_phase2_s*/extracted_results/**/*.jsonl
+/results/colab_phase2_s*/extracted_results/**/*.draws.jsonl
 *.tar.gz
 *.safetensors
 *.pt

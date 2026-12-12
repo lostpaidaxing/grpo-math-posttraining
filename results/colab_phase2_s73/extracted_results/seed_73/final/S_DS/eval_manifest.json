@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "label": "S_DS",
+  "backend": "vllm",
+  "precision": "bf16",
+  "base_model": {
+    "path": "/content/grpo_work/models/Qwen/Qwen3-4B-Base",
+    "repo_key": "Qwen/Qwen3-4B-Base",
+    "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+    "architecture": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "vocab_size": 151936
+    }
+  },
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/seed_73/train_S_DS/checkpoint-final",
+    "kind": "peft_dir"
+  },
+  "decoding": "greedy",
+  "cap": 1024,
+  "max_context": 4096,
+  "batch_size": null,
+  "benchmarks": {
+    "math500": {
+      "data_sha256": "79d90897140fb2ae8067dcc7f129cc56a48bee2cf654b21cb061d019846d5807",
+      "mode": "boxed",
+      "template_sha256": "9c613bdf75a085a03477bd410285eafebf26b3ad7e88c83fb3261e9cf226830b"
+    },
+    "aime24": {
+      "data_sha256": "421acb96d5a4a40217b4dde7fb435f4e68875fcbe2fcb0868dd5a21aaf4b00e4",
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "aime25": {
+      "data_sha256": "c644f7e43e66f98c1b00c542b87f9c587485991110223fba4481576d35670851",
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "amc23": {
+      "data_sha256": "27582ae17dd75157e6b94d9f63654389dee4fb2289e522a88729555a08c63624",
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "gsm8k": {
+      "data_sha256": "c3018d73f6bed2f1de5ade7f4a66811360828fcbfefde1b0fbbf4a6b2939a937",
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    },
+    "dapo_dev": {
+      "data_sha256": "a1f840757d70145f15199b35562d2b7e8a693ef4315a484d48cf1a6d3c24ccf2",
+      "mode": "integer",
+      "template_sha256": "68f4a43a08bc8f7c5d6d02dd87f5e1f1c4a8a2c558112b05c919bd1e85ede5b7"
+    }
+  }
+}

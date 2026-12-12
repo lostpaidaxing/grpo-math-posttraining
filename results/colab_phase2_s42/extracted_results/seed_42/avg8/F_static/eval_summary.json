@@ -1,0 +1,23 @@
+{
+  "label": "F_static",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/seed_42/train_F_static/checkpoint-final",
+    "kind": "peft_dir"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "math500": {
+      "questions": 500,
+      "num_samples": 8,
+      "mean_strict_acc": 0.67775,
+      "mean_loose_acc": 0.68925,
+      "pass_at_k": 0.884,
+      "infra_failure_count": 1,
+      "physical_tokens": 1206223
+    }
+  }
+}

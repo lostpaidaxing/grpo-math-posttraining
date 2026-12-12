@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "label": "S_DS",
+  "backend": "vllm",
+  "precision": "bf16",
+  "base_model": {
+    "path": "/content/grpo_work/models/Qwen/Qwen3-4B-Base",
+    "repo_key": "Qwen/Qwen3-4B-Base",
+    "revision": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+    "architecture": {
+      "model_type": "qwen3",
+      "num_hidden_layers": 36,
+      "hidden_size": 2560,
+      "vocab_size": 151936
+    }
+  },
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/seed_73/train_S_DS/checkpoint-tok_1000k",
+    "kind": "peft_dir"
+  },
+  "decoding": "greedy",
+  "cap": 1024,
+  "max_context": 4096,
+  "batch_size": null,
+  "benchmarks": {
+    "math500": {
+      "data_sha256": "79d90897140fb2ae8067dcc7f129cc56a48bee2cf654b21cb061d019846d5807",
+      "mode": "boxed",
+      "template_sha256": "9c613bdf75a085a03477bd410285eafebf26b3ad7e88c83fb3261e9cf226830b"
+    }
+  }
+}
