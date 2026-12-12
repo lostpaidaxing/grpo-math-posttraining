@@ -549,6 +549,7 @@ def run_paired_report(
 
     for bname in benchmark_names:
         loaded = {}
+        avgk_failures: dict[str, list[str]] = {}
         for label in arm_labels:
             p = eval_root / label / f"{bname}_predictions.jsonl"
             if not p.exists():
@@ -561,7 +562,9 @@ def run_paired_report(
                 raise ValueError(f"Arm {label!r} has no predictions on {bname}")
             failures = [r["id"] for r in recs if r.get("infra_failure")]
             if failures:
-                raise ValueError(f"{bname}/{label}: infra_failure on {len(failures)} rows; regrade before pairing: {failures[:10]}")
+                if "samples" not in recs[0] or len(failures) > max(2, len(recs) // 50):
+                    raise ValueError(f"{bname}/{label}: infra_failure on {len(failures)} rows; regrade before pairing: {failures[:10]}")
+                avgk_failures[label] = failures
             loaded[label] = recs
         ref_label = arm_labels[0]
         ref_ids = [r["id"] for r in loaded[ref_label]]
@@ -582,6 +585,7 @@ def run_paired_report(
         bench_entry = {
             "questions": len(ref_ids),
             "per_arm": {label: summarize_benchmark(recs, 0.0) for label, recs in loaded.items()},
+            **({"infra_failure_questions": avgk_failures} if avgk_failures else {}),
             "paired_strict": {},
             "paired_loose": {},
         }

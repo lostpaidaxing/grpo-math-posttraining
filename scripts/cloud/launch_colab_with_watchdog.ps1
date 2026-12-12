@@ -1,6 +1,7 @@
 param(
-    [ValidateSet("CPU", "T4", "L4", "A100", "G4")]
+    [ValidateSet("CPU", "T4", "L4", "A100", "G4", "H100")]
     [string]$Gpu = "L4",
+    [switch]$HighMem,
     [string]$Session = "grpo-formal",
     [ValidateSet("smoke-cpu", "formal", "phase2")]
     [string]$Mode = "formal",
@@ -21,6 +22,7 @@ if ((Test-Path $LocalOutDir) -and (Get-ChildItem -LiteralPath $LocalOutDir -Forc
 $outWsl = $LocalOutDir.Replace("E:\", "/mnt/e/").Replace("\", "/")
 
 $gpuFlag = if ($Gpu -eq "CPU") { "" } else { "--gpu $Gpu" }
+if ($HighMem) { $gpuFlag = "$gpuFlag --high-mem" }
 $cfgFlag = if ($ColabConfigWsl) { "--config '$ColabConfigWsl'" } else { "" }
 
 $pyArgsList = @()
@@ -50,8 +52,12 @@ sed -i 's/\r$//' scripts/cloud/*.sh
 for script in scripts/cloud/*.sh; do bash -n "`$script"; done
 tar -czf .runtime/cloud_bundle/code_repo.tar.gz src configs scripts tests docs README.md requirements.txt
 
-echo "=== [1/3] Allocating Colab session '$Session' ($Gpu) ==="
-colab $cfgFlag new $gpuFlag -s '$Session'
+echo "=== [1/3] Allocating or reusing Colab session '$Session' ($Gpu) ==="
+if colab $cfgFlag sessions 2>&1 | grep -q "\[$Session\]"; then
+    echo "Reusing existing READY session '$Session'."
+else
+    colab $cfgFlag new $gpuFlag -s '$Session'
+fi
 colab $cfgFlag url -s '$Session' || true
 
 echo "=== [2/3] Uploading code_repo.tar.gz & cloud_data_bundle.tar.gz ==="
@@ -60,7 +66,8 @@ colab $cfgFlag upload -s '$Session' .runtime/cloud_bundle/cloud_data_bundle.tar.
 $uploadSharedLine
 
 echo "=== [3/3] Starting detached remote runner ($Mode) ==="
-cat << 'PY' | timeout 45 colab $cfgFlag exec -s '$Session'
+rc=0
+timeout 45 colab $cfgFlag exec -s '$Session' << 'PY' || rc=`$?
 import json, os, subprocess
 if os.path.exists("/usr/bin/nvidia-smi") or os.path.exists("/bin/nvidia-smi"):
     try:
@@ -84,6 +91,7 @@ with open("/content/launcher_boot.log", "w") as lf:
     )
 print("Started remote runner PID:", proc.pid)
 PY
+if [[ "`$rc" -ne 0 && "`$rc" -ne 124 ]]; then exit "`$rc"; fi
 
 "@
 
