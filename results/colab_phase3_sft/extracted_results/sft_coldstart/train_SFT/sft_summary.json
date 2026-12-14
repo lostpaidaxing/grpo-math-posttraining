@@ -1,0 +1,20 @@
+{
+  "supervised_target_tokens_per_epoch": 1069752,
+  "supervised_target_tokens_total": 2139504,
+  "includes_eos": true,
+  "epochs": [
+    {
+      "epoch": 1,
+      "mean_loss": 0.22527022968643673,
+      "supervised_tokens": 1069752,
+      "seconds": 589.384197935
+    },
+    {
+      "epoch": 2,
+      "mean_loss": 0.18631650088168464,
+      "supervised_tokens": 1069752,
+      "seconds": 587.7150357429999
+    }
+  ],
+  "optimizer_steps": 300
+}

@@ -3,7 +3,7 @@ param(
     [string]$Gpu = "L4",
     [switch]$HighMem,
     [string]$Session = "grpo-formal",
-    [ValidateSet("smoke-cpu", "formal", "phase2", "phase3-sft")]
+    [ValidateSet("smoke-cpu", "formal", "phase2", "phase3-sft", "phase3-rl")]
     [string]$Mode = "formal",
     [string]$VllmGpuMem = "",
     [string[]]$ExtraSuiteArgs = @(),
@@ -18,7 +18,11 @@ $ErrorActionPreference = "Stop"
 $repoDir = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 $repoWsl = $repoDir.Replace("E:\", "/mnt/e/").Replace("\", "/")
 if (-not $LocalOutDir) {
-    $folder = if ($Mode -eq "phase3-sft") { "colab_phase3_sft" } else { "colab_formal" }
+    $folder = switch ($Mode) {
+        "phase3-sft" { "colab_phase3_sft" }
+        "phase3-rl" { "colab_phase3_rl" }
+        default { "colab_formal" }
+    }
     $LocalOutDir = Join-Path $repoDir "results\$folder"
 }
 if ((Test-Path $LocalOutDir) -and (Get-ChildItem -LiteralPath $LocalOutDir -Force | Select-Object -First 1)) {
@@ -34,7 +38,7 @@ $pyArgsList = @()
 if ($Mode -eq "formal" -and -not $VllmGpuMem -and $ExtraSuiteArgs -notcontains "--model-repo") {
     $VllmGpuMem = "0.42"
 }
-if ($Mode -in @("formal", "phase2") -and $VllmGpuMem) {
+if ($Mode -in @("formal", "phase2", "phase3-rl") -and $VllmGpuMem) {
     $pyArgsList += @("--vllm-gpu-mem", $VllmGpuMem)
 }
 foreach ($a in $ExtraSuiteArgs) {
@@ -45,6 +49,9 @@ if (-not $pyArgsJson) { $pyArgsJson = "[]" }
 if ($pyArgsList.Count -eq 1) { $pyArgsJson = "[$pyArgsJson]" }
 
 $uploadSharedLine = ""
+if ($Mode -eq "phase3-rl" -and -not $SharedTarRel) {
+    $SharedTarRel = ".runtime/cloud_bundle/shared_phase3_sft.tar.gz"
+}
 if ($SharedTarRel) {
     $uploadSharedLine = "colab $cfgFlag upload -s '$Session' '$SharedTarRel' /content/shared_c0_s42arms.tar.gz"
 }
@@ -58,6 +65,7 @@ for script in scripts/cloud/*.sh; do bash -n "`$script"; done
 tar --exclude='__pycache__' -czf .runtime/cloud_bundle/code_repo.tar.gz src configs scripts tests README.md requirements.txt
 
 echo "=== [1/3] Allocating or reusing Colab session '$Session' ($Gpu) ==="
+if [[ -n '$SharedTarRel' && ! -s '$SharedTarRel' ]]; then echo "Missing shared inputs" >&2; exit 1; fi
 if colab $cfgFlag sessions 2>&1 | grep -q "\[$Session\]"; then
     echo "Reusing existing READY session '$Session'."
 else

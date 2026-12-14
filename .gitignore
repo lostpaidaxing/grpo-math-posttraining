@@ -59,6 +59,17 @@ writer.lock
 !/results/colab_phase2_s*/extracted_results/**/*.json
 !/results/colab_phase2_s*/extracted_results/**/*.jsonl
 /results/colab_phase2_s*/extracted_results/**/*.draws.jsonl
+
+# SFT training metrics, selection and predictions only.
+!/results/colab_phase3_sft/
+/results/colab_phase3_sft/*
+!/results/colab_phase3_sft/extracted_results/
+/results/colab_phase3_sft/extracted_results/**
+!/results/colab_phase3_sft/extracted_results/**/
+!/results/colab_phase3_sft/extracted_results/**/*.json
+!/results/colab_phase3_sft/extracted_results/**/*.jsonl
+/results/colab_phase3_sft/extracted_results/**/*.draws.jsonl
+/results/colab_phase3_sft/extracted_results/sft_coldstart/*/B
 *.tar.gz
 *.safetensors
 *.pt

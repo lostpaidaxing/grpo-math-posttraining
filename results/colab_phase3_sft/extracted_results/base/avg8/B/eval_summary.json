@@ -1,0 +1,20 @@
+{
+  "label": "B",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": null,
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "math500": {
+      "questions": 500,
+      "num_samples": 8,
+      "mean_strict_acc": 0.441,
+      "mean_loose_acc": 0.50375,
+      "pass_at_k": 0.766,
+      "infra_failure_count": 1,
+      "physical_tokens": 943600
+    }
+  }
+}

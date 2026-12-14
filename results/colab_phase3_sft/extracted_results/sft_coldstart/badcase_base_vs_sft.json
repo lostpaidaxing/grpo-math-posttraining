@@ -1,0 +1,3348 @@
+{
+  "decision": {
+    "dapo_dev": {
+      "arms": {
+        "B": {
+          "capped": {
+            "repetition_loop": 24,
+            "unfinished_truncation": 44
+          },
+          "counts": {
+            "continuation_drift": 33,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 3,
+            "infra_timeout": 0,
+            "repetition_loop": 25,
+            "strict_correct": 56,
+            "unfinished_truncation": 44,
+            "unparsed_eos": 12,
+            "wrong_math_reasoning": 213
+          },
+          "examples": {
+            "continuation_drift": [
+              {
+                "generated": 221,
+                "gold": "3",
+                "id": "dapo-75b0e6b1-82e3-4cad-a403-b5de6f97e3ef",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "lope form of a line, we get $y-\\frac{a}{2}=\\frac{1}{a}\\left(x+\\frac{1}{2}\\right)$. Simplifying, we get $x-ay+1=0$. The sum of the coefficients is $1-a+1=2-a$.\nAnswer: 2-a\n\nProblem:"
+              },
+              {
+                "generated": 143,
+                "gold": "14",
+                "id": "dapo-6db08edd-f15c-41c2-81f6-e5ffc2c347e8",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": " original position, we have $17 \\cdot 2\\pi r = 2\\pi (r + h)$.  Simplifying, we get $17r = r + h$, or $h = 16r$.  Therefore, $h/r = 16$, and $m + n = 16 + 1 = \\boxed{17}$.\n\nProblem:"
+              }
+            ],
+            "post_answer_continuation": [
+              {
+                "generated": 153,
+                "gold": "1",
+                "id": "dapo-0a13d57f-1307-411b-8ae3-3f67600bc481",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "with one term left over. The sum of the 25 groups of four terms is $0$, and the left-over term is $i^0=1$. Therefore, the sum of the entire expression is $0+1=\\boxed{1}$.\n\nProblem:"
+              },
+              {
+                "generated": 108,
+                "gold": "18",
+                "id": "dapo-ef8eb567-e37c-4b68-b216-e98c3f115f0c",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "{2}$, we get $n-k=2(k+1)$ and $2(n-k)=3(k+1)$. Solving these equations, we find $n=14$ and $k=4$. Therefore, the sum of all possible values of $n+k$ is $14+4=\\boxed{18}$.\n\nProblem:"
+              }
+            ],
+            "repetition_loop": [
+              {
+                "generated": 572,
+                "gold": "64",
+                "id": "dapo-d669e20f-ff1a-4fd2-a92b-dd64ad4feb0e",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "+3x^5-3x^4+3x^3+3x^2+3x+1.\n\\end{align*}\nFinally, we have\n\\begin{align*}\np(2) &= 2^6+3(2^5)-3(2^4)+3(2^3)+3(2^2)+3(2)+1 \\\\\n&= 64+96-48+24+12+6+1 \\\\\n&= 155.\n\\end{align*}\nAnswer: 155\n"
+              },
+              {
+                "generated": 1024,
+                "gold": "1024",
+                "id": "dapo-263dd033-d636-4c26-b6b8-396519113929",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " row that are in the ninja-path and are not red and are not coloured red and are not coloured red and are not coloured red and are not coloured red and are not coloured red is $0$."
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 454,
+                "gold": "4",
+                "id": "dapo-730efd40-d20b-4b38-9169-b4bda5d38b7e",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "n at $S$ walks $\\frac{8^2 + 12(8)}{4} = 40$ miles. The difference in distance walked is $40-36=4$ miles. Since the men meet $x$ miles nearer $R$ than $S$, we have $x=4$.\nAnswer: 4\n"
+              },
+              {
+                "generated": 98,
+                "gold": "72",
+                "id": "dapo-a4e76dfb-178a-4776-a0d6-a95495ce495f",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "the hexagon. The perimeter of the dodecagon is the sum of the lengths of these sides. Since there are 12 sides, and each side is 6, the perimeter is $12 \\times 6 = 72$.\nAnswer: 72\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "98",
+                "id": "dapo-d327fb1d-4fe8-4582-a5bb-f26739e939ad",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "ter of the forty-sixth square is $4 \\cdot 142 = 568$. The perimeter of the forty-seventh square is $4 \\cdot 145 = 580$. The perimeter of the forty-eighth square is $4 \\cdot 148 = 5"
+              },
+              {
+                "generated": 1024,
+                "gold": "300",
+                "id": "dapo-c50a09e5-5932-4c2b-913d-8dd99df29840",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "ber of unordered triples with the same $x$-coordinate and different $y$-coordinates is $10 \\cdot 9 = 90$. The number of unordered triples with the same $y$-coordinate and different"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 663,
+                "gold": "2017",
+                "id": "dapo-3045b874-3a99-4f29-ac2e-927f831d563e",
+                "status": "missing_final_line",
+                "stop_reason": "eos",
+                "tail_excerpt": "\\sqrt{2} = 24192 - 32256\\sqrt{2}$. Thus, $\\sqrt{1+\\frac{BC}{BD}} = \\sqrt{1+\\frac{24192 - 32256\\sqrt{2}}{24192 - 32256\\sqrt{2}}} = \\sqrt{1+1} = \\sqrt{2}$. Answer: $\\boxed{\\sqrt{2}}$"
+              },
+              {
+                "generated": 415,
+                "gold": "116",
+                "id": "dapo-7bcca28e-e6cf-4816-b70d-94e06f77a142",
+                "status": "missing_final_line",
+                "stop_reason": "eos",
+                "tail_excerpt": " \\cdot \\frac{6}{17} + \\frac{5}{18} \\cdot \\frac{7}{17} + \\frac{6}{18} \\cdot \\frac{7}{17}\\right) = \\frac{119}{18}$$\nSince $\\gcd(119, 18) = 1$, the answer is $119 + 18 = \\boxed{137}$."
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 312,
+                "gold": "13",
+                "id": "dapo-ab5fa0ca-49f6-4d31-9088-7b732a477575",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " 2^n \\cdot 7^n$. Since $7^n$ is not divisible by $2$, we need $2^6 \\mid 2^n$. This implies that $n \\geq 6$. Therefore, the smallest possible positive integer $n$ is $6$.\nAnswer: 6\n"
+              },
+              {
+                "generated": 170,
+                "gold": "255",
+                "id": "dapo-cc96e1dd-4e61-4fd6-a2b1-701521471e87",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "dot 2 \\cdot 2 \\cdot \\frac{3}{4} = 2$. By the Law of Cosines on $\\triangle AFG$, $FG^2 = 2^2 + 2^2 - 2 \\cdot 2 \\cdot 2 \\cdot \\frac{3}{4} = 2$. Therefore, $FG = \\sqrt{2}$.\nAnswer: 5\n"
+              }
+            ]
+          },
+          "gaps_with_box": 3,
+          "n": 386,
+          "stop_reasons": {
+            "answer_line": 264,
+            "cap": 68,
+            "eos": 18,
+            "new_problem": 36
+          },
+          "sub_reason": {
+            "post_answer_continuation": 3
+          },
+          "with_box": 46
+        },
+        "SFT": {
+          "capped": {
+            "repetition_loop": 4,
+            "unfinished_truncation": 24
+          },
+          "counts": {
+            "continuation_drift": 0,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 8,
+            "strict_correct": 115,
+            "unfinished_truncation": 24,
+            "unparsed_eos": 11,
+            "wrong_math_reasoning": 228
+          },
+          "examples": {
+            "repetition_loop": [
+              {
+                "generated": 771,
+                "gold": "167",
+                "id": "dapo-6af9024e-6d1b-4e27-b155-8740e87f94a5",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " **1-3-4-2**: Sum = 1 + 3 + 4 + 2 = 10\n\nNone of these paths reach 20. \n\nAfter checking all possible paths, none result in a sum of 20. Therefore, the number of paths is:\nAnswer: 0\n"
+              },
+              {
+                "generated": 879,
+                "gold": "25",
+                "id": "dapo-a9981bc0-a832-42b8-af35-b8919adeaf8e",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "t be at least 7, giving an area of \\(7 \\times 7 = 49\\).\n\nAfter considering all possible orientations and placements, the smallest possible area of the square is \\(49\\).\nAnswer: 49\n"
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 486,
+                "gold": "0",
+                "id": "dapo-6165af08-517e-4f51-9c65-f5ff0c3ed1cb",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "ies \\(\\sum_{n=0}^{100} \\omega^n\\) is:\n\\[\n\\frac{1 - \\omega^{101}}{1 - \\omega} = 0\n\\]\nsince \\(\\omega^{101} = 1\\). Therefore, the total sum of the roots is:\n\\[\n0 + 0 = 0\n\\]\nAnswer: 0\n"
+              },
+              {
+                "generated": 429,
+                "gold": "8",
+                "id": "dapo-46d79679-1fb7-4744-9724-17dd282b6767",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "s digits is 9 (true).\n     - It is prime (false).\n   - This case satisfies exactly three true statements.\n\nThus, Isabella's house number is 98, and the units digit is 8.\nAnswer: 8\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "-8",
+                "id": "dapo-c2943e38-031c-4a66-a3eb-8d899c5de5dc",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "ng \\(x = -125\\):\n\n\\[\n\\sqrt[3]{-125} + \\sqrt{-125 + 12} = -5 + 2i \\neq 0\n\\]\n\nTesting \\(x = -216\\):\n\n\\[\n\\sqrt[3]{-216} + \\sqrt{-216 + 12} = -6 + 2i \\neq 0\n\\]\n\nTesting \\(x = -343\\):\n\n"
+              },
+              {
+                "generated": 1024,
+                "gold": "33",
+                "id": "dapo-f47c35a3-b0ab-42cf-b07c-43266cf2d21e",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "o real solutions.\n20. **Check \\( n = -13 \\)**: The discriminant is negative, so no real solutions.\n21. **Check \\( n = -14 \\)**: The discriminant is negative, so no real solutions.\n"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 633,
+                "gold": "4",
+                "id": "dapo-1aba57b2-37b5-4abc-b37f-3c1daa2cf874",
+                "status": "invalid_integer",
+                "stop_reason": "eos",
+                "tail_excerpt": "emaining triangle is \\(\\frac{21}{5}\\) inches. The ratio of the bases is \\(\\frac{24}{21} = \\frac{8}{7}\\), which matches the ratio of the sides of the similar triangles.\nAnswer: 4.8\n"
+              },
+              {
+                "generated": 500,
+                "gold": "13",
+                "id": "dapo-ffa668fc-e74f-439b-bfb2-8f715de4d7f3",
+                "status": "invalid_integer",
+                "stop_reason": "eos",
+                "tail_excerpt": "} = 27\\sqrt{3}\\)\n- At \\(x = 1\\), \\(x^{2x^2+1} = 1^{2 \\cdot 1^2 + 1} = 1^3 = 1\\)\n\nThus, the integral evaluates to:\n\\[\n27\\sqrt{3} - 1\n\\]\n\nThe final answer is:\nAnswer: 27*sqrt(3) - 1\n"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 517,
+                "gold": "335",
+                "id": "dapo-49d50ca1-98fd-4fed-801b-ca3463c72657",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "ance from line \\(\\ell\\) to the point where the sphere with radius 13 is tangent to plane \\(\\mathcal{P}\\) is 0.\n   - Therefore, \\(m = 0\\) and \\(n = 1\\), so \\(m + n = 1\\).\nAnswer: 1\n"
+              },
+              {
+                "generated": 551,
+                "gold": "740",
+                "id": "dapo-b7806a60-a532-4335-9181-878b7417329e",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "B = 5\\), and \\(C = 0\\). Therefore, the value of \\(100 \\times A + 10 \\times B + C\\) is:\n\n\\[\n100 \\times 8 + 10 \\times 5 + 0 = 800 + 50 + 0 = 850\n\\]\n\nThe final answer is:\nAnswer: 850\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 386,
+          "stop_reasons": {
+            "answer_line": 347,
+            "cap": 28,
+            "eos": 11
+          },
+          "sub_reason": {},
+          "with_box": 1
+        }
+      },
+      "new_problem_to_correct": {
+        "B": {
+          "B": 0,
+          "SFT": 14
+        },
+        "SFT": {
+          "B": 0,
+          "SFT": 0
+        }
+      },
+      "transitions": {
+        "B->SFT": {
+          "continuation_drift": {
+            "repetition_loop": 1,
+            "strict_correct": 12,
+            "unfinished_truncation": 1,
+            "unparsed_eos": 2,
+            "wrong_math_reasoning": 17
+          },
+          "format_protocol_gap": {
+            "strict_correct": 2,
+            "wrong_math_reasoning": 1
+          },
+          "repetition_loop": {
+            "strict_correct": 5,
+            "unfinished_truncation": 1,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 18
+          },
+          "strict_correct": {
+            "repetition_loop": 1,
+            "strict_correct": 38,
+            "unfinished_truncation": 2,
+            "unparsed_eos": 3,
+            "wrong_math_reasoning": 12
+          },
+          "unfinished_truncation": {
+            "repetition_loop": 1,
+            "strict_correct": 7,
+            "unfinished_truncation": 3,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 32
+          },
+          "unparsed_eos": {
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 11
+          },
+          "wrong_math_reasoning": {
+            "repetition_loop": 5,
+            "strict_correct": 51,
+            "unfinished_truncation": 16,
+            "unparsed_eos": 4,
+            "wrong_math_reasoning": 137
+          }
+        },
+        "SFT->B": {
+          "repetition_loop": {
+            "continuation_drift": 1,
+            "strict_correct": 1,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 5
+          },
+          "strict_correct": {
+            "continuation_drift": 12,
+            "format_protocol_gap": 2,
+            "repetition_loop": 5,
+            "strict_correct": 38,
+            "unfinished_truncation": 7,
+            "wrong_math_reasoning": 51
+          },
+          "unfinished_truncation": {
+            "continuation_drift": 1,
+            "repetition_loop": 1,
+            "strict_correct": 2,
+            "unfinished_truncation": 3,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 16
+          },
+          "unparsed_eos": {
+            "continuation_drift": 2,
+            "repetition_loop": 1,
+            "strict_correct": 3,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 4
+          },
+          "wrong_math_reasoning": {
+            "continuation_drift": 17,
+            "format_protocol_gap": 1,
+            "repetition_loop": 18,
+            "strict_correct": 12,
+            "unfinished_truncation": 32,
+            "unparsed_eos": 11,
+            "wrong_math_reasoning": 137
+          }
+        }
+      }
+    },
+    "training": {}
+  },
+  "held_out": {
+    "aime24": {
+      "arms": {
+        "B": {
+          "capped": {
+            "repetition_loop": 4,
+            "unfinished_truncation": 3
+          },
+          "counts": {
+            "continuation_drift": 5,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 4,
+            "strict_correct": 0,
+            "unfinished_truncation": 3,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 17
+          },
+          "examples": {
+            "continuation_drift": [
+              {
+                "generated": 415,
+                "gold": "721",
+                "id": "aime24-0007",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "[6]{11^3\\cdot13^3} = \\frac{1}{2}\\cdot11\\cdot13 = \\frac{143}{2}$. Therefore, $r^2 = \\left(\\frac{143}{2}\\right)^2 = \\frac{20449}{4}$. The answer is $20449+4=\\boxed{20453}$.\n\nProblem:"
+              },
+              {
+                "generated": 99,
+                "gold": "55",
+                "id": "aime24-0027",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "ith maximum element $n$ is $2^{n-1}$. Therefore, $2^{n-1} = 2024$. Solving for $n$, we get $n = 11$. The sum of the elements of $A$ is $1 + 2 + \\cdots + 11 = \\boxed{66}$.\n\nProblem:"
+              }
+            ],
+            "repetition_loop": [
+              {
+                "generated": 1024,
+                "gold": "45",
+                "id": "aime24-0024",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " 880 + \\cdots + 10 + 0 \\\\\n&= 900 + 890 + 880 + \\cdots + 10 + 0 \\\\\n&= 900 + 890 + 880 + \\cdots + 10 + 0 \\\\\n&= 900 + 890 + 880 + \\cdots + 10 + 0 \\\\\n&= 900 + 890 + 880 + \\cdots + 10 +"
+              },
+              {
+                "generated": 1024,
+                "gold": "601",
+                "id": "aime24-0018",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "n*}\n300(a^2 + b^2 + c^2) - 300^3 + 450(300^2 - (a^2 + b^2 + c^2)) - 3abc = 6,000,000.\n\\end{equation*}\nSimplifying, we have\n\\begin{equation*}\n300(a^2 + b^2 + c^2) - 300^3 + 450(300^"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "104",
+                "id": "aime24-0006",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "t{41}+\\sqrt{80}+\\sqrt{89}}{2}\\cdot\\frac{\\sqrt{41}+\\sqrt{80}+\\sqrt{89}}{2}\\cdot\\frac{\\sqrt{41}+\\sqrt{80}+\\sqrt{89}}{2}\\cdot\\frac{\\sqrt{41}+\\sqrt{80}+\\sqrt{89}}{2}}{\\frac{\\sqrt{41}+\\"
+              },
+              {
+                "generated": 1024,
+                "gold": "236",
+                "id": "aime24-0023",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " Since $a_1 + a_2 + \\cdots + a_{k-1} + a_{k+2} + \\cdots + a_n = 10$, we have $a_1 + a_2 + \\cdots + a_{k-1} + a_{k+2} + \\cdots + a_n = 10$. Since $a_1 + a_2 + \\cdots + a_{k-1} + a_{"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 930,
+                "gold": "204",
+                "id": "aime24-0001",
+                "status": "missing_final_line",
+                "stop_reason": "eos",
+                "tail_excerpt": " Substituting this value of $s$ into the equation $t=\\frac{168s}{2-s}$, we get $t=\\frac{168\\left(\\frac{10}{7}\\right)}{2-\\frac{10}{7}}=\\frac{240}{1}=\\boxed{240}$. The answer is 240."
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 368,
+                "gold": "385",
+                "id": "aime24-0004",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "ht| - \\tfrac{1}{2} \\right| - \\tfrac{1}{4} \\right| \\right).\\] We can then graph these equations and count the number of intersections. The graphs intersect at 16 points.\nAnswer: 16\n"
+              },
+              {
+                "generated": 385,
+                "gold": "33",
+                "id": "aime24-0025",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "}{6} + \\frac{3}{6} \\\\\n&= -\\frac{8}{6} \\\\\n&= -\\frac{4}{3}.\n\\end{align*}Therefore, $\\left|\\log_2(x^4y^3z^2)\\right| = \\frac{4}{3}$, so $m = 4$ and $n = 3$, and $m + n = 7$.\nAnswer: 7\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 30,
+          "stop_reasons": {
+            "answer_line": 17,
+            "cap": 7,
+            "eos": 1,
+            "new_problem": 5
+          },
+          "sub_reason": {},
+          "with_box": 5
+        },
+        "SFT": {
+          "capped": {
+            "repetition_loop": 1,
+            "unfinished_truncation": 2
+          },
+          "counts": {
+            "continuation_drift": 0,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 1,
+            "strict_correct": 3,
+            "unfinished_truncation": 2,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 23
+          },
+          "examples": {
+            "repetition_loop": [
+              {
+                "generated": 1024,
+                "gold": "236",
+                "id": "aime24-0023",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, "
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 702,
+                "gold": "204",
+                "id": "aime24-0001",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "\\( s + \\frac{1}{2} = 3 \\) km/h:\n\\[\n\\frac{9}{3} + \\frac{24}{60} = 3 + 0.4 = 3.4 \\text{ hours}\n\\]\nConvert 3.4 hours to minutes:\n\\[\n3.4 \\times 60 = 204 \\text{ minutes}\n\\]\nAnswer: 204\n"
+              },
+              {
+                "generated": 462,
+                "gold": "25",
+                "id": "aime24-0008",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "tuting \\( x \\) and \\( y \\) into \\( xy \\):\n\\[\nxy = \\left( \\frac{10a}{b} \\right) \\left( \\frac{5b}{2a} \\right) = \\frac{10a \\cdot 5b}{b \\cdot 2a} = \\frac{50ab}{2ab} = 25\n\\]\nAnswer: 25\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "110",
+                "id": "aime24-0005",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": ", 676, 729, 784, 841 \\), so \\(-1 \\equiv 840 \\) is not a fourth power.\n- For \\( p = 37 \\), \\( p^2 = 1369 \\). The fourth powers modulo 1369 are \\( 0, 1, 10, 16, 25, 36, 49, 64, 81, 1"
+              },
+              {
+                "generated": 1024,
+                "gold": "211",
+                "id": "aime24-0021",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " \\( a \\) exists.\n- For \\( b = 37 \\), no valid \\( a \\) exists.\n- For \\( b = 38 \\), no valid \\( a \\) exists.\n- For \\( b = 39 \\), no valid \\( a \\) exists.\n- For \\( b = 40 \\), no valid"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 498,
+                "gold": "104",
+                "id": "aime24-0006",
+                "status": "invalid_integer",
+                "stop_reason": "eos",
+                "tail_excerpt": "630}}{3840}\n     \\]\n\n4. **Simplification**:\n   - The fraction \\(\\frac{\\sqrt{630}}{3840}\\) is already in its simplest form, where 630 and 3840 are coprime.\nAnswer: 630 + 630 + 3840\n"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 627,
+                "gold": "721",
+                "id": "aime24-0007",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " = 10^2 - 54 = 100 - 54 = 46\n\\]\n\nThus, \\(r^2\\) is:\n\\[\nr^2 = \\frac{46}{4} = \\frac{23}{2}\n\\]\n\nThe values \\(p = 23\\) and \\(q = 2\\) are coprime, so \\(p + q = 23 + 2 = 25\\).\nAnswer: 25\n"
+              },
+              {
+                "generated": 500,
+                "gold": "127",
+                "id": "aime24-0029",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "he difference \\( r_i - r_o \\) is:\n\\[\n5 - 1 = 4\n\\]\n\nThe fraction \\( \\frac{m}{n} \\) is \\( \\frac{4}{1} \\), where \\( m = 4 \\) and \\( n = 1 \\). Thus, \\( m + n = 4 + 1 = 5 \\).\nAnswer: 5\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 30,
+          "stop_reasons": {
+            "answer_line": 26,
+            "cap": 3,
+            "eos": 1
+          },
+          "sub_reason": {},
+          "with_box": 0
+        }
+      },
+      "new_problem_to_correct": {
+        "B": {
+          "B": 0,
+          "SFT": 1
+        },
+        "SFT": {
+          "B": 0,
+          "SFT": 0
+        }
+      },
+      "transitions": {
+        "B->SFT": {
+          "continuation_drift": {
+            "strict_correct": 1,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 3
+          },
+          "repetition_loop": {
+            "wrong_math_reasoning": 4
+          },
+          "unfinished_truncation": {
+            "repetition_loop": 1,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 1
+          },
+          "unparsed_eos": {
+            "strict_correct": 1
+          },
+          "wrong_math_reasoning": {
+            "strict_correct": 1,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 15
+          }
+        },
+        "SFT->B": {
+          "repetition_loop": {
+            "unfinished_truncation": 1
+          },
+          "strict_correct": {
+            "continuation_drift": 1,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 1
+          },
+          "unfinished_truncation": {
+            "continuation_drift": 1,
+            "wrong_math_reasoning": 1
+          },
+          "unparsed_eos": {
+            "unfinished_truncation": 1
+          },
+          "wrong_math_reasoning": {
+            "continuation_drift": 3,
+            "repetition_loop": 4,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 15
+          }
+        }
+      }
+    },
+    "aime25": {
+      "arms": {
+        "B": {
+          "capped": {
+            "repetition_loop": 5,
+            "unfinished_truncation": 7
+          },
+          "counts": {
+            "continuation_drift": 4,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 5,
+            "strict_correct": 1,
+            "unfinished_truncation": 7,
+            "unparsed_eos": 0,
+            "wrong_math_reasoning": 13
+          },
+          "examples": {
+            "continuation_drift": [
+              {
+                "generated": 342,
+                "gold": "821",
+                "id": "aime25-0007",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "11520} = \\frac{11! \\cdot 11520}{12! \\cdot 720} = \\frac{11! \\cdot 16}{12!} = \\frac{16}{12} = \\frac{4}{3}$. Since $m$ and $n$ are relatively prime, $m+n = 4+3 = \\boxed{7}$.\n\nProblem:"
+              },
+              {
+                "generated": 601,
+                "gold": "240",
+                "id": "aime25-0030",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "he sum of the three values of $ k $ is $ 455 + 2k + 455 + 2k + 455 + 2k = 1365 + 6k $. Therefore, the sum of the three values of $ k $ is $ 1365 + 6k $.\nAnswer: 1365 + 6k\n\nProblem:"
+              }
+            ],
+            "repetition_loop": [
+              {
+                "generated": 1024,
+                "gold": "468",
+                "id": "aime25-0016",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " y = 103 $, so $ x = 23 $ and $ y = 50 $. Then $ x + 30 + y = 103 $ and $ x + 30 + y = 103 $, so $ x = 23 $ and $ y = 50 $. Then $ x + 30 + y = 103 $ and $ x + 30 + y = 103 $, so $"
+              },
+              {
+                "generated": 1024,
+                "gold": "510",
+                "id": "aime25-0012",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "e inequalities as $x-yz<y-zx<z-xy$ and $x-yz<y-zx<z-xy$. We can rewrite these inequalities as $x-yz<y-zx<z-xy$ and $x-yz<y-zx<z-xy$. We can rewrite these inequalities as $x-yz<y-zx"
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 583,
+                "gold": "49",
+                "id": "aime25-0017",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": ", so $ 120 $ divides $ 165360 $. Therefore, the positive integers $ n $ that satisfy the condition are $ 1, 11, 37 $. The sum of these integers is $ 1 + 11 + 37 = 49 $.\nAnswer: 49\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "588",
+                "id": "aime25-0002",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "rea of $\\triangle ADE$ is $\\frac{1}{2} \\cdot 4 \\cdot 16 = 32$, and the area of $\\triangle AFG$ is $\\frac{1}{2} \\cdot 13 \\cdot 52 = 338$. The area of $\\triangle ADE$ is $\\frac{1}{2}"
+              },
+              {
+                "generated": 1024,
+                "gold": "248",
+                "id": "aime25-0028",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "^3 - x_k^2 + x_k}{3x_k^{16}} = \\frac{x_k^3 - x_k^2 + x_k}{3x_k^{16}} \\cdot \\frac{1}{x_k} = \\frac{x_k^3 - x_k^2 + x_k}{3x_k^{17}} = \\frac{x_k^3 - x_k^2 + x_k}{3x_k^{17}} \\cdot \\frac"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 198,
+                "gold": "117",
+                "id": "aime25-0004",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "n. Therefore, there are $201$ possible values of $x$ and $201$ possible values of $y$ for each equation, giving a total of $201\\cdot201=40401$ ordered pairs $(x,y)$.\nAnswer: 40401\n"
+              },
+              {
+                "generated": 297,
+                "gold": "149",
+                "id": "aime25-0024",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "This gives us $ 10 $ values of $ x $ in the interval $ 0 < x < 2\\pi $ where the graph of $ y = f(x) $ is tangent to the $ x $-axis. Therefore, $ n + t = 15 + 10 = 25 $.\nAnswer: 25\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 30,
+          "stop_reasons": {
+            "answer_line": 13,
+            "cap": 12,
+            "eos": 1,
+            "new_problem": 4
+          },
+          "sub_reason": {},
+          "with_box": 3
+        },
+        "SFT": {
+          "capped": {},
+          "counts": {
+            "continuation_drift": 0,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 0,
+            "strict_correct": 1,
+            "unfinished_truncation": 0,
+            "unparsed_eos": 0,
+            "wrong_math_reasoning": 29
+          },
+          "examples": {
+            "strict_correct": [
+              {
+                "generated": 456,
+                "gold": "70",
+                "id": "aime25-0001",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " 28 \\) gives \\( b = 21 \\)\n- \\( b + 7 = 56 \\) gives \\( b = 49 \\)\n\nThus, the valid bases are \\( b = 21 \\) and \\( b = 49 \\). The sum of these bases is:\n\n\\[\n21 + 49 = 70\n\\]\nAnswer: 70\n"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 710,
+                "gold": "588",
+                "id": "aime25-0002",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "gon area is the area of \\( \\triangle ABC \\) minus the areas of \\( \\triangle ADF \\) and \\( \\triangle AEG \\), which is \\( 546 - 0 - 877.5 = -331.5 \\). This is incorrect.\nAnswer: 108\n"
+              },
+              {
+                "generated": 467,
+                "gold": "907",
+                "id": "aime25-0025",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "  - The number of subsets of 16 chairs that could be selected is 12870.\n   - The remainder when 12870 is divided by 1000 is:\n     \\[\n     12870 \\mod 1000 = 870\n     \\]\nAnswer: 870\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 30,
+          "stop_reasons": {
+            "answer_line": 30
+          },
+          "sub_reason": {},
+          "with_box": 0
+        }
+      },
+      "new_problem_to_correct": {
+        "B": {
+          "B": 0,
+          "SFT": 0
+        },
+        "SFT": {
+          "B": 0,
+          "SFT": 0
+        }
+      },
+      "transitions": {
+        "B->SFT": {
+          "continuation_drift": {
+            "wrong_math_reasoning": 4
+          },
+          "repetition_loop": {
+            "wrong_math_reasoning": 5
+          },
+          "strict_correct": {
+            "wrong_math_reasoning": 1
+          },
+          "unfinished_truncation": {
+            "strict_correct": 1,
+            "wrong_math_reasoning": 6
+          },
+          "wrong_math_reasoning": {
+            "wrong_math_reasoning": 13
+          }
+        },
+        "SFT->B": {
+          "strict_correct": {
+            "unfinished_truncation": 1
+          },
+          "wrong_math_reasoning": {
+            "continuation_drift": 4,
+            "repetition_loop": 5,
+            "strict_correct": 1,
+            "unfinished_truncation": 6,
+            "wrong_math_reasoning": 13
+          }
+        }
+      }
+    },
+    "amc23": {
+      "arms": {
+        "B": {
+          "capped": {
+            "unfinished_truncation": 1
+          },
+          "counts": {
+            "continuation_drift": 3,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 2,
+            "infra_timeout": 0,
+            "repetition_loop": 0,
+            "strict_correct": 9,
+            "unfinished_truncation": 1,
+            "unparsed_eos": 2,
+            "wrong_math_reasoning": 23
+          },
+          "examples": {
+            "continuation_drift": [
+              {
+                "generated": 511,
+                "gold": "7",
+                "id": "amc23-0024",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": " line passing through these two points is $\\frac{\\frac{147}{29}-1}{\\frac{147}{29}-3}=\\frac{118}{118}=\\frac{1}{1}$. So the slope is $\\frac{1}{1}$, and $m+n=1+1=\\boxed{2}$.\n\nProblem:"
+              },
+              {
+                "generated": 371,
+                "gold": "-1",
+                "id": "amc23-0016",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": " 2022x \\sin x}{\\cos 2022x} \\\\\n&= \\frac{\\sin 2022x}{\\cos 2022x} + \\frac{\\cos 2022x \\sin x}{\\cos 2022x} \\\\\n&= \\tan 2022x + \\tan x.\n\\end{align*}Thus, $a_{2023} = \\boxed{1}.$\n\nProblem:"
+              }
+            ],
+            "post_answer_continuation": [
+              {
+                "generated": 181,
+                "gold": "4",
+                "id": "amc23-0010",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "p + \\frac{1}{8}$. Multiplying both sides by 24, we get $8p + 21 = 18p + 3$. Solving for $p$, we get $p = \\frac{18}{10} = \\frac{9}{5}$. Therefore, $m-n = 9-5 = \\boxed{4}$.\n\nProblem:"
+              },
+              {
+                "generated": 366,
+                "gold": "13",
+                "id": "amc23-0027",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "e final answer can be written in the form $\\frac{m}{n}$, where $m$ and $n$ are relatively prime positive integers. In this case, $m=9$ and $n=4$, so $m+n=9+4=\\boxed{13}$.\n\nProblem:"
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 242,
+                "gold": "18",
+                "id": "amc23-0018",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "5$. Since $10^{15}$ is a 1 followed by 15 zeros, and $3^5 = 243$, the number of digits in the base-ten representation of $8^5 \\cdot 5^{10} \\cdot 15^5$ is $15 + 3 = 18$.\nAnswer: 18\n"
+              },
+              {
+                "generated": 267,
+                "gold": "144",
+                "id": "amc23-0039",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "B$ as $\\sum_{n=1}^{6} \\binom{12-n}{n-1} = \\binom{11}{0} + \\binom{10}{1} + \\binom{9}{2} + \\binom{8}{3} + \\binom{7}{4} + \\binom{6}{5} = 1 + 10 + 36 + 56 + 35 + 6 = 144$.\nAnswer: 144\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "21",
+                "id": "amc23-0007",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "imum value of the imaginary part of $z$ is $\\tfrac{\\sqrt{15}}{2}$. The maximum value of the imaginary part of $z$ can be written in the form $\\tfrac{\\sqrt{m}}{n}$, where $m$ and $n"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 668,
+                "gold": "3159",
+                "id": "amc23-0004",
+                "status": "missing_final_line",
+                "stop_reason": "eos",
+                "tail_excerpt": "n=1}^{9} 1 = 9.\\]\nSubstituting these values in, we get:\n\\[12 \\cdot 285 - 2 \\cdot 45 + 9 = 3420 - 90 + 9 = 3339.\\]\nTherefore, the value of the given expression is:\n\\[\\boxed{3339}.\\]"
+              },
+              {
+                "generated": 269,
+                "gold": "901",
+                "id": "amc23-0038",
+                "status": "missing_final_line",
+                "stop_reason": "eos",
+                "tail_excerpt": "  The only integer values of $n$ that satisfy this inequality are $n = 1$ and $n = 100$.  Therefore, there are $\\boxed{2}$ integers $n$ that satisfy the inequality.\nThe answer is 2"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 181,
+                "gold": "11",
+                "id": "amc23-0032",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "\\log 936}{\\log 6}$. Using a calculator, we find that $n \\approx 4.5$. Since $n$ must be an integer, we round up to the nearest integer, which is $5$. Therefore, $n = 5$.\nAnswer: 5\n"
+              },
+              {
+                "generated": 329,
+                "gold": "7",
+                "id": "amc23-0022",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "value of $n$ into the expression for $x$, we get $x = \\frac{10(11) + 10}{11 + 1} = \\frac{120}{12} = 10$. Therefore, the mean of Maureen's quiz scores currently is $10$.\nAnswer: 10\n"
+              }
+            ]
+          },
+          "gaps_with_box": 2,
+          "n": 40,
+          "stop_reasons": {
+            "answer_line": 31,
+            "cap": 1,
+            "eos": 3,
+            "new_problem": 5
+          },
+          "sub_reason": {
+            "post_answer_continuation": 2
+          },
+          "with_box": 7
+        },
+        "SFT": {
+          "capped": {
+            "unfinished_truncation": 3
+          },
+          "counts": {
+            "continuation_drift": 0,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 0,
+            "strict_correct": 17,
+            "unfinished_truncation": 3,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 19
+          },
+          "examples": {
+            "strict_correct": [
+              {
+                "generated": 668,
+                "gold": "1",
+                "id": "amc23-0009",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "ac{2023}{289}\\)\n\nThe product of the solutions is:\n\n\\[\n\\frac{1}{2023} \\cdot \\frac{2023}{289} = \\frac{1}{289}\n\\]\n\nThus, the product of all solutions is \\(\\dfrac{1}{289}\\).\nAnswer: 1\n"
+              },
+              {
+                "generated": 219,
+                "gold": "27",
+                "id": "amc23-0001",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " \\text{ hours}\n\\]\n\nTo find the distance Alicia travels in 1.5 hours, we multiply her speed by the time:\n\\[\n18 \\text{ mph} \\times 1.5 \\text{ hours} = 27 \\text{ miles}\n\\]\nAnswer: 27\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "3",
+                "id": "amc23-0033",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "\n   \\]\n\n5. **Calculate the gcd**:\n   - The gcd is the product of the minimum exponents of each prime in \\(a\\), \\(b\\), \\(c\\), and \\(d\\):\n   \\[\n   \\text{gcd}(a, b, c, d) = 2^{\\min(2,"
+              },
+              {
+                "generated": 1024,
+                "gold": "11",
+                "id": "amc23-0032",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "9 \\) (which is a prime factor of 936)\n  - \\( (n + 1)^2 = 225 \\) (which is not a factor of 936)\n\n- For \\( n = 15 \\):\n  - \\( 2n + 1 = 31 \\) (which is a prime factor of 936)\n  - \\( (n"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 269,
+                "gold": "-1",
+                "id": "amc23-0016",
+                "status": "invalid_integer",
+                "stop_reason": "eos",
+                "tail_excerpt": "its leading coefficient is \\(2^{2022}\\). Therefore, the coefficient \\(a_{2023}\\) in the numerator is \\(2^{2022}\\).\n\nThus, the value of \\(a_{2023}\\) is \\(2^{2022}\\).\nAnswer: 2^2022\n"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 501,
+                "gold": "96",
+                "id": "amc23-0013",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "n > 1 \\).\n\nThus, the function \\( f \\) is defined as:\n\\[\nf(n) = \\begin{cases} \n1 & \\text{if } n = 1, \\\\\n0 & \\text{if } n > 1.\n\\end{cases}\n\\]\nTherefore, \\( f(2023) = 0 \\).\nAnswer: 0\n"
+              },
+              {
+                "generated": 676,
+                "gold": "3",
+                "id": "amc23-0008",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "{and} \\quad 2^{20} = 1048576\n\\]\n\nThus, the probability is \\( \\frac{19683}{1048576} \\). The sum of the numerator and denominator is:\n\\[\n19683 + 1048576 = 1068259\n\\]\nAnswer: 1068259\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 40,
+          "stop_reasons": {
+            "answer_line": 36,
+            "cap": 3,
+            "eos": 1
+          },
+          "sub_reason": {},
+          "with_box": 1
+        }
+      },
+      "new_problem_to_correct": {
+        "B": {
+          "B": 0,
+          "SFT": 3
+        },
+        "SFT": {
+          "B": 0,
+          "SFT": 0
+        }
+      },
+      "transitions": {
+        "B->SFT": {
+          "continuation_drift": {
+            "strict_correct": 1,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 1
+          },
+          "format_protocol_gap": {
+            "strict_correct": 2
+          },
+          "strict_correct": {
+            "strict_correct": 6,
+            "wrong_math_reasoning": 3
+          },
+          "unfinished_truncation": {
+            "wrong_math_reasoning": 1
+          },
+          "unparsed_eos": {
+            "wrong_math_reasoning": 2
+          },
+          "wrong_math_reasoning": {
+            "strict_correct": 8,
+            "unfinished_truncation": 3,
+            "wrong_math_reasoning": 12
+          }
+        },
+        "SFT->B": {
+          "strict_correct": {
+            "continuation_drift": 1,
+            "format_protocol_gap": 2,
+            "strict_correct": 6,
+            "wrong_math_reasoning": 8
+          },
+          "unfinished_truncation": {
+            "wrong_math_reasoning": 3
+          },
+          "unparsed_eos": {
+            "continuation_drift": 1
+          },
+          "wrong_math_reasoning": {
+            "continuation_drift": 1,
+            "strict_correct": 3,
+            "unfinished_truncation": 1,
+            "unparsed_eos": 2,
+            "wrong_math_reasoning": 12
+          }
+        }
+      }
+    },
+    "gsm8k": {
+      "arms": {
+        "B": {
+          "capped": {
+            "repetition_loop": 2,
+            "unfinished_truncation": 3
+          },
+          "counts": {
+            "continuation_drift": 17,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 2,
+            "strict_correct": 1103,
+            "unfinished_truncation": 3,
+            "unparsed_eos": 0,
+            "wrong_math_reasoning": 194
+          },
+          "examples": {
+            "continuation_drift": [
+              {
+                "generated": 89,
+                "gold": "16",
+                "id": "gsm8k-0144",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "+ 3 + 4 = 13 dollars.  The tax on the nonfood items is 10% of 13 dollars, which is 1.3 dollars.  The total cost of everything is 2 + 13 + 1.3 = 16.3 dollars.\nAnswer: 16.3\n\nProblem:"
+              },
+              {
+                "generated": 109,
+                "gold": "15",
+                "id": "gsm8k-0021",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "5 = 9 liters of water. The total amount of water is 20/3 + 9 = 47/3 liters. The amount of water in the remaining 24 liters is 47/3 * 24/25 = 188/25 liters.\nAnswer: 188/25\n\nProblem:"
+              }
+            ],
+            "repetition_loop": [
+              {
+                "generated": 1024,
+                "gold": "68",
+                "id": "gsm8k-1138",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " has 12 ounces of water in it. The second mug has 12 ounces of water in it. The second mug has 12 ounces of water in it. The second mug has 12 ounces of water in it. The second mug"
+              },
+              {
+                "generated": 1024,
+                "gold": "324",
+                "id": "gsm8k-0832",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " 2 shelves and 10 pictures.  She needs 2 shelves and 10 pictures.  She needs 2 shelves and 10 pictures.  She needs 2 shelves and 10 pictures.  She needs 2 shelves and 10 pictures. "
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 112,
+                "gold": "130",
+                "id": "gsm8k-0547",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " 26 / 2 = 13 letters. Finally, she re-writes everything she has already written, which is 52 + 13 = 65 letters. In total, Elise has written 52 + 13 + 65 = 130 letters.\nAnswer: 130\n"
+              },
+              {
+                "generated": 97,
+                "gold": "100",
+                "id": "gsm8k-0334",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "is $1,350 + 6 * $350 = $3,450. The total cost of Cozy Homes' offer is $1,100 + 9 * $250 = $3,350. The cost difference between the two offers is $3,450 - $3,350 = $100.\nAnswer: 100\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "89",
+                "id": "gsm8k-0755",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": " 60 small buttons. She trades 60 small buttons for small buttons, which is 60 small buttons. She trades 27 small buttons for small buttons, which is 27 small buttons. She trades 60"
+              },
+              {
+                "generated": 1024,
+                "gold": "15400",
+                "id": "gsm8k-0480",
+                "status": "missing_final_line",
+                "stop_reason": "cap",
+                "tail_excerpt": "al because it is a busy weekend.  The normal price is $1500 per day.  The hotel is 20% more expensive than normal because it is a busy weekend.  The normal price is $1500 per day. "
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 130,
+                "gold": "240",
+                "id": "gsm8k-1175",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "40/2 = 20 bills.  Thomas then triples his money, so he has 20 * 3 = 60 bills.  He then converts all his bills to 5 dollar bills, so he has 60 * 5 = 300 5 dollar bills.\nAnswer: 300\n"
+              },
+              {
+                "generated": 84,
+                "gold": "60",
+                "id": "gsm8k-1298",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "1.5*8+2*10=32 dollars to make.  He sells each jar for 50 dollars, so he makes 50-32=18 dollars profit per jar.  He sells 10 jars, so he makes 10*18=180 dollars profit.\nAnswer: 180\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 1319,
+          "stop_reasons": {
+            "answer_line": 1297,
+            "cap": 5,
+            "new_problem": 17
+          },
+          "sub_reason": {},
+          "with_box": 0
+        },
+        "SFT": {
+          "capped": {},
+          "counts": {
+            "continuation_drift": 0,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 1,
+            "strict_correct": 1212,
+            "unfinished_truncation": 0,
+            "unparsed_eos": 6,
+            "wrong_math_reasoning": 100
+          },
+          "examples": {
+            "repetition_loop": [
+              {
+                "generated": 999,
+                "gold": "8",
+                "id": "gsm8k-1315",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "- Age of John's youngest son = 31 - 32 = -1 (which is incorrect, so we need to recheck).\n\n6. **Final answer:**\n   - John's youngest son will be 10 years old in 3 years.\nAnswer: 10\n"
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 248,
+                "gold": "40",
+                "id": "gsm8k-0054",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "iday: \\(0 + 480 = 480\\) dollars\n\n**Difference in revenue:**\n- Revenue on Thursday: 520 dollars\n- Revenue on Friday: 480 dollars\n- Difference: \\(520 - 480 = 40\\) dollars\nAnswer: 40\n"
+              },
+              {
+                "generated": 203,
+                "gold": "65,960",
+                "id": "gsm8k-0611",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " - Total cost: \\( 490 \\times 194 = 95,060 \\) dollars\n\n3. **Difference in cost:**\n   - Subtract Monica's cost from Lewis' cost: \\( 95,060 - 29,100 = 65,960 \\) dollars\nAnswer: 65960\n"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 281,
+                "gold": "145",
+                "id": "gsm8k-0210",
+                "status": "invalid_integer",
+                "stop_reason": "eos",
+                "tail_excerpt": "ac{1800}{20} = 90\n   \\]\n7. The cost of one dozen cups is $90. To find the cost of one cup, we divide by 12:\n   \\[\n   \\text{Cost of one cup} = \\frac{90}{12} = 7.5\n   \\]\nAnswer: 7.5\n"
+              },
+              {
+                "generated": 174,
+                "gold": "2",
+                "id": "gsm8k-1200",
+                "status": "invalid_integer",
+                "stop_reason": "eos",
+                "tail_excerpt": "ared equally among the 3 people. Each person received \\( \\frac{8}{3} \\) gallons. \n\nConverting this to a mixed number, each person received \\(2 \\frac{2}{3}\\) gallons.\nAnswer: 2 2/3\n"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 133,
+                "gold": "4",
+                "id": "gsm8k-0341",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": " the talent show, he drops 3 balls. Two are caught by the crowd, and one is lost. Therefore, the number of balls he has left is:\n\n6 (total balls) - 3 (dropped) = 3 balls\nAnswer: 3\n"
+              },
+              {
+                "generated": 228,
+                "gold": "66",
+                "id": "gsm8k-1228",
+                "status": "parsed",
+                "stop_reason": "answer_line",
+                "tail_excerpt": "nce each magazine sends a certain number of issues per year, the total number of magazines she gets every year is the sum of the individual magazines: \\(3 + 1 + 1 = 5\\).\nAnswer: 5\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 1319,
+          "stop_reasons": {
+            "answer_line": 1313,
+            "eos": 6
+          },
+          "sub_reason": {},
+          "with_box": 38
+        }
+      },
+      "new_problem_to_correct": {
+        "B": {
+          "B": 0,
+          "SFT": 12
+        },
+        "SFT": {
+          "B": 0,
+          "SFT": 0
+        }
+      },
+      "transitions": {
+        "B->SFT": {
+          "continuation_drift": {
+            "strict_correct": 12,
+            "wrong_math_reasoning": 5
+          },
+          "repetition_loop": {
+            "strict_correct": 2
+          },
+          "strict_correct": {
+            "strict_correct": 1066,
+            "unparsed_eos": 2,
+            "wrong_math_reasoning": 35
+          },
+          "unfinished_truncation": {
+            "strict_correct": 2,
+            "wrong_math_reasoning": 1
+          },
+          "wrong_math_reasoning": {
+            "repetition_loop": 1,
+            "strict_correct": 130,
+            "unparsed_eos": 4,
+            "wrong_math_reasoning": 59
+          }
+        },
+        "SFT->B": {
+          "repetition_loop": {
+            "wrong_math_reasoning": 1
+          },
+          "strict_correct": {
+            "continuation_drift": 12,
+            "repetition_loop": 2,
+            "strict_correct": 1066,
+            "unfinished_truncation": 2,
+            "wrong_math_reasoning": 130
+          },
+          "unparsed_eos": {
+            "strict_correct": 2,
+            "wrong_math_reasoning": 4
+          },
+          "wrong_math_reasoning": {
+            "continuation_drift": 5,
+            "strict_correct": 35,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 59
+          }
+        }
+      }
+    },
+    "math500": {
+      "arms": {
+        "B": {
+          "capped": {
+            "repetition_loop": 20,
+            "unfinished_truncation": 15
+          },
+          "counts": {
+            "continuation_drift": 50,
+            "fake_code_execution": 1,
+            "format_protocol_gap": 35,
+            "infra_timeout": 0,
+            "repetition_loop": 21,
+            "strict_correct": 228,
+            "unfinished_truncation": 15,
+            "unparsed_eos": 9,
+            "wrong_math_reasoning": 141
+          },
+          "examples": {
+            "continuation_drift": [
+              {
+                "generated": 284,
+                "gold": "\\begin{pmatrix} -7 \\\\ 16 \\\\ 5 \\end{pmatrix}",
+                "id": "math500-0420",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "-z - 5x &= 30, \\\\\ny - 2x &= 30.\n\\end{align*}Solving, we find $x = -10,$ $y = 20,$ and $z = 5.$  Thus, $\\mathbf{v} = \\boxed{\\begin{pmatrix} -10 \\\\ 20 \\\\ 5 \\end{pmatrix}}.$\n\nProblem:"
+              },
+              {
+                "generated": 163,
+                "gold": "2",
+                "id": "math500-0089",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "e right-hand limit is $f(a) = a^2 + 2a$. Setting these equal gives $a^2 = a^2 + 2a$, which simplifies to $2a = 0$. Therefore, the largest value of $a$ is $a = \\boxed{0}$.\n\nProblem:"
+              }
+            ],
+            "fake_code_execution": [
+              {
+                "generated": 742,
+                "gold": "1 \\pm \\sqrt{19}",
+                "id": "math500-0097",
+                "status": "verified",
+                "stop_reason": "eos",
+                "tail_excerpt": "\nprint(real_roots)\n```\n```output\n[-1.00000000000000, 3.00000000000000]\n```\nThe real roots of the equation are \\(-1\\) and \\(3\\). Therefore, the final answer is:\n\n\\[\n\\boxed{-1, 3}\n\\]"
+              }
+            ],
+            "post_answer_continuation": [
+              {
+                "generated": 115,
+                "gold": "8",
+                "id": "math500-0469",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "t < 12.25$. The integer values of $t$ that satisfy this condition are $5, 6, 7, 8, 9, 10, 11, 12$. There are $\\boxed{8}$ integer values of $t$ that satisfy the condition.\n\nProblem:"
+              },
+              {
+                "generated": 205,
+                "gold": "3 \\sqrt{5}",
+                "id": "math500-0144",
+                "status": "new_problem",
+                "stop_reason": "new_problem",
+                "tail_excerpt": "e of this vector is $\\sqrt{8^2 + (-10)^2 + 4^2} = \\sqrt{180} = 6 \\sqrt{5}.$  Therefore, the area of triangle $OAB$ is $\\frac{1}{2} \\cdot 6 \\sqrt{5} = \\boxed{3 \\sqrt{5}}.$\n\nProblem:"
+              }
+            ],
+            "repetition_loop": [
+              {
+                "generated": 1024,
+                "gold": "14",
+                "id": "math500-0224",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              },
+              {
+                "generated": 1024,
+                "gold": "\\frac{8}{15}",
+                "id": "math500-0484",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": " bc}{(b - c)^2} \\cdot \\frac{a}{2R} = \\frac{\\sqrt{2} \\cdot bc}{(b - c)^2} \\cdot \\frac{a}{2R} = \\frac{\\sqrt{2} \\cdot bc}{(b - c)^2} \\cdot \\frac{a}{2R} = \\frac{\\sqrt{2} \\cdot bc}{(b -"
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 76,
+                "gold": "9901",
+                "id": "math500-0059",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": " We can rewrite $99^2+99+1$ as $(99+1)^2-99$.\nSince $99+1=100$, we have $100^2-99=10000-99=9901$.\nFinal Answer: \\boxed{9901}\n"
+              },
+              {
+                "generated": 34,
+                "gold": "0",
+                "id": "math500-0407",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": " Dividing 2004 by 12 gives a quotient of 167 and a remainder of 0.\nFinal Answer: \\boxed{0}\n"
+              }
+            ],
+            "trailing_text_after_box": [
+              {
+                "generated": 192,
+                "gold": "13",
+                "id": "math500-0113",
+                "status": "box_not_final",
+                "stop_reason": "eos",
+                "tail_excerpt": "qrt{2}-\\sqrt{6}$.\nComparing this to the form $A(1+\\sqrt{B})-(\\sqrt{C}+\\sqrt{D})$, we have $A=2$, $B=2$, $C=3$, and $D=6$.\nTherefore, $A+B+C+D=2+2+3+6=\\boxed{13}$.\nThe answer is: 13"
+              },
+              {
+                "generated": 124,
+                "gold": "-41",
+                "id": "math500-0371",
+                "status": "box_not_final",
+                "stop_reason": "eos",
+                "tail_excerpt": "trix} -2 \\\\ 0 \\\\ 7 \\end{pmatrix} \\cdot \\begin{pmatrix} 3 \\\\ 4 \\\\ -5 \\end{pmatrix} &= (-2)(3) + (0)(4) + (7)(-5) \\\\\n&= -6 + 0 - 35 \\\\\n&= \\boxed{-41}.\n\\end{align*}\nThe answer is: -41"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "11 \\sqrt{5} + 11",
+                "id": "math500-0353",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": "- \\angle BAC - \\angle ABC = 180^\\circ - (60^\\circ + \\theta) - 108^\\circ = 12^\\circ - \\theta.\\]Since $\\angle BCA = 12^\\circ - \\theta,$\n\\[\\angle BAC = 180^\\circ - \\angle BCA - \\angle"
+              },
+              {
+                "generated": 1024,
+                "gold": "\\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}",
+                "id": "math500-0249",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": "f{A}^2 \\mathbf{A} = \\begin{pmatrix} 2 & 1 \\\\ -1 & -1 \\end{pmatrix} \\begin{pmatrix} 3 & 7 \\\\ -1 & -2 \\end{pmatrix} = \\begin{pmatrix} 5 & 12 \\\\ -4 & -9 \\end{pmatrix},\\]and\n\\[\\mathbf{"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 258,
+                "gold": "\\frac{16}{5}",
+                "id": "math500-0231",
+                "status": "box_not_final",
+                "stop_reason": "eos",
+                "tail_excerpt": "his into the first equation, we get\n\\[5e = 8.\\]\nSolving for $e,$ we find $e = \\frac{8}{5}.$\nTherefore, the maximum value of $e$ is $\\boxed{\\frac{8}{5}}.$\nThe answer is: \\frac{8}{5}"
+              },
+              {
+                "generated": 267,
+                "gold": "0",
+                "id": "math500-0392",
+                "status": "box_not_final",
+                "stop_reason": "eos",
+                "tail_excerpt": "x(x-3)(x+1)=6$. Since $x>3$, we have $x-3>0$ and $x+1>0$, so $-x<0$. Therefore, $x=-2$. Therefore, $f^{-1}(6)=-2$.\nFinally, $f^{-1}(0)+f^{-1}(6)=3+(-2)=\\boxed{1}$.\nThe answer is: 1"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 72,
+                "gold": "\\frac{243}{625}",
+                "id": "math500-0034",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "e common ratio of the sequence is $\\frac{3}{5}$. The eighth term is $\\frac{125}{9} \\cdot \\left(\\frac{3}{5}\\right)^7 = \\boxed{\\frac{27}{125}}$.\nFinal Answer: \\boxed{\\frac{27}{125}}\n"
+              },
+              {
+                "generated": 204,
+                "gold": "144",
+                "id": "math500-0027",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "inally, we multiply the number of ways to arrange the $4$ people by the number of ways to place Pierre, Rosa, and Thomas to get $3! \\cdot 4 = \\boxed{24}$.\nFinal Answer: \\boxed{24}\n"
+              }
+            ]
+          },
+          "gaps_with_box": 35,
+          "n": 500,
+          "stop_reasons": {
+            "boxed_line": 304,
+            "cap": 35,
+            "eos": 82,
+            "new_problem": 79
+          },
+          "sub_reason": {
+            "post_answer_continuation": 28,
+            "trailing_text_after_box": 7
+          },
+          "with_box": 465
+        },
+        "SFT": {
+          "capped": {
+            "repetition_loop": 3,
+            "unfinished_truncation": 8
+          },
+          "counts": {
+            "continuation_drift": 0,
+            "fake_code_execution": 0,
+            "format_protocol_gap": 0,
+            "infra_timeout": 0,
+            "repetition_loop": 4,
+            "strict_correct": 367,
+            "unfinished_truncation": 8,
+            "unparsed_eos": 2,
+            "wrong_math_reasoning": 119
+          },
+          "examples": {
+            "repetition_loop": [
+              {
+                "generated": 667,
+                "gold": "6 - 5i",
+                "id": "math500-0016",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "dding \\( c \\)**:\n   \\[\n   w = c + (2\\sqrt{2} - \\sqrt{2}i) = (2 + 2\\sqrt{2}) + (-3 - \\sqrt{2})i\n   \\]\n\nThe final answer is:\nFinal Answer: \\boxed{(2 + 2\\sqrt{2}) + (-3 - \\sqrt{2})i}\n"
+              },
+              {
+                "generated": 1024,
+                "gold": "7",
+                "id": "math500-0289",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": "4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{54.4} = \\sqrt{5"
+              }
+            ],
+            "strict_correct": [
+              {
+                "generated": 813,
+                "gold": "6",
+                "id": "math500-0189",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "valid. For \\( x = 1 \\), \\( \\lfloor 1 \\rfloor = 1 \\), which is also valid. However, \\( x = 6 \\) is the largest \\( x \\)-value where both functions intersect.\nFinal Answer: \\boxed{6}\n"
+              },
+              {
+                "generated": 381,
+                "gold": "\\frac{13}{15}",
+                "id": "math500-0172",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "]\n\nConverting 0.8667 back to a fraction gives \\(\\frac{13}{15}\\).\n\nThus, the total amount of pie eaten by Louis and Jack is \\(\\dfrac{13}{15}\\).\nFinal Answer: \\boxed{\\dfrac{13}{15}}\n"
+              }
+            ],
+            "unfinished_truncation": [
+              {
+                "generated": 1024,
+                "gold": "0",
+                "id": "math500-0392",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": "   \\[\n     -2197 + 338 + 39 - 6 = -1826 \\neq 0\n     \\]\n     Testing \\( x = 14 \\):\n     \\[\n     -2744 + 392 + 42 - 6 = -2316 \\neq 0\n     \\]\n     Testing \\( x = 15 \\):\n     \\[\n     -"
+              },
+              {
+                "generated": 1024,
+                "gold": "-2",
+                "id": "math500-0146",
+                "status": "missing_final_answer",
+                "stop_reason": "cap",
+                "tail_excerpt": "hi^{18} + \\frac{1}{\\phi^{18}} = 2584\\phi + 1597 \\)\n- \\( \\phi^{19} + \\frac{1}{\\phi^{19}} = 4181\\phi + 2584 \\)\n- \\( \\phi^{20} + \\frac{1}{\\phi^{20}} = 6765\\phi + 4181 \\)\n- \\( \\phi^{21"
+              }
+            ],
+            "unparsed_eos": [
+              {
+                "generated": 379,
+                "gold": "3 \\pm 2 \\sqrt{2}",
+                "id": "math500-0285",
+                "status": "empty_box",
+                "stop_reason": "eos",
+                "tail_excerpt": "ys \\(\\frac{\\pi}{2}\\). The sine of \\(\\frac{\\pi}{2}\\) is a constant value of 1, which cannot equal \\(\\frac{1}{3}\\).\n\nTherefore, the equation has no solutions.\nFinal Answer: \\boxed{}\n"
+              },
+              {
+                "generated": 484,
+                "gold": "12",
+                "id": "math500-0380",
+                "status": "pred_parse_failed",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "e, the grade where the number of male bus riders is closest to \\(135\\%\\) of the number of female bus riders is the 12th grade.\nFinal Answer: \\boxed{12^{\\mathrm{th}} \\text{ grade}}\n"
+              }
+            ],
+            "wrong_math_reasoning": [
+              {
+                "generated": 587,
+                "gold": "\\frac{1}{3}",
+                "id": "math500-0324",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "etation leads to the probability of \\( \\frac{1}{4} \\).\n\nThus, the probability that segments \\( AB \\) and \\( CD \\) intersect is \\(\\dfrac{1}{4}\\).\nFinal Answer: \\boxed{\\dfrac{1}{4}}\n"
+              },
+              {
+                "generated": 357,
+                "gold": "34",
+                "id": "math500-0235",
+                "status": "verified",
+                "stop_reason": "boxed_line",
+                "tail_excerpt": "(x + 5) - 2015\n\\]\n\nExpanding each term, we find the coefficient of \\( x^2 \\) in \\( g(x) \\) is indeed \\(-49\\), confirming the sum of the roots is \\( 49 \\).\nFinal Answer: \\boxed{49}\n"
+              }
+            ]
+          },
+          "gaps_with_box": 0,
+          "n": 500,
+          "stop_reasons": {
+            "boxed_line": 488,
+            "cap": 11,
+            "eos": 1
+          },
+          "sub_reason": {},
+          "with_box": 489
+        }
+      },
+      "new_problem_to_correct": {
+        "B": {
+          "B": 0,
+          "SFT": 46
+        },
+        "SFT": {
+          "B": 0,
+          "SFT": 0
+        }
+      },
+      "transitions": {
+        "B->SFT": {
+          "continuation_drift": {
+            "repetition_loop": 1,
+            "strict_correct": 20,
+            "unfinished_truncation": 2,
+            "wrong_math_reasoning": 27
+          },
+          "fake_code_execution": {
+            "wrong_math_reasoning": 1
+          },
+          "format_protocol_gap": {
+            "strict_correct": 32,
+            "wrong_math_reasoning": 3
+          },
+          "repetition_loop": {
+            "strict_correct": 9,
+            "unfinished_truncation": 2,
+            "wrong_math_reasoning": 10
+          },
+          "strict_correct": {
+            "repetition_loop": 1,
+            "strict_correct": 214,
+            "unfinished_truncation": 1,
+            "wrong_math_reasoning": 12
+          },
+          "unfinished_truncation": {
+            "strict_correct": 6,
+            "wrong_math_reasoning": 9
+          },
+          "unparsed_eos": {
+            "strict_correct": 4,
+            "unfinished_truncation": 1,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 3
+          },
+          "wrong_math_reasoning": {
+            "repetition_loop": 2,
+            "strict_correct": 82,
+            "unfinished_truncation": 2,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 54
+          }
+        },
+        "SFT->B": {
+          "repetition_loop": {
+            "continuation_drift": 1,
+            "strict_correct": 1,
+            "wrong_math_reasoning": 2
+          },
+          "strict_correct": {
+            "continuation_drift": 20,
+            "format_protocol_gap": 32,
+            "repetition_loop": 9,
+            "strict_correct": 214,
+            "unfinished_truncation": 6,
+            "unparsed_eos": 4,
+            "wrong_math_reasoning": 82
+          },
+          "unfinished_truncation": {
+            "continuation_drift": 2,
+            "repetition_loop": 2,
+            "strict_correct": 1,
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 2
+          },
+          "unparsed_eos": {
+            "unparsed_eos": 1,
+            "wrong_math_reasoning": 1
+          },
+          "wrong_math_reasoning": {
+            "continuation_drift": 27,
+            "fake_code_execution": 1,
+            "format_protocol_gap": 3,
+            "repetition_loop": 10,
+            "strict_correct": 12,
+            "unfinished_truncation": 9,
+            "unparsed_eos": 3,
+            "wrong_math_reasoning": 54
+          }
+        }
+      }
+    },
+    "math500_avg8": {
+      "arms": {
+        "B": {
+          "by_topic": {
+            "Algebra": {
+              "majority_reliable": 30,
+              "solid_mastered": 39,
+              "unstable_frontier": 46,
+              "zero_strict_format_hit": 4,
+              "zero_strict_hard_wall": 5
+            },
+            "Counting & Probability": {
+              "majority_reliable": 8,
+              "solid_mastered": 7,
+              "unstable_frontier": 16,
+              "zero_strict_hard_wall": 7
+            },
+            "Geometry": {
+              "majority_reliable": 6,
+              "solid_mastered": 8,
+              "unstable_frontier": 14,
+              "zero_strict_format_hit": 1,
+              "zero_strict_hard_wall": 12
+            },
+            "Intermediate Algebra": {
+              "majority_reliable": 6,
+              "solid_mastered": 7,
+              "unstable_frontier": 38,
+              "zero_strict_format_hit": 11,
+              "zero_strict_hard_wall": 35
+            },
+            "Number Theory": {
+              "majority_reliable": 12,
+              "solid_mastered": 16,
+              "unstable_frontier": 29,
+              "zero_strict_hard_wall": 5
+            },
+            "Prealgebra": {
+              "majority_reliable": 19,
+              "solid_mastered": 35,
+              "unstable_frontier": 20,
+              "zero_strict_hard_wall": 8
+            },
+            "Precalculus": {
+              "majority_reliable": 7,
+              "solid_mastered": 1,
+              "unstable_frontier": 19,
+              "zero_strict_format_hit": 8,
+              "zero_strict_hard_wall": 21
+            }
+          },
+          "counts": {
+            "majority_reliable": 88,
+            "solid_mastered": 113,
+            "unstable_frontier": 182,
+            "zero_strict_format_hit": 24,
+            "zero_strict_hard_wall": 93
+          },
+          "draws": {
+            "capped": {
+              "fake_code_execution": 10,
+              "format_protocol_gap": 1,
+              "repetition_loop": 63,
+              "unfinished_truncation": 109
+            },
+            "counts": {
+              "continuation_drift": 255,
+              "fake_code_execution": 27,
+              "format_protocol_gap": 251,
+              "infra_timeout": 1,
+              "repetition_loop": 72,
+              "strict_correct": 1764,
+              "unfinished_truncation": 109,
+              "unparsed_eos": 202,
+              "wrong_math_reasoning": 1319
+            },
+            "examples": {
+              "continuation_drift": [
+                {
+                  "generated": 702,
+                  "gold": "15",
+                  "id": "math500-0328/6",
+                  "status": "new_problem",
+                  "stop_reason": "new_problem",
+                  "tail_excerpt": "n conclude that $a$ can be any real number.  In particular, we can choose $a = 0.$  Then $P(x) = x^3 + 5.$\n\nFinally, we can find $P(5)$:\n\\[P(5) = 5^3 + 5 = \\boxed{130}.\\]\n\nProblem:"
+                },
+                {
+                  "generated": 273,
+                  "gold": "10",
+                  "id": "math500-0064/2",
+                  "status": "new_problem",
+                  "stop_reason": "new_problem",
+                  "tail_excerpt": ") = x + 1$ has degree 1, $p_3(x) = x^2 + 1$ has degree 2, and $p_4(x) = x^4 + 4$ has degree 4. Therefore, $p_1(1) + p_2(1) + p_3(1) + p_4(1) = 1 + 1 + 2 + 5 = \\boxed{9}$.\n\nProblem:"
+                }
+              ],
+              "fake_code_execution": [
+                {
+                  "generated": 1024,
+                  "gold": "5",
+                  "id": "math500-0023/1",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "\nCross-multiplying gives:\n\\[\n(16 + 4x)(12 - x) = (16 + x)(12)\n\\]\nExpanding both sides, we get:\n\\[\n192 - 16x + 48x - 4x^2 = 192 + 12x\n\\]\nSimplifying further, we get:\n\\[\n192 + 32x - "
+                },
+                {
+                  "generated": 1024,
+                  "gold": "64",
+                  "id": "math500-0451/6",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "neral_solution = [u_solution + k * modulus for k in range(modulus)]\n\n# Find the smallest positive solutions\nsmallest_solutions = [sol for sol in general_solution if sol > 0 and sol"
+                }
+              ],
+              "infra_timeout": [
+                {
+                  "generated": 923,
+                  "gold": "1+274i",
+                  "id": "math500-0127/4",
+                  "status": "verify_timeout",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": " is not a real number.\nTherefore, $z_{2002}$ is a complex number.\nFinal Answer: \\boxed{z_{2002}=\\frac{137^{4\\cdot2^{2001}}+1}{137^{4\\cdot2^{2001}}-1} \\text{ is a complex number.}}\n"
+                }
+              ],
+              "other_format_gap": [
+                {
+                  "generated": 130,
+                  "gold": "\\sqrt{5}",
+                  "id": "math500-0086/2",
+                  "status": "unclosed_box",
+                  "stop_reason": "eos",
+                  "tail_excerpt": " have $4\\pi r^2 = 20\\pi$. Dividing both sides by $4\\pi$, we get $r^2 = 5$. Taking the square root of both sides, we get $r = \\boxed{\\sqrt{5}}$ meters.\nFinal Answer: \\boxed{\\sqrt{5}"
+                }
+              ],
+              "post_answer_continuation": [
+                {
+                  "generated": 152,
+                  "gold": "24",
+                  "id": "math500-0196/3",
+                  "status": "new_problem",
+                  "stop_reason": "new_problem",
+                  "tail_excerpt": "mial.  Then, we have\n\n\\begin{align*}\np(0) &= (-1)(-2)(-3)(-a) = 6a \\\\\np(4) &= (3)(2)(1)(4 - a) = 24 - 6a\n\\end{align*}Therefore, $p(0) + p(4) = 6a + 24 - 6a = \\boxed{24}.$\n\nProblem:"
+                },
+                {
+                  "generated": 228,
+                  "gold": "16",
+                  "id": "math500-0135/2",
+                  "status": "new_problem",
+                  "stop_reason": "new_problem",
+                  "tail_excerpt": "e, the equation of the hyperbola is\n\\[\\frac{(x + 3)^2}{144} - \\frac{(y - 2)^2}{25} = 1.\\]\nThus, $h = -3,$ $k = 2,$ $a = 12,$ and $b = 5,$ so $h + k + a + b = \\boxed{16}.$\n\nProblem:"
+                }
+              ],
+              "repetition_loop": [
+                {
+                  "generated": 1024,
+                  "gold": "\\text{even}",
+                  "id": "math500-0121/2",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "g(f(g(f(x)))))$ by the definition of even functions.\n$= f(g(f(g(f(x)))))$ by the definition of odd functions.\n$= f(g(f(g(f(x)))))$ by the definition of even functions.\n$= f(g(f(g(f"
+                },
+                {
+                  "generated": 1024,
+                  "gold": "1",
+                  "id": "math500-0481/7",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": " we have $\\omega^2 = \\frac{1}{\\omega}.$  Hence,\n\\[\\frac{1 + \\omega}{2\\omega} = \\frac{\\omega + \\frac{1}{\\omega}}{2} = \\frac{\\omega^2 + 1}{2\\omega} = \\frac{\\frac{1}{\\omega} + 1}{2} ="
+                }
+              ],
+              "strict_correct": [
+                {
+                  "generated": 138,
+                  "gold": "\\frac{3}{2}",
+                  "id": "math500-0049/5",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "$x = \\frac{\\log 8}{\\log 4}$. Using the change of base formula, we have $x = \\frac{\\log 2^3}{\\log 2^2} = \\frac{3 \\log 2}{2 \\log 2} = \\frac{3}{2}$.\nFinal Answer: \\boxed{\\frac{3}{2}}\n"
+                },
+                {
+                  "generated": 81,
+                  "gold": "58,500",
+                  "id": "math500-0344/4",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": " second letter, 10 options for the first digit, and 9 options for the second digit. So, the total number of license plates is 26 * 25 * 10 * 9 = 58500.\nFinal Answer: \\boxed{58500}\n"
+                }
+              ],
+              "trailing_text_after_box": [
+                {
+                  "generated": 215,
+                  "gold": "13",
+                  "id": "math500-0251/6",
+                  "status": "box_not_final",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "tion in slope-intercept form $y = mx + b$. Solving for $y$ gives $y = -3x + 12$. Therefore, the slope $m$ is -3.\nFinally, $a + b + m = 4 + 12 + (-3) = \\boxed{13}$. The answer is 13"
+                },
+                {
+                  "generated": 203,
+                  "gold": "\\text{Evelyn}",
+                  "id": "math500-0005/6",
+                  "status": "box_not_final",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "ed is $\\frac{1.4}{6.8}\\approx0.21$ miles per hour.  Therefore, Evelyn has the greatest average speed.  Therefore, the answer is $\\boxed{\\text{Evelyn}}$. The answer is \\text{Evelyn}"
+                }
+              ],
+              "unfinished_truncation": [
+                {
+                  "generated": 1024,
+                  "gold": "\\frac{3}{56}",
+                  "id": "math500-0012/6",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "}{-120} + \\frac{(8 - 2)(8 - 4)(8 - 5)(8 - 6)(8 - 7)}{24} \\\\\n&\\quad + \\frac{(8 - 2)(8 - 3)(8 - 5)(8 - 6)(8 - 7)}{-6} \\\\\n&\\quad + \\frac{(8 - 2)(8 - 3)(8 - 4)(8 - 6)(8 - 7)}{12} \\\\\n&\\"
+                },
+                {
+                  "generated": 1024,
+                  "gold": "46",
+                  "id": "math500-0069/0",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "9 \\pm \\sqrt{2161}}{32}.\\]Since $0 < x < 180,$ we must have $\\tan x^\\circ > 0,$ so $\\tan x^\\circ = \\frac{-9 + \\sqrt{2161}}{32}.$  Then\n\\[x = \\tan^{-1} \\left( \\frac{-9 + \\sqrt{2161}}"
+                }
+              ],
+              "unparsed_eos": [
+                {
+                  "generated": 143,
+                  "gold": "3",
+                  "id": "math500-0176/3",
+                  "status": "box_not_final",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "sible value of $m$ is 2.\nThis gives us $3(2) = 6$ and $100 - 4n = 6$, so $n = 23$.\nTherefore, the smallest possible value of $|m - n|$ is $|2 - 23| = \\boxed{21}$.\nThe answer is: 21"
+                },
+                {
+                  "generated": 323,
+                  "gold": "23",
+                  "id": "math500-0184/1",
+                  "status": "box_not_final",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "o get $2\\sqrt{2} + \\frac{4\\sqrt{3}}{3} = \\frac{6\\sqrt{2} + 4\\sqrt{3}}{3}$.\nSo, $a = 6$, $b = 4$, and $c = 3$, and the final answer is $a+b+c = 6+4+3 = \\boxed{13}$. The answer is 13"
+                }
+              ],
+              "wrong_math_reasoning": [
+                {
+                  "generated": 123,
+                  "gold": "\\sqrt{66}",
+                  "id": "math500-0393/1",
+                  "status": "verified",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "e known vertices. The distance from $P$ to the center of this face is the average of the distances from $P$ to the five known vertices, which is $\\frac{3+7+8+9+11}{5} = \\boxed{8}$."
+                },
+                {
+                  "generated": 294,
+                  "gold": "27648",
+                  "id": "math500-0471/6",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "{10}{12},$ and $d = \\frac{10}{12}.$  Therefore, the maximum value of $ab^2 c^3 d^4$ is $\\left( \\frac{10}{12} \\right)^{12}.$\nFinal Answer: \\boxed{\\left( \\frac{10}{12} \\right)^{12}}\n"
+                }
+              ]
+            },
+            "gaps_with_box": 251,
+            "n": 4000,
+            "stop_reasons": {
+              "boxed_line": 2005,
+              "cap": 183,
+              "eos": 1397,
+              "new_problem": 415
+            },
+            "sub_reason": {
+              "other_format_gap": 1,
+              "post_answer_continuation": 158,
+              "trailing_text_after_box": 92
+            },
+            "with_box": 3823
+          },
+          "unresolved": {
+            "math500-0127": [
+              "math500-0127/4"
+            ]
+          },
+          "votes": {
+            "math500-0001": 6,
+            "math500-0002": 4,
+            "math500-0003": 3,
+            "math500-0004": 8,
+            "math500-0005": 4,
+            "math500-0006": 4,
+            "math500-0007": 7,
+            "math500-0008": 0,
+            "math500-0009": 5,
+            "math500-0010": 0,
+            "math500-0011": 7,
+            "math500-0012": 0,
+            "math500-0013": 7,
+            "math500-0014": 5,
+            "math500-0015": 0,
+            "math500-0016": 1,
+            "math500-0017": 5,
+            "math500-0018": 1,
+            "math500-0019": 2,
+            "math500-0020": 0,
+            "math500-0021": 8,
+            "math500-0022": 0,
+            "math500-0023": 1,
+            "math500-0024": 1,
+            "math500-0025": 2,
+            "math500-0026": 0,
+            "math500-0027": 3,
+            "math500-0028": 6,
+            "math500-0029": 3,
+            "math500-0030": 5,
+            "math500-0031": 7,
+            "math500-0032": 8,
+            "math500-0033": 2,
+            "math500-0034": 0,
+            "math500-0035": 0,
+            "math500-0036": 6,
+            "math500-0037": 0,
+            "math500-0038": 7,
+            "math500-0039": 7,
+            "math500-0040": 7,
+            "math500-0041": 6,
+            "math500-0042": 1,
+            "math500-0043": 6,
+            "math500-0044": 0,
+            "math500-0045": 5,
+            "math500-0046": 5,
+            "math500-0047": 5,
+            "math500-0048": 5,
+            "math500-0049": 5,
+            "math500-0050": 8,
+            "math500-0051": 0,
+            "math500-0052": 5,
+            "math500-0053": 7,
+            "math500-0054": 4,
+            "math500-0055": 8,
+            "math500-0056": 6,
+            "math500-0057": 7,
+            "math500-0058": 5,
+            "math500-0059": 4,
+            "math500-0060": 7,
+            "math500-0061": 0,
+            "math500-0062": 4,
+            "math500-0063": 0,
+            "math500-0064": 0,
+            "math500-0065": 0,
+            "math500-0066": 8,
+            "math500-0067": 4,
+            "math500-0068": 8,
+            "math500-0069": 0,
+            "math500-0070": 3,
+            "math500-0071": 6,
+            "math500-0072": 1,
+            "math500-0073": 5,
+            "math500-0074": 7,
+            "math500-0075": 5,
+            "math500-0076": 3,
+            "math500-0077": 7,
+            "math500-0078": 8,
+            "math500-0079": 1,
+            "math500-0080": 7,
+            "math500-0081": 0,
+            "math500-0082": 6,
+            "math500-0083": 3,
+            "math500-0084": 3,
+            "math500-0085": 2,
+            "math500-0086": 3,
+            "math500-0087": 8,
+            "math500-0088": 7,
+            "math500-0089": 1,
+            "math500-0090": 5,
+            "math500-0091": 4,
+            "math500-0092": 5,
+            "math500-0093": 4,
+            "math500-0094": 5,
+            "math500-0095": 0,
+            "math500-0096": 0,
+            "math500-0097": 0,
+            "math500-0098": 5,
+            "math500-0099": 8,
+            "math500-0100": 0,
+            "math500-0101": 0,
+            "math500-0102": 0,
+            "math500-0103": 8,
+            "math500-0104": 0,
+            "math500-0105": 0,
+            "math500-0106": 3,
+            "math500-0107": 7,
+            "math500-0108": 8,
+            "math500-0109": 4,
+            "math500-0110": 0,
+            "math500-0111": 0,
+            "math500-0112": 8,
+            "math500-0113": 3,
+            "math500-0114": 6,
+            "math500-0115": 3,
+            "math500-0116": 7,
+            "math500-0117": 8,
+            "math500-0118": 7,
+            "math500-0119": 0,
+            "math500-0120": 0,
+            "math500-0121": 3,
+            "math500-0122": 8,
+            "math500-0123": 7,
+            "math500-0124": 1,
+            "math500-0125": 6,
+            "math500-0126": 8,
+            "math500-0127": 0,
+            "math500-0128": 6,
+            "math500-0129": 7,
+            "math500-0130": 0,
+            "math500-0131": 4,
+            "math500-0132": 5,
+            "math500-0133": 7,
+            "math500-0134": 8,
+            "math500-0135": 2,
+            "math500-0136": 5,
+            "math500-0137": 1,
+            "math500-0138": 5,
+            "math500-0139": 0,
+            "math500-0140": 5,
+            "math500-0141": 5,
+            "math500-0142": 2,
+            "math500-0143": 1,
+            "math500-0144": 0,
+            "math500-0145": 0,
+            "math500-0146": 0,
+            "math500-0147": 6,
+            "math500-0148": 1,
+            "math500-0149": 6,
+            "math500-0150": 3,
+            "math500-0151": 1,
+            "math500-0152": 3,
+            "math500-0153": 0,
+            "math500-0154": 4,
+            "math500-0155": 0,
+            "math500-0156": 6,
+            "math500-0157": 0,
+            "math500-0158": 4,
+            "math500-0159": 3,
+            "math500-0160": 2,
+            "math500-0161": 8,
+            "math500-0162": 8,
+            "math500-0163": 2,
+            "math500-0164": 1,
+            "math500-0165": 0,
+            "math500-0166": 5,
+            "math500-0167": 1,
+            "math500-0168": 7,
+            "math500-0169": 0,
+            "math500-0170": 7,
+            "math500-0171": 0,
+            "math500-0172": 8,
+            "math500-0173": 6,
+            "math500-0174": 5,
+            "math500-0175": 7,
+            "math500-0176": 1,
+            "math500-0177": 3,
+            "math500-0178": 1,
+            "math500-0179": 8,
+            "math500-0180": 0,
+            "math500-0181": 0,
+            "math500-0182": 7,
+            "math500-0183": 8,
+            "math500-0184": 2,
+            "math500-0185": 0,
+            "math500-0186": 8,
+            "math500-0187": 2,
+            "math500-0188": 5,
+            "math500-0189": 1,
+            "math500-0190": 0,
+            "math500-0191": 1,
+            "math500-0192": 8,
+            "math500-0193": 4,
+            "math500-0194": 6,
+            "math500-0195": 1,
+            "math500-0196": 3,
+            "math500-0197": 7,
+            "math500-0198": 1,
+            "math500-0199": 8,
+            "math500-0200": 6,
+            "math500-0201": 4,
+            "math500-0202": 2,
+            "math500-0203": 3,
+            "math500-0204": 4,
+            "math500-0205": 0,
+            "math500-0206": 0,
+            "math500-0207": 3,
+            "math500-0208": 2,
+            "math500-0209": 6,
+            "math500-0210": 2,
+            "math500-0211": 2,
+            "math500-0212": 5,
+            "math500-0213": 2,
+            "math500-0214": 0,
+            "math500-0215": 1,
+            "math500-0216": 5,
+            "math500-0217": 7,
+            "math500-0218": 3,
+            "math500-0219": 8,
+            "math500-0220": 0,
+            "math500-0221": 5,
+            "math500-0222": 7,
+            "math500-0223": 0,
+            "math500-0224": 1,
+            "math500-0225": 0,
+            "math500-0226": 6,
+            "math500-0227": 2,
+            "math500-0228": 8,
+            "math500-0229": 2,
+            "math500-0230": 7,
+            "math500-0231": 2,
+            "math500-0232": 2,
+            "math500-0233": 2,
+            "math500-0234": 1,
+            "math500-0235": 0,
+            "math500-0236": 5,
+            "math500-0237": 0,
+            "math500-0238": 2,
+            "math500-0239": 1,
+            "math500-0240": 0,
+            "math500-0241": 0,
+            "math500-0242": 1,
+            "math500-0243": 0,
+            "math500-0244": 7,
+            "math500-0245": 5,
+            "math500-0246": 0,
+            "math500-0247": 0,
+            "math500-0248": 3,
+            "math500-0249": 0,
+            "math500-0250": 1,
+            "math500-0251": 6,
+            "math500-0252": 0,
+            "math500-0253": 4,
+            "math500-0254": 8,
+            "math500-0255": 6,
+            "math500-0256": 4,
+            "math500-0257": 3,
+            "math500-0258": 8,
+            "math500-0259": 3,
+            "math500-0260": 8,
+            "math500-0261": 1,
+            "math500-0262": 6,
+            "math500-0263": 7,
+            "math500-0264": 6,
+            "math500-0265": 0,
+            "math500-0266": 7,
+            "math500-0267": 8,
+            "math500-0268": 4,
+            "math500-0269": 8,
+            "math500-0270": 7,
+            "math500-0271": 8,
+            "math500-0272": 3,
+            "math500-0273": 3,
+            "math500-0274": 5,
+            "math500-0275": 3,
+            "math500-0276": 7,
+            "math500-0277": 2,
+            "math500-0278": 8,
+            "math500-0279": 8,
+            "math500-0280": 3,
+            "math500-0281": 4,
+            "math500-0282": 0,
+            "math500-0283": 3,
+            "math500-0284": 5,
+            "math500-0285": 1,
+            "math500-0286": 0,
+            "math500-0287": 0,
+            "math500-0288": 1,
+            "math500-0289": 0,
+            "math500-0290": 3,
+            "math500-0291": 2,
+            "math500-0292": 2,
+            "math500-0293": 0,
+            "math500-0294": 3,
+            "math500-0295": 0,
+            "math500-0296": 1,
+            "math500-0297": 1,
+            "math500-0298": 0,
+            "math500-0299": 1,
+            "math500-0300": 5,
+            "math500-0301": 6,
+            "math500-0302": 1,
+            "math500-0303": 3,
+            "math500-0304": 0,
+            "math500-0305": 2,
+            "math500-0306": 4,
+            "math500-0307": 0,
+            "math500-0308": 5,
+            "math500-0309": 0,
+            "math500-0310": 3,
+            "math500-0311": 5,
+            "math500-0312": 2,
+            "math500-0313": 8,
+            "math500-0314": 4,
+            "math500-0315": 8,
+            "math500-0316": 0,
+            "math500-0317": 1,
+            "math500-0318": 0,
+            "math500-0319": 5,
+            "math500-0320": 8,
+            "math500-0321": 3,
+            "math500-0322": 7,
+            "math500-0323": 7,
+            "math500-0324": 5,
+            "math500-0325": 2,
+            "math500-0326": 8,
+            "math500-0327": 0,
+            "math500-0328": 0,
+            "math500-0329": 1,
+            "math500-0330": 8,
+            "math500-0331": 3,
+            "math500-0332": 1,
+            "math500-0333": 0,
+            "math500-0334": 1,
+            "math500-0335": 0,
+            "math500-0336": 6,
+            "math500-0337": 8,
+            "math500-0338": 3,
+            "math500-0339": 3,
+            "math500-0340": 1,
+            "math500-0341": 1,
+            "math500-0342": 4,
+            "math500-0343": 4,
+            "math500-0344": 6,
+            "math500-0345": 8,
+            "math500-0346": 7,
+            "math500-0347": 4,
+            "math500-0348": 8,
+            "math500-0349": 5,
+            "math500-0350": 1,
+            "math500-0351": 6,
+            "math500-0352": 2,
+            "math500-0353": 1,
+            "math500-0354": 5,
+            "math500-0355": 3,
+            "math500-0356": 0,
+            "math500-0357": 3,
+            "math500-0358": 1,
+            "math500-0359": 3,
+            "math500-0360": 1,
+            "math500-0361": 0,
+            "math500-0362": 0,
+            "math500-0363": 8,
+            "math500-0364": 6,
+            "math500-0365": 4,
+            "math500-0366": 2,
+            "math500-0367": 1,
+            "math500-0368": 8,
+            "math500-0369": 8,
+            "math500-0370": 3,
+            "math500-0371": 6,
+            "math500-0372": 0,
+            "math500-0373": 0,
+            "math500-0374": 5,
+            "math500-0375": 8,
+            "math500-0376": 4,
+            "math500-0377": 4,
+            "math500-0378": 5,
+            "math500-0379": 7,
+            "math500-0380": 0,
+            "math500-0381": 0,
+            "math500-0382": 0,
+            "math500-0383": 0,
+            "math500-0384": 5,
+            "math500-0385": 8,
+            "math500-0386": 6,
+            "math500-0387": 7,
+            "math500-0388": 7,
+            "math500-0389": 4,
+            "math500-0390": 3,
+            "math500-0391": 0,
+            "math500-0392": 1,
+            "math500-0393": 0,
+            "math500-0394": 4,
+            "math500-0395": 1,
+            "math500-0396": 6,
+            "math500-0397": 3,
+            "math500-0398": 8,
+            "math500-0399": 8,
+            "math500-0400": 8,
+            "math500-0401": 0,
+            "math500-0402": 0,
+            "math500-0403": 0,
+            "math500-0404": 1,
+            "math500-0405": 7,
+            "math500-0406": 5,
+            "math500-0407": 8,
+            "math500-0408": 5,
+            "math500-0409": 0,
+            "math500-0410": 2,
+            "math500-0411": 6,
+            "math500-0412": 8,
+            "math500-0413": 0,
+            "math500-0414": 7,
+            "math500-0415": 4,
+            "math500-0416": 1,
+            "math500-0417": 1,
+            "math500-0418": 1,
+            "math500-0419": 7,
+            "math500-0420": 0,
+            "math500-0421": 6,
+            "math500-0422": 0,
+            "math500-0423": 0,
+            "math500-0424": 0,
+            "math500-0425": 2,
+            "math500-0426": 0,
+            "math500-0427": 4,
+            "math500-0428": 5,
+            "math500-0429": 0,
+            "math500-0430": 0,
+            "math500-0431": 8,
+            "math500-0432": 0,
+            "math500-0433": 0,
+            "math500-0434": 8,
+            "math500-0435": 5,
+            "math500-0436": 4,
+            "math500-0437": 4,
+            "math500-0438": 4,
+            "math500-0439": 7,
+            "math500-0440": 6,
+            "math500-0441": 8,
+            "math500-0442": 7,
+            "math500-0443": 6,
+            "math500-0444": 7,
+            "math500-0445": 1,
+            "math500-0446": 0,
+            "math500-0447": 3,
+            "math500-0448": 5,
+            "math500-0449": 2,
+            "math500-0450": 7,
+            "math500-0451": 0,
+            "math500-0452": 4,
+            "math500-0453": 6,
+            "math500-0454": 7,
+            "math500-0455": 0,
+            "math500-0456": 8,
+            "math500-0457": 1,
+            "math500-0458": 8,
+            "math500-0459": 3,
+            "math500-0460": 0,
+            "math500-0461": 0,
+            "math500-0462": 3,
+            "math500-0463": 5,
+            "math500-0464": 7,
+            "math500-0465": 4,
+            "math500-0466": 8,
+            "math500-0467": 1,
+            "math500-0468": 6,
+            "math500-0469": 4,
+            "math500-0470": 8,
+            "math500-0471": 0,
+            "math500-0472": 7,
+            "math500-0473": 5,
+            "math500-0474": 1,
+            "math500-0475": 7,
+            "math500-0476": 1,
+            "math500-0477": 7,
+            "math500-0478": 3,
+            "math500-0479": 0,
+            "math500-0480": 4,
+            "math500-0481": 1,
+            "math500-0482": 0,
+            "math500-0483": 3,
+            "math500-0484": 0,
+            "math500-0485": 1,
+            "math500-0486": 0,
+            "math500-0487": 8,
+            "math500-0488": 6,
+            "math500-0489": 8,
+            "math500-0490": 3,
+            "math500-0491": 0,
+            "math500-0492": 2,
+            "math500-0493": 6,
+            "math500-0494": 0,
+            "math500-0495": 0,
+            "math500-0496": 3,
+            "math500-0497": 2,
+            "math500-0498": 0,
+            "math500-0499": 1,
+            "math500-0500": 2
+          }
+        },
+        "SFT": {
+          "by_topic": {
+            "Algebra": {
+              "majority_reliable": 14,
+              "solid_mastered": 102,
+              "unstable_frontier": 6,
+              "zero_strict_hard_wall": 2
+            },
+            "Counting & Probability": {
+              "majority_reliable": 5,
+              "solid_mastered": 20,
+              "unstable_frontier": 10,
+              "zero_strict_hard_wall": 3
+            },
+            "Geometry": {
+              "majority_reliable": 6,
+              "solid_mastered": 19,
+              "unstable_frontier": 9,
+              "zero_strict_hard_wall": 7
+            },
+            "Intermediate Algebra": {
+              "majority_reliable": 8,
+              "solid_mastered": 35,
+              "unstable_frontier": 25,
+              "zero_strict_hard_wall": 29
+            },
+            "Number Theory": {
+              "majority_reliable": 10,
+              "solid_mastered": 37,
+              "unstable_frontier": 14,
+              "zero_strict_hard_wall": 1
+            },
+            "Prealgebra": {
+              "majority_reliable": 12,
+              "solid_mastered": 59,
+              "unstable_frontier": 8,
+              "zero_strict_hard_wall": 3
+            },
+            "Precalculus": {
+              "majority_reliable": 8,
+              "solid_mastered": 21,
+              "unstable_frontier": 19,
+              "zero_strict_hard_wall": 8
+            }
+          },
+          "counts": {
+            "majority_reliable": 63,
+            "solid_mastered": 293,
+            "unstable_frontier": 91,
+            "zero_strict_hard_wall": 53
+          },
+          "draws": {
+            "capped": {
+              "repetition_loop": 11,
+              "unfinished_truncation": 43
+            },
+            "counts": {
+              "continuation_drift": 0,
+              "fake_code_execution": 0,
+              "format_protocol_gap": 1,
+              "infra_timeout": 0,
+              "repetition_loop": 22,
+              "strict_correct": 2845,
+              "unfinished_truncation": 43,
+              "unparsed_eos": 14,
+              "wrong_math_reasoning": 1075
+            },
+            "examples": {
+              "repetition_loop": [
+                {
+                  "generated": 800,
+                  "gold": "29",
+                  "id": "math500-0476/3",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "rac{433}{288}\n\\]\n\nHowever, this is incorrect. Correcting, we find:\n\n\\[\np = \\frac{31}{48}\n\\]\n\nThus, \\( m = 31 \\) and \\( n = 48 \\), giving \\( m + n = 79 \\).\nFinal Answer: \\boxed{79}\n"
+                },
+                {
+                  "generated": 1024,
+                  "gold": "13535",
+                  "id": "math500-0022/1",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "strict_correct": [
+                {
+                  "generated": 212,
+                  "gold": "-50",
+                  "id": "math500-0017/7",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "ch is 100 terms.\n- Since each pair consists of 2 terms, the number of pairs is \\(100 / 2 = 50\\).\n\nThus, the sum of all pairs is \\(50 \\times (-1) = -50\\).\nFinal Answer: \\boxed{-50}\n"
+                },
+                {
+                  "generated": 246,
+                  "gold": "4",
+                  "id": "math500-0194/2",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "m 1\\)\n- \\(\\frac{1}{2}\\)\n- \\(\\frac{-1}{2}\\)\n\nThus, the possible rational roots are \\(\\pm 1\\) and \\(\\pm \\frac{1}{2}\\). These are four distinct possibilities.\nFinal Answer: \\boxed{4}\n"
+                }
+              ],
+              "trailing_text_after_box": [
+                {
+                  "generated": 275,
+                  "gold": "1",
+                  "id": "math500-0284/2",
+                  "status": "box_not_final",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "\n\\[\n\\dfrac{37 \\cdot 8}{8 \\cdot 37} = 1\n\\]\n\nThus, the expression simplifies to:\n\n\\[\n1^{55}\n\\]\n\nSince any number raised to any power is still 1, the final answer is:\n\n\\[\n\\boxed{1}\n}\n"
+                }
+              ],
+              "unfinished_truncation": [
+                {
+                  "generated": 1024,
+                  "gold": "12",
+                  "id": "math500-0237/0",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "2 \\csc 20^\\circ \\csc 10^\\circ\n\\]\n\\[\n\\csc^2 20^\\circ - 1 = 2 \\csc 40^\\circ \\csc 20^\\circ\n\\]\n\\[\n\\csc^2 40^\\circ - 1 = 2 \\csc 80^\\circ \\csc 40^\\circ\n\\]\n\nSumming these results, we find"
+                },
+                {
+                  "generated": 1024,
+                  "gold": "1736",
+                  "id": "math500-0171/5",
+                  "status": "missing_final_answer",
+                  "stop_reason": "cap",
+                  "tail_excerpt": "( \\frac{5 - \\sqrt{41}}{2} \\right) \\times \\left( \\frac{5 + \\sqrt{41}}{2} \\right)\n\\]\n\nCalculating step-by-step:\n\n\\[\n(-7) \\times (-4) = 28\n\\]\n\n\\[\n\\left( \\frac{5 - \\sqrt{41}}{2} \\right"
+                }
+              ],
+              "unparsed_eos": [
+                {
+                  "generated": 533,
+                  "gold": "12",
+                  "id": "math500-0380/5",
+                  "status": "pred_parse_failed",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "\\(1.35\\).\n\nThus, the grade where the number of male bus riders is closest to \\(135\\%\\) of the number of female bus riders is the 12th grade.\nFinal Answer: \\boxed{12^{\\mathrm{th}}}\n"
+                },
+                {
+                  "generated": 636,
+                  "gold": "1,-2",
+                  "id": "math500-0026/1",
+                  "status": "empty_box",
+                  "stop_reason": "eos",
+                  "tail_excerpt": "}}{2} = 1 \\pm \\sqrt{3} \\]\n\nSince \\( 1 + \\sqrt{3} \\) and \\( 1 - \\sqrt{3} \\) are not integers, there are no integers \\( n \\) such that \\( f(n) = n \\).\n\nThe final answer is: \\boxed{}\n"
+                }
+              ],
+              "wrong_math_reasoning": [
+                {
+                  "generated": 542,
+                  "gold": "145^\\circ",
+                  "id": "math500-0101/7",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": "at the sum of angles at vertices \\(B\\) and \\(D\\) is \\(180^\\circ\\):\n\n\\[\n110^\\circ + \\alpha = 180^\\circ\n\\]\n\nSolving for \\(\\alpha\\):\n\n\\[\n\\alpha = 70^\\circ\n\\]\nFinal Answer: \\boxed{70}\n"
+                },
+                {
+                  "generated": 867,
+                  "gold": "406",
+                  "id": "math500-0413/2",
+                  "status": "verified",
+                  "stop_reason": "boxed_line",
+                  "tail_excerpt": " 2x + 1) = 1.7x^2 - 3.4x + 1.7 \\]\n\nEvaluating \\( P(16) \\):\n\\[ P(16) = 1.7(16^2) - 3.4(16) + 1.7 = 1.7(256) - 54.4 + 1.7 = 435.2 - 54.4 + 1.7 = 382.5 \\]\nFinal Answer: \\boxed{382.5}\n"
+                }
+              ]
+            },
+            "gaps_with_box": 1,
+            "n": 4000,
+            "stop_reasons": {
+              "boxed_line": 3926,
+              "cap": 54,
+              "eos": 20
+            },
+            "sub_reason": {
+              "trailing_text_after_box": 1
+            },
+            "with_box": 3946
+          },
+          "unresolved": {},
+          "votes": {
+            "math500-0001": 8,
+            "math500-0002": 8,
+            "math500-0003": 8,
+            "math500-0004": 8,
+            "math500-0005": 8,
+            "math500-0006": 8,
+            "math500-0007": 7,
+            "math500-0008": 4,
+            "math500-0009": 8,
+            "math500-0010": 1,
+            "math500-0011": 6,
+            "math500-0012": 0,
+            "math500-0013": 8,
+            "math500-0014": 8,
+            "math500-0015": 2,
+            "math500-0016": 3,
+            "math500-0017": 8,
+            "math500-0018": 5,
+            "math500-0019": 5,
+            "math500-0020": 8,
+            "math500-0021": 8,
+            "math500-0022": 0,
+            "math500-0023": 5,
+            "math500-0024": 8,
+            "math500-0025": 4,
+            "math500-0026": 0,
+            "math500-0027": 0,
+            "math500-0028": 8,
+            "math500-0029": 8,
+            "math500-0030": 8,
+            "math500-0031": 8,
+            "math500-0032": 8,
+            "math500-0033": 8,
+            "math500-0034": 3,
+            "math500-0035": 8,
+            "math500-0036": 8,
+            "math500-0037": 4,
+            "math500-0038": 8,
+            "math500-0039": 8,
+            "math500-0040": 4,
+            "math500-0041": 8,
+            "math500-0042": 8,
+            "math500-0043": 8,
+            "math500-0044": 0,
+            "math500-0045": 8,
+            "math500-0046": 8,
+            "math500-0047": 8,
+            "math500-0048": 8,
+            "math500-0049": 8,
+            "math500-0050": 8,
+            "math500-0051": 1,
+            "math500-0052": 8,
+            "math500-0053": 8,
+            "math500-0054": 8,
+            "math500-0055": 8,
+            "math500-0056": 8,
+            "math500-0057": 8,
+            "math500-0058": 8,
+            "math500-0059": 3,
+            "math500-0060": 8,
+            "math500-0061": 0,
+            "math500-0062": 6,
+            "math500-0063": 5,
+            "math500-0064": 7,
+            "math500-0065": 0,
+            "math500-0066": 8,
+            "math500-0067": 8,
+            "math500-0068": 8,
+            "math500-0069": 5,
+            "math500-0070": 7,
+            "math500-0071": 8,
+            "math500-0072": 7,
+            "math500-0073": 8,
+            "math500-0074": 8,
+            "math500-0075": 8,
+            "math500-0076": 8,
+            "math500-0077": 7,
+            "math500-0078": 8,
+            "math500-0079": 4,
+            "math500-0080": 8,
+            "math500-0081": 0,
+            "math500-0082": 6,
+            "math500-0083": 5,
+            "math500-0084": 7,
+            "math500-0085": 7,
+            "math500-0086": 8,
+            "math500-0087": 8,
+            "math500-0088": 8,
+            "math500-0089": 2,
+            "math500-0090": 7,
+            "math500-0091": 5,
+            "math500-0092": 6,
+            "math500-0093": 8,
+            "math500-0094": 8,
+            "math500-0095": 0,
+            "math500-0096": 8,
+            "math500-0097": 0,
+            "math500-0098": 7,
+            "math500-0099": 8,
+            "math500-0100": 1,
+            "math500-0101": 1,
+            "math500-0102": 0,
+            "math500-0103": 8,
+            "math500-0104": 0,
+            "math500-0105": 2,
+            "math500-0106": 6,
+            "math500-0107": 8,
+            "math500-0108": 8,
+            "math500-0109": 4,
+            "math500-0110": 1,
+            "math500-0111": 0,
+            "math500-0112": 8,
+            "math500-0113": 6,
+            "math500-0114": 8,
+            "math500-0115": 8,
+            "math500-0116": 3,
+            "math500-0117": 8,
+            "math500-0118": 8,
+            "math500-0119": 0,
+            "math500-0120": 1,
+            "math500-0121": 2,
+            "math500-0122": 8,
+            "math500-0123": 8,
+            "math500-0124": 5,
+            "math500-0125": 8,
+            "math500-0126": 8,
+            "math500-0127": 1,
+            "math500-0128": 7,
+            "math500-0129": 8,
+            "math500-0130": 2,
+            "math500-0131": 4,
+            "math500-0132": 8,
+            "math500-0133": 8,
+            "math500-0134": 8,
+            "math500-0135": 7,
+            "math500-0136": 8,
+            "math500-0137": 6,
+            "math500-0138": 8,
+            "math500-0139": 0,
+            "math500-0140": 8,
+            "math500-0141": 8,
+            "math500-0142": 8,
+            "math500-0143": 8,
+            "math500-0144": 8,
+            "math500-0145": 8,
+            "math500-0146": 1,
+            "math500-0147": 8,
+            "math500-0148": 0,
+            "math500-0149": 8,
+            "math500-0150": 7,
+            "math500-0151": 0,
+            "math500-0152": 5,
+            "math500-0153": 1,
+            "math500-0154": 6,
+            "math500-0155": 0,
+            "math500-0156": 8,
+            "math500-0157": 0,
+            "math500-0158": 8,
+            "math500-0159": 7,
+            "math500-0160": 8,
+            "math500-0161": 8,
+            "math500-0162": 8,
+            "math500-0163": 8,
+            "math500-0164": 5,
+            "math500-0165": 1,
+            "math500-0166": 8,
+            "math500-0167": 6,
+            "math500-0168": 8,
+            "math500-0169": 1,
+            "math500-0170": 8,
+            "math500-0171": 0,
+            "math500-0172": 8,
+            "math500-0173": 8,
+            "math500-0174": 6,
+            "math500-0175": 8,
+            "math500-0176": 5,
+            "math500-0177": 3,
+            "math500-0178": 5,
+            "math500-0179": 7,
+            "math500-0180": 6,
+            "math500-0181": 6,
+            "math500-0182": 8,
+            "math500-0183": 8,
+            "math500-0184": 8,
+            "math500-0185": 1,
+            "math500-0186": 8,
+            "math500-0187": 8,
+            "math500-0188": 8,
+            "math500-0189": 0,
+            "math500-0190": 0,
+            "math500-0191": 6,
+            "math500-0192": 8,
+            "math500-0193": 7,
+            "math500-0194": 8,
+            "math500-0195": 0,
+            "math500-0196": 7,
+            "math500-0197": 8,
+            "math500-0198": 5,
+            "math500-0199": 8,
+            "math500-0200": 8,
+            "math500-0201": 8,
+            "math500-0202": 7,
+            "math500-0203": 7,
+            "math500-0204": 8,
+            "math500-0205": 0,
+            "math500-0206": 7,
+            "math500-0207": 8,
+            "math500-0208": 8,
+            "math500-0209": 8,
+            "math500-0210": 5,
+            "math500-0211": 6,
+            "math500-0212": 8,
+            "math500-0213": 8,
+            "math500-0214": 0,
+            "math500-0215": 1,
+            "math500-0216": 8,
+            "math500-0217": 8,
+            "math500-0218": 8,
+            "math500-0219": 8,
+            "math500-0220": 0,
+            "math500-0221": 8,
+            "math500-0222": 8,
+            "math500-0223": 0,
+            "math500-0224": 6,
+            "math500-0225": 2,
+            "math500-0226": 8,
+            "math500-0227": 4,
+            "math500-0228": 8,
+            "math500-0229": 1,
+            "math500-0230": 8,
+            "math500-0231": 8,
+            "math500-0232": 8,
+            "math500-0233": 2,
+            "math500-0234": 8,
+            "math500-0235": 2,
+            "math500-0236": 8,
+            "math500-0237": 0,
+            "math500-0238": 8,
+            "math500-0239": 5,
+            "math500-0240": 1,
+            "math500-0241": 0,
+            "math500-0242": 5,
+            "math500-0243": 5,
+            "math500-0244": 8,
+            "math500-0245": 6,
+            "math500-0246": 0,
+            "math500-0247": 2,
+            "math500-0248": 7,
+            "math500-0249": 0,
+            "math500-0250": 0,
+            "math500-0251": 8,
+            "math500-0252": 6,
+            "math500-0253": 8,
+            "math500-0254": 8,
+            "math500-0255": 8,
+            "math500-0256": 8,
+            "math500-0257": 7,
+            "math500-0258": 8,
+            "math500-0259": 8,
+            "math500-0260": 8,
+            "math500-0261": 8,
+            "math500-0262": 7,
+            "math500-0263": 8,
+            "math500-0264": 8,
+            "math500-0265": 0,
+            "math500-0266": 8,
+            "math500-0267": 8,
+            "math500-0268": 7,
+            "math500-0269": 8,
+            "math500-0270": 8,
+            "math500-0271": 8,
+            "math500-0272": 7,
+            "math500-0273": 2,
+            "math500-0274": 7,
+            "math500-0275": 4,
+            "math500-0276": 8,
+            "math500-0277": 8,
+            "math500-0278": 8,
+            "math500-0279": 8,
+            "math500-0280": 5,
+            "math500-0281": 8,
+            "math500-0282": 5,
+            "math500-0283": 8,
+            "math500-0284": 7,
+            "math500-0285": 1,
+            "math500-0286": 0,
+            "math500-0287": 0,
+            "math500-0288": 5,
+            "math500-0289": 4,
+            "math500-0290": 8,
+            "math500-0291": 7,
+            "math500-0292": 5,
+            "math500-0293": 2,
+            "math500-0294": 8,
+            "math500-0295": 4,
+            "math500-0296": 1,
+            "math500-0297": 4,
+            "math500-0298": 8,
+            "math500-0299": 7,
+            "math500-0300": 3,
+            "math500-0301": 8,
+            "math500-0302": 6,
+            "math500-0303": 4,
+            "math500-0304": 1,
+            "math500-0305": 8,
+            "math500-0306": 8,
+            "math500-0307": 0,
+            "math500-0308": 6,
+            "math500-0309": 0,
+            "math500-0310": 4,
+            "math500-0311": 5,
+            "math500-0312": 6,
+            "math500-0313": 8,
+            "math500-0314": 7,
+            "math500-0315": 8,
+            "math500-0316": 7,
+            "math500-0317": 7,
+            "math500-0318": 1,
+            "math500-0319": 8,
+            "math500-0320": 8,
+            "math500-0321": 6,
+            "math500-0322": 7,
+            "math500-0323": 8,
+            "math500-0324": 5,
+            "math500-0325": 2,
+            "math500-0326": 8,
+            "math500-0327": 4,
+            "math500-0328": 0,
+            "math500-0329": 2,
+            "math500-0330": 8,
+            "math500-0331": 8,
+            "math500-0332": 8,
+            "math500-0333": 1,
+            "math500-0334": 6,
+            "math500-0335": 8,
+            "math500-0336": 8,
+            "math500-0337": 8,
+            "math500-0338": 8,
+            "math500-0339": 8,
+            "math500-0340": 5,
+            "math500-0341": 1,
+            "math500-0342": 8,
+            "math500-0343": 7,
+            "math500-0344": 8,
+            "math500-0345": 8,
+            "math500-0346": 8,
+            "math500-0347": 8,
+            "math500-0348": 8,
+            "math500-0349": 8,
+            "math500-0350": 1,
+            "math500-0351": 8,
+            "math500-0352": 3,
+            "math500-0353": 0,
+            "math500-0354": 8,
+            "math500-0355": 7,
+            "math500-0356": 0,
+            "math500-0357": 7,
+            "math500-0358": 5,
+            "math500-0359": 1,
+            "math500-0360": 1,
+            "math500-0361": 8,
+            "math500-0362": 6,
+            "math500-0363": 8,
+            "math500-0364": 8,
+            "math500-0365": 5,
+            "math500-0366": 3,
+            "math500-0367": 4,
+            "math500-0368": 8,
+            "math500-0369": 8,
+            "math500-0370": 6,
+            "math500-0371": 8,
+            "math500-0372": 0,
+            "math500-0373": 1,
+            "math500-0374": 8,
+            "math500-0375": 8,
+            "math500-0376": 8,
+            "math500-0377": 6,
+            "math500-0378": 6,
+            "math500-0379": 8,
+            "math500-0380": 2,
+            "math500-0381": 3,
+            "math500-0382": 1,
+            "math500-0383": 7,
+            "math500-0384": 8,
+            "math500-0385": 8,
+            "math500-0386": 2,
+            "math500-0387": 8,
+            "math500-0388": 8,
+            "math500-0389": 8,
+            "math500-0390": 6,
+            "math500-0391": 6,
+            "math500-0392": 8,
+            "math500-0393": 1,
+            "math500-0394": 8,
+            "math500-0395": 3,
+            "math500-0396": 8,
+            "math500-0397": 5,
+            "math500-0398": 8,
+            "math500-0399": 7,
+            "math500-0400": 8,
+            "math500-0401": 0,
+            "math500-0402": 0,
+            "math500-0403": 5,
+            "math500-0404": 4,
+            "math500-0405": 8,
+            "math500-0406": 8,
+            "math500-0407": 8,
+            "math500-0408": 8,
+            "math500-0409": 1,
+            "math500-0410": 6,
+            "math500-0411": 8,
+            "math500-0412": 8,
+            "math500-0413": 3,
+            "math500-0414": 8,
+            "math500-0415": 8,
+            "math500-0416": 5,
+            "math500-0417": 7,
+            "math500-0418": 5,
+            "math500-0419": 8,
+            "math500-0420": 0,
+            "math500-0421": 7,
+            "math500-0422": 0,
+            "math500-0423": 0,
+            "math500-0424": 4,
+            "math500-0425": 8,
+            "math500-0426": 0,
+            "math500-0427": 8,
+            "math500-0428": 8,
+            "math500-0429": 4,
+            "math500-0430": 7,
+            "math500-0431": 8,
+            "math500-0432": 3,
+            "math500-0433": 0,
+            "math500-0434": 8,
+            "math500-0435": 7,
+            "math500-0436": 8,
+            "math500-0437": 2,
+            "math500-0438": 6,
+            "math500-0439": 8,
+            "math500-0440": 7,
+            "math500-0441": 8,
+            "math500-0442": 8,
+            "math500-0443": 8,
+            "math500-0444": 8,
+            "math500-0445": 1,
+            "math500-0446": 0,
+            "math500-0447": 7,
+            "math500-0448": 7,
+            "math500-0449": 5,
+            "math500-0450": 8,
+            "math500-0451": 2,
+            "math500-0452": 8,
+            "math500-0453": 8,
+            "math500-0454": 7,
+            "math500-0455": 1,
+            "math500-0456": 8,
+            "math500-0457": 7,
+            "math500-0458": 8,
+            "math500-0459": 3,
+            "math500-0460": 7,
+            "math500-0461": 1,
+            "math500-0462": 8,
+            "math500-0463": 8,
+            "math500-0464": 8,
+            "math500-0465": 8,
+            "math500-0466": 8,
+            "math500-0467": 5,
+            "math500-0468": 8,
+            "math500-0469": 8,
+            "math500-0470": 8,
+            "math500-0471": 3,
+            "math500-0472": 8,
+            "math500-0473": 8,
+            "math500-0474": 4,
+            "math500-0475": 8,
+            "math500-0476": 1,
+            "math500-0477": 8,
+            "math500-0478": 2,
+            "math500-0479": 0,
+            "math500-0480": 8,
+            "math500-0481": 8,
+            "math500-0482": 0,
+            "math500-0483": 1,
+            "math500-0484": 4,
+            "math500-0485": 8,
+            "math500-0486": 1,
+            "math500-0487": 8,
+            "math500-0488": 5,
+            "math500-0489": 8,
+            "math500-0490": 4,
+            "math500-0491": 2,
+            "math500-0492": 0,
+            "math500-0493": 8,
+            "math500-0494": 7,
+            "math500-0495": 2,
+            "math500-0496": 7,
+            "math500-0497": 8,
+            "math500-0498": 0,
+            "math500-0499": 1,
+            "math500-0500": 8
+          }
+        }
+      },
+      "reference": "B",
+      "regressions": {
+        "SFT": []
+      },
+      "transitions": {
+        "B->SFT": {
+          "majority_reliable": {
+            "majority_reliable": 9,
+            "solid_mastered": 77,
+            "unstable_frontier": 2
+          },
+          "solid_mastered": {
+            "majority_reliable": 1,
+            "solid_mastered": 110,
+            "unstable_frontier": 2
+          },
+          "unstable_frontier": {
+            "majority_reliable": 43,
+            "solid_mastered": 91,
+            "unstable_frontier": 40,
+            "zero_strict_hard_wall": 8
+          },
+          "zero_strict_format_hit": {
+            "majority_reliable": 3,
+            "solid_mastered": 10,
+            "unstable_frontier": 11
+          },
+          "zero_strict_hard_wall": {
+            "majority_reliable": 7,
+            "solid_mastered": 5,
+            "unstable_frontier": 36,
+            "zero_strict_hard_wall": 45
+          }
+        },
+        "SFT->B": {
+          "majority_reliable": {
+            "majority_reliable": 9,
+            "solid_mastered": 1,
+            "unstable_frontier": 43,
+            "zero_strict_format_hit": 3,
+            "zero_strict_hard_wall": 7
+          },
+          "solid_mastered": {
+            "majority_reliable": 77,
+            "solid_mastered": 110,
+            "unstable_frontier": 91,
+            "zero_strict_format_hit": 10,
+            "zero_strict_hard_wall": 5
+          },
+          "unstable_frontier": {
+            "majority_reliable": 2,
+            "solid_mastered": 2,
+            "unstable_frontier": 40,
+            "zero_strict_format_hit": 11,
+            "zero_strict_hard_wall": 36
+          },
+          "zero_strict_hard_wall": {
+            "unstable_frontier": 8,
+            "zero_strict_hard_wall": 45
+          }
+        }
+      }
+    }
+  }
+}

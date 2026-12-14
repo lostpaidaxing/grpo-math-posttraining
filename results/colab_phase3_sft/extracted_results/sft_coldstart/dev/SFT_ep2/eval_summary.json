@@ -1,0 +1,51 @@
+{
+  "label": "SFT_ep2",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/sft_coldstart/train_SFT/checkpoint-epoch_2",
+    "kind": "peft_dir"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "dapo_dev": {
+      "questions": 386,
+      "strict_correct": 120,
+      "strict_accuracy": 0.31088082901554404,
+      "loose_correct": 120,
+      "loose_accuracy": 0.31088082901554404,
+      "parsed_count": 341,
+      "parse_rate": 0.883419689119171,
+      "truncated_count": 31,
+      "truncation_rate": 0.08031088082901554,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "answer_line": 341,
+        "eos": 14,
+        "cap": 31
+      },
+      "statuses": {
+        "parsed": 341,
+        "invalid_integer": 14,
+        "missing_final_line": 31
+      },
+      "generated_tokens": 224026,
+      "physical_tokens": 224369,
+      "mean_tokens": 580.3782383419689,
+      "mean_physical_tokens": 581.2668393782384,
+      "wall_seconds": 50.64,
+      "by_topic_strict_accuracy": {
+        "algebra": 0.3404,
+        "arithmetic": 0.7,
+        "combinatorics": 0.4,
+        "geometry": 0.2208,
+        "number_theory": 0.2623,
+        "other": 0.3129,
+        "probability": 0.4167
+      }
+    }
+  }
+}

@@ -93,6 +93,10 @@ write_status "RUNNING" 0
             tar -xzf /content/shared_c0_s42arms.tar.gz -C "${OUT_ROOT}"
         fi
         bash scripts/cloud/colab_launch.sh /content/cloud_data_bundle.tar.gz --out-root "${OUT_ROOT}" "$@"
+    elif [[ "$MODE" == "phase3-rl" ]]; then
+        tar -xzf /content/shared_c0_s42arms.tar.gz -C "$OUT_ROOT"
+        bash scripts/cloud/cloud_bootstrap.sh /content/cloud_data_bundle.tar.gz --model-repo Qwen/Qwen3-4B-Base
+        COLAB_REMOTE_RUNNER=1 bash scripts/cloud/run_phase3_rl_suite.sh --out-root "$OUT_ROOT" "$@"
     elif [[ "$MODE" == "phase3-sft" ]]; then
         for shared in /content/shared_c0_s42arms.tar.gz /content/shared_phase2_base.tar.gz; do
             if [[ -f "$shared" ]]; then

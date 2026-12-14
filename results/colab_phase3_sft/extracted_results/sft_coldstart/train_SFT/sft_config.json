@@ -1,0 +1,29 @@
+{
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "data": "data/processed/sft/coldstart_sft_2400.jsonl",
+  "out_dir": "/content/grpo_work/formal_run/sft_coldstart/train_SFT",
+  "merge_only": false,
+  "adapter": null,
+  "device": "cuda",
+  "epochs": 2,
+  "micro_batch_size": 4,
+  "grad_accum": 4,
+  "lr": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "max_grad_norm": 1.0,
+  "seed": 42,
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "projections": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "examples": 2400,
+  "warmup_steps": 30
+}

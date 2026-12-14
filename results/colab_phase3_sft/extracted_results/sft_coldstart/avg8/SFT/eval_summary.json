@@ -1,0 +1,23 @@
+{
+  "label": "SFT",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": {
+    "path": "/content/grpo_work/formal_run/sft_coldstart/train_SFT/checkpoint-selected",
+    "kind": "peft_dir"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "math500": {
+      "questions": 500,
+      "num_samples": 8,
+      "mean_strict_acc": 0.71125,
+      "mean_loose_acc": 0.7115,
+      "pass_at_k": 0.894,
+      "infra_failure_count": 0,
+      "physical_tokens": 1664016
+    }
+  }
+}
