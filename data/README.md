@@ -24,9 +24,17 @@
 | [AIME 2025](processed/eval/aime25.jsonl) | 30 | `math-ai/aime25` |
 | [DAPO-dev](processed/rl/dapo_en_dev.jsonl) | 386 | DAPO 英文开发集 |
 
+## SFT 冷启动
+
+[2,400 条训练样本](processed/sft/coldstart_sft_2400.jsonl)来自 `qihoo360/Light-R1-SFTData`，只保留 `</think>` 后的解答。其中 1,200 条用整数答案行，1,200 条用带框的符号答案。每条样本分别保存提示和回答，训练只计算回答与末尾 EOS 的损失。按 Qwen3-4B-Base 分词，每轮监督 1,069,752 个 token，含 2,400 个 EOS。
+
+[构建脚本](../scripts/data/build_sft_coldstart.py)从 17,001 条跨来源答案一致的记录中筛选。先排除与 RL 池题面重合的样本，再用题面指纹、竞赛题号和文本相似度对照六套评测与开发集。筛选后对导出样本重新计算相似度，阈值与实测最大值见[统计文件](../configs/sft_coldstart_manifest.json)。这些检查能发现相同题面和部分改写，不能排除所有语义重复。答案一致也不保证中间推导正确。
+
+重建时需准备本地 Qwen3-4B-Base 分词器、训练依赖和 scikit-learn，在下方数据处理步骤后运行 `python scripts/data/build_sft_coldstart.py`。
+
 ## 从原始数据重新处理
 
-下面的命令会下载模型和原始语料，包括早期对照用的 OpenR1-Math-220k 和 Light-R1-SFTData。两套辅助语料没有用于这里的 GRPO 训练。运行前需要安装 curl，重新构建会覆盖本地处理结果和隔离清单。
+下面的命令会下载模型和原始语料，包括用于核对答案的 OpenR1-Math-220k 和用于冷启动的 Light-R1-SFTData。运行前需要安装 curl，重新构建会覆盖本地处理结果和隔离清单。
 
 ~~~bash
 python -m pip install -r requirements.txt scikit-learn

@@ -4,6 +4,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_FILES = [
+    "data/processed/sft/coldstart_sft_2400.jsonl",
+    "configs/sft_coldstart_manifest.json",
     "data/processed/rl/dapo_en_train_pool.jsonl",
     "data/processed/rl/dapo_probe_candidates.jsonl",
     "data/processed/rl/dapo_en_dev.jsonl",

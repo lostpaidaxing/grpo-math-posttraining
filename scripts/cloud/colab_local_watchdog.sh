@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs locally inside WSL2 (Ubuntu-Colab) on the user's Windows PC (E: drive).
-# Polls the Colab session every POLL_SEC seconds, syncs live progress to E:\Workspace\grpo-math-posttraining\results\...,
+# Runs locally inside WSL2. Polls Colab and syncs live progress to LOCAL_OUT,
 # and AUTOMATICALLY downloads final results + executes `colab stop -s <SESSION>` the moment the remote job
 # finishes (COMPLETED or FAILED) or exceeds MAX_HOURS — preventing idle compute-unit burn after job exit.
 set -uo pipefail
@@ -78,6 +77,20 @@ download_final_artifacts() {
     log "Downloading final logs & results archive from session '${SESSION}'..."
     timeout -k 3 15 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/run_status.json "${LOCAL_OUT}/remote_run_status.json" >> "${WLOG}" 2>&1 || true
     timeout -k 3 25 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/formal_suite.log "${LOCAL_OUT}/formal_suite.log" >> "${WLOG}" 2>&1 || true
+    if grep -q 'phase3-sft' "$LOCAL_OUT/remote_run_status.json" "$WSTATUS" 2>/dev/null; then
+        local adapter="$LOCAL_OUT/sft_selected_lora.tar.gz"
+        for attempt in 1 2; do
+            if timeout -k 3 120 "${COLAB_CMD[@]}" download -s "$SESSION" /content/sft_selected_lora.tar.gz "$adapter.part$attempt" >> "$WLOG" 2>&1 &&
+               tar -tzf "$adapter.part$attempt" checkpoint-selected/adapter_model.safetensors selected_sft.json >> "$WLOG" 2>&1 &&
+               mv "$adapter.part$attempt" "$adapter"; then
+                log "Downloaded selected SFT adapter."
+                break
+            fi
+        done
+        if [[ ! -s "$adapter" ]]; then
+            log "WARNING: selected SFT adapter unavailable" | tee "$LOCAL_OUT/sft_download_failed.txt"
+        fi
+    fi
     if timeout -k 3 120 "${COLAB_CMD[@]}" download -s "${SESSION}" /content/cloud_results_to_download.tar.gz "${LOCAL_OUT}/cloud_results_to_download.tar.gz" >> "${WLOG}" 2>&1; then
         log "Downloaded cloud_results_to_download.tar.gz ($(stat -c%s "${LOCAL_OUT}/cloud_results_to_download.tar.gz" 2>/dev/null || echo 0) bytes). Extracting..."
         tar -xzf "${LOCAL_OUT}/cloud_results_to_download.tar.gz" -C "${LOCAL_OUT}/extracted_results" >> "${WLOG}" 2>&1 || true

@@ -13,6 +13,9 @@ writer.lock
 !/data/processed/
 /data/processed/*
 !/data/processed/eval/
+!/data/processed/sft/
+/data/processed/sft/*
+!/data/processed/sft/coldstart_sft_2400.jsonl
 !/data/processed/rl/
 /data/processed/rl/*
 !/data/processed/rl/dapo_en_train_pool.jsonl
