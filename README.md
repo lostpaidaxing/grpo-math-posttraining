@@ -4,7 +4,7 @@
 
 在 Qwen3-4B-Base 上，每种策略最多生成 200 万个 token。允许回访后，MATH-500 的贪心解码正确率从 60.6% 提高到 69.3%。先筛出一小批题反复训练，MATH-500 得分更高，但在 GSM8K 上低于在线回访。
 
-[技术报告](docs/TECHNICAL_REPORT.md#phase2) · [逐题预测与训练记录](results/README.md) · [训练数据](data/README.md) · [采样器实现](src/k_sampler.py)
+[技术报告](docs/TECHNICAL_REPORT.md#phase2) · [错误分型与逐题变化](docs/BADCASE_DIAGNOSIS.md) · [逐题预测与训练记录](results/README.md) · [训练数据](data/README.md) · [采样器实现](src/k_sampler.py)
 
 ## 实验结果
 

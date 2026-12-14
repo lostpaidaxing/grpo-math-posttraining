@@ -1,6 +1,6 @@
 # 固定生成预算下的 GRPO 选题实验
 
-[在线采样与题目复用](#phase2) · [固定题单对照](#fixed-pools) · [原始结果](../results/README.md) · [复算方法](../results/README.md#verify)
+[在线采样与题目复用](#phase2) · [固定题单对照](#fixed-pools) · [错误分型与逐题变化](BADCASE_DIAGNOSIS.md) · [原始结果](../results/README.md) · [复算方法](../results/README.md#verify)
 
 ## 1. 选题也要消耗生成预算
 
