@@ -1,0 +1,23 @@
+{
+  "label": "SFT_Frontier_DrGRPO",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": {
+    "path": "/content/grpo_work/eval_merged_tmp",
+    "kind": "full_dir"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "math500": {
+      "questions": 500,
+      "num_samples": 8,
+      "mean_strict_acc": 0.72525,
+      "mean_loose_acc": 0.7255,
+      "pass_at_k": 0.896,
+      "infra_failure_count": 0,
+      "physical_tokens": 1734494
+    }
+  }
+}

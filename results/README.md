@@ -1,5 +1,21 @@
 # 实验结果
 
+## Qwen3-4B-Base 冷启动与后续 RL
+
+[五组结果与配对统计](research/2026-12-15-phase3-lifecycle-audit.json) · [训练设置](../docs/TECHNICAL_REPORT.md#phase3) · [逐题转移](../docs/BADCASE_DIAGNOSIS.md#cold-start)
+
+| 模型 | 记录 | 终点评测 |
+|---|---|---|
+| 基座 B | [共享预测](colab_phase3_sft/extracted_results/base/) | [greedy](colab_phase3_sft/extracted_results/base/greedy/B/) · [avg@8](colab_phase3_sft/extracted_results/base/avg8/B/) |
+| 直接 RL，42 | [二期回访组](colab_phase2_s42/extracted_results/seed_42/train_S_Frontier/) | [greedy](colab_phase2_s42/extracted_results/seed_42/final/S_Frontier/) · [avg@8](colab_phase2_s42/extracted_results/seed_42/avg8/S_Frontier/) |
+| SFT | [监督记录](colab_phase3_sft/extracted_results/sft_coldstart/train_SFT/) · [轮次选择](colab_phase3_sft/extracted_results/sft_coldstart/selected_sft.json) | [greedy](colab_phase3_sft/extracted_results/sft_coldstart/final/SFT/) · [avg@8](colab_phase3_sft/extracted_results/sft_coldstart/avg8/SFT/) |
+| SFT + GRPO，42 | [训练与里程碑](colab_phase3_rl_s42/extracted_results/seed_42/) | [greedy](colab_phase3_rl_s42/extracted_results/seed_42/final/SFT_Frontier/) · [avg@8](colab_phase3_rl_s42/extracted_results/seed_42/avg8/SFT_Frontier/) |
+| SFT + Dr. GRPO，42 | [训练与里程碑](colab_phase3_drgrpo_s42/extracted_results/seed_42/) | [greedy](colab_phase3_drgrpo_s42/extracted_results/seed_42/final/SFT_Frontier_DrGRPO/) · [avg@8](colab_phase3_drgrpo_s42/extracted_results/seed_42/avg8/SFT_Frontier_DrGRPO/) |
+
+两次 RL 共用基座和 SFT 的评测，不重复存储。每题的 8 次采样内嵌在 `samples`，原始判分保留基座 `math500-0127/4` 的超时标记。SFT 与两组 RL 均无超时。训练权重与运行日志不随 Git 分发，[发布页](https://github.com/lostpaidaxing/grpo-math-posttraining/releases/tag/v0.3.0-sft-coldstart)单独提供第二轮 SFT LoRA。
+
+复算文件中，`training` 列出每组实际开销、更新步数和里程碑。`benchmarks` 中的 `strict`、`loose`、`diff` 与 `ci95` 使用比例，`pass8` 是至少答对一次的题数。`A_minus_B` 表示 A 减 B，`coverage` 按是否至少答对一次区分新增、丢失与共同答对的题目。每个比较都保留题级配对，未跨种子合并。
+
 ## Qwen3-4B-Base 在线采样
 
 | 训练种子 | 设备 | 单遍采样 | 最多三轮 | 静态题单 | 逐题预测 |
@@ -34,6 +50,10 @@
 ~~~bash
 python -m pip install numpy scipy
 mkdir -p .runtime
+
+# 监督训练账本与五组结果
+python tests/verify_sft_results.py
+python tests/verify_phase3_results.py --output .runtime/lifecycle.json
 
 # 在线采样与静态题单
 python tests/verify_phase2_results.py --output .runtime/online.json

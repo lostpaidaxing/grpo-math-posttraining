@@ -1,6 +1,6 @@
-# 固定生成预算下的 GRPO 选题实验
+# 数学推理后训练中的选题与冷启动
 
-[在线采样与题目复用](#phase2) · [固定题单对照](#fixed-pools) · [错误分型与逐题变化](BADCASE_DIAGNOSIS.md) · [原始结果](../results/README.md) · [复算方法](../results/README.md#verify)
+[监督微调与 RL](#phase3) · [在线采样与题目复用](#phase2) · [固定题单对照](#fixed-pools) · [错误分型与逐题变化](BADCASE_DIAGNOSIS.md) · [原始结果](../results/README.md) · [复算方法](../results/README.md#verify)
 
 ## 1. 选题也要消耗生成预算
 
@@ -15,7 +15,7 @@
 | 基座 | 模型版本 | 实验 |
 |---|---|---|
 | Qwen/Qwen2.5-Math-1.5B | `4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2` | 固定题单、Dr. GRPO |
-| Qwen/Qwen3-4B-Base | `906bfd4b4dc7f14ee4320094d8b41684abff8539` | 固定题单、在线采样 |
+| Qwen/Qwen3-4B-Base | `906bfd4b4dc7f14ee4320094d8b41684abff8539` | 固定题单、在线采样、SFT 与后续 RL |
 
 <a id="fixed-pools"></a>
 
@@ -333,9 +333,111 @@ K 计入首次访问。静态臂的访问次数由预算和题单大小共同决
 
 ---
 
-## 8. 复现
+<a id="phase3"></a>
 
-[结果索引](../results/README.md#verify)给出了三组 CPU 复算命令。[在线采样的训练示例](../README.md)使用单个种子和三种选题策略。
+## 8. 从监督微调开始的在线回访
+
+### 8.1 训练起点与成本
+
+二期回访组在 DAPO 开发集上有 21、14 道题宽松判对、严格判错。另有 145、164 道题能提取答案，但答案错误。三期先用带推导的解答训练两种输出格式，再问两个问题。固定回访策略后，RL 比单独 SFT 多答对多少题？在相同的采样上限下，改变损失归一化能否减少长推导截断？
+
+[冷启动数据](../data/README.md)来自 Light-R1-SFTData。去掉 `</think>` 前的文字，排除与 RL 池重合的题面，并对照开发集和留出集筛查近邻。整数答案行与带框答案各 1,200 条。七个投影层用秩 32、缩放参数 64 的 LoRA，交叉熵只覆盖解答和末尾 EOS。每轮监督 1,069,752 个 token，两轮共 300 次更新。数据同时改变了解答内容与输出格式，未运行只改格式的对照。
+
+按 DAPO 开发集贪心严格正确率选轮次，平分时优先宽松正确率，再取较早轮次。第一轮答对 105/386，第二轮答对 120/386（31.09%），选第二轮。六套基准在同一个 vLLM 实例上顺序评测，开发集最后运行，重评为 115/386（29.79%）。其中 17 题由对转错，12 题由错转对。两次均为 BF16 且开启前缀缓存，批次与缓存状态可能影响解码，现有日志无法单独确认原因。下表及所有配对比较使用重评结果。开发集参与选优，不作独立泛化证据。
+
+三组 RL 均使用 Qwen3-4B-Base、11,636 题训练池和 §7 的在线回访策略。直接 RL 沿用二期 `S_Frontier`。另外两组先把选中的 SFT 适配器合并到基座，再分别新建 RL 适配器，修改损失配置，保持学习率 $10^{-5}$、每组 8 条、每次更新 4 个混合组、最多访问 3 次和每条 1,024 token 上限。奖励与判分器不变。三组在线生成上限相同，后两组额外使用 2,139,504 个监督 token，不能按等总算力解释。受预算限制，三期两组 RL 均只运行种子 42。一、二期主要对照的双种子均值不参与本节比较。
+
+### 8.2 终点评测
+
+下表为严格判分的答对数。前六列每题贪心生成一次。最后两列在 MATH-500 上以温度 0.6 每题采样 8 次，分别统计正确回答数和至少答对一次的题数。
+
+| 训练方式 | MATH /500 | GSM8K /1,319 | AMC23 /40 | AIME24 /30 | AIME25 /30 | 开发集 /386 | 采样 /4,000 | pass@8 /500 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 基座 | 228 | 1,103 | 9 | 0 | 1 | 56 | 1,764 | 383 |
+| 直接 RL | 330 | 1,202 | 20 | 2 | 0 | 91 | 2,501 | 425 |
+| SFT | 367 | 1,212 | 17 | 3 | 1 | 115 | 2,845 | 447 |
+| SFT + GRPO | 375 | 1,212 | 20 | 2 | 0 | 118 | 2,918 | 450 |
+| SFT + Dr. GRPO | 367 | 1,206 | 17 | 2 | 2 | 113 | 2,901 | 448 |
+
+![MATH-500 重复采样正确率与题级配对区间](figures/phase3_math500.svg)
+
+| MATH-500 配对，后两组均从 SFT 出发 | 贪心新增 / 丢失 | 贪心差值 [95% 区间]，百分点 | McNemar 双侧 p | avg@8 差值 [95% 区间]，百分点 |
+|---|---:|---:|---:|---:|
+| GRPO − SFT | 31 / 23 | +1.60 [−1.20, +4.40] | 0.341 | +1.825 [+0.625, +3.075] |
+| Dr. GRPO − SFT | 27 / 27 | 0.00 [−3.00, +2.80] | 1.000 | +1.400 [+0.225, +2.575] |
+| Dr. GRPO − GRPO | 16 / 24 | −1.60 [−4.00, +0.80] | 0.268 | −0.425 [−1.450, +0.600] |
+
+按题配对重采样 10,000 次，每次保留同题的全部回答，用百分位数给出区间。McNemar 精确检验只用于贪心对错标签。区间未校正多重比较，也不能估计训练种子间方差。基座八次采样沿用 §7 的一条历史超时，表中保留原判。以上三组配对均无判分超时。
+
+SFT、GRPO、Dr. GRPO 的严格 avg@8 分别为 71.125%、72.950%、72.525%，宽松口径为 71.150%、73.050%、72.550%。GRPO 比 SFT 多 73 条正确回答，56 条净增来自双方都曾答对的 431 题。其余题中，19 题首次出现正确答案，16 题不再答对。Dr. GRPO 多 56 条，双方均答对过的 430 题贡献 42 条净增。两组的变化主要来自重复作答时的命中次数。
+
+这项变化没有在所有基准上出现。GRPO 与 SFT 在 GSM8K 上同为 1,212/1,319，新增和丢失各 23 题。AMC23 净增 3 题，AIME 两套各少 1 题。每套 AIME 只有 30 题，单题可改变 3.33 个百分点。
+
+### 8.3 生成预算与有效更新
+
+| 训练方式 | 实际生成 token | 不同题数 | 组数 | 0/8 | 混合组（占比） | 8/8 | 回访全对退役 | 更新步数 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 直接 RL | 1,995,762 | 417 | 767 | 316 | 449（58.5%） | 2 | 0 | 112 |
+| SFT + GRPO | 1,996,725 | 202 | 446 | 102 | 335（75.1%） | 9 | 7 | 83 |
+| SFT + Dr. GRPO | 1,993,851 | 205 | 446 | 97 | 342（76.7%） | 7 | 4 | 85 |
+
+冷启动后，GRPO 每组平均消耗从 2,602 增至 4,477 个物理 token。虽然混合组占比更高，但总混合组少了 114 个。最后一批各有 1、3、2 个混合组未凑满四组，只计生成成本。表中的回访全对退役只统计已进队列的题，不含首访全对。
+
+| MATH-500 贪心正确率 | 1.0M | 1.5M | 终点 |
+|---|---:|---:|---:|
+| 直接 RL | 56.8% | 61.2% | 66.0% |
+| SFT + GRPO | 75.0% | 73.4% | 75.0% |
+| SFT + Dr. GRPO | 75.2% | 74.2% | 73.4% |
+
+里程碑在首次跨过目标的采样子批次保存，可能落在凑齐四组之前。两条冷启动路线的 1.0M 检查点分别已更新 44、43 步，1.5M 时为 62、64 步。Dr. GRPO 在 1.0M 答对 376 题，终点答对 367 题。留出集曲线仅供观察，未用中间得分选择模型。
+
+### 8.4 损失归一化与截断
+
+[实现](../src/train_grpo.py)中两种损失共用逐 token 的裁剪目标。GRPO 用每条回答的实际长度作分母，组内优势为 $(r_i-\bar r)/(s_r+10^{-4})$。Dr. GRPO 改用固定分母 1,024，优势为 $r_i-\bar r$。因此只切换一个损失选项，同时改变了两个权重因子。
+
+| 从 SFT 出发 | 正确回答均长，前 / 后 20 步 | 平均梯度范数 | 开发集未完成 / 答错 | 八次采样未完成 / 答错 | 至少 7/8 正确的题数 |
+|---|---:|---:|---:|---:|---:|
+| GRPO | 534.9 / 463.0 | 0.1010 | 39 / 205 | 84 / 957 | 307 |
+| Dr. GRPO | 559.3 / 445.0 | 0.0226 | 30 / 224 | 66 / 990 | 301 |
+
+长度先在每个更新批次内对正确回答求均值，再对 20 步等权平均。梯度范数取裁剪前的 `update.grad_norm`，两组均值之比约 4.46。按二值奖励的样本标准差计算，去掉标准差缩放后，单看这一因子，6/8、7/8 组相对 4/8 组的权重分别变为原来的 0.866、0.662。长度分母、采样轨迹和优化器也影响实际更新，梯度范数的倍数不能直接换算成参数改变量。
+
+Dr. GRPO 相对 GRPO 的未完成截断在开发集少 9 条（−23.1%），在八次采样中少 18 条（−21.4%），但可解析后答错的回答分别多 19、33 条。MATH-500 贪心解码触顶数反向增加，从 11 到 22。两种损失的终点准确率差值区间均包含零。现有对照无法把截断减少或正确率变化单独归因于某个因子。要区分两者，需要固定标准差缩放、只改长度分母的对照，本轮未运行。具体题例与转移见[错误分析](BADCASE_DIAGNOSIS.md#cold-start)。
+
+## 9. 复现
+
+[结果索引](../results/README.md#verify)列出了各组 CPU 复算命令。[在线采样的训练示例](../README.md)使用单个种子和三种选题策略。
+
+<a id="reproduce-sft"></a>
+
+### 从 SFT 检查点复现
+
+以下命令适用于全新 Colab 环境，在仓库根目录运行，保留默认的模型目录链接。脚本从[发布页](https://github.com/lostpaidaxing/grpo-math-posttraining/releases/tag/v0.3.0-sft-coldstart)下载选中的适配器。两种损失使用独立输出目录。只复算指标时无需下载权重。
+
+复用归档的基座和 SFT 预测时，配对程序会检查模型版本和实际路径。若路径与下方检查不符，应先在当前路径重新生成两组对照预测。
+
+~~~bash
+set -e
+export CLOUD_WORK_ROOT=/content/grpo_work
+archive=results/colab_phase3_sft/sft_selected_lora.tar.gz
+curl -fL https://github.com/lostpaidaxing/grpo-math-posttraining/releases/download/v0.3.0-sft-coldstart/sft_selected_lora.tar.gz -o "$archive"
+echo "3779361d1ca511996cdf2f6676f1b954661773ec97afa9d778112a5b6c6e0657  $archive" | sha256sum -c -
+python scripts/cloud/pack_for_cloud.py --shared-sft
+bash scripts/cloud/cloud_bootstrap.sh .runtime/cloud_bundle/cloud_data_bundle.tar.gz --model-repo Qwen/Qwen3-4B-Base
+test "$(realpath models/Qwen/Qwen3-4B-Base)" = /content/grpo_work/models/Qwen/Qwen3-4B-Base
+for loss in grpo dr_grpo; do
+  out="/content/grpo_work/phase3_$loss"
+  arm=SFT_Frontier
+  if [ "$loss" = dr_grpo ]; then arm=SFT_Frontier_DrGRPO; fi
+  mkdir -p "$out"
+  tar -xzf .runtime/cloud_bundle/shared_phase3_sft.tar.gz -C "$out"
+  bash scripts/cloud/run_phase3_rl_suite.sh --out-root "$out" --seeds 42 --loss-type "$loss" --arm-label "$arm"
+done
+~~~
+
+如需从数据重新训练 SFT，在环境初始化后单独运行 `bash scripts/cloud/run_phase3_sft_suite.sh`。重新生成的权重应配套使用本次选优和评测结果。以上两种 RL 的原始终点预测均已归档，发布的适配器仅对应 SFT。
+
+### 固定题单
 
 固定题单实验在 Colab 的 Linux 终端中运行。以下命令从仓库根目录打包数据，两款模型可分别运行。
 
@@ -360,4 +462,7 @@ bash scripts/cloud/colab_launch.sh "$bundle" \
 python tests/test_k_samplers_cpu.py
 python tests/test_stopping_and_grading.py
 python tests/test_pipeline_cpu.py
+python tests/test_badcase_analysis_cpu.py
+python tests/test_sft_coldstart_cpu.py
+python tests/test_sft_rl_cpu.py
 ~~~

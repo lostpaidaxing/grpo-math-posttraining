@@ -1,0 +1,18 @@
+{
+  "sequences_checked": 80,
+  "tokens_checked": 43290,
+  "nonfinite_count": 0,
+  "logp_diff_max": 0.610349178314209,
+  "logp_diff_p99": 0.22798215985298192,
+  "logp_diff_mean": 0.011182424612343311,
+  "ratio_min": 0.5592813491821289,
+  "ratio_max": 1.8410741090774536,
+  "max_p99_threshold": 0.35,
+  "temperature": 0.8,
+  "top_k": 0,
+  "passed": true,
+  "rollout_backend": "vllm",
+  "precision": "bf16",
+  "gpu_uuid": "GPU-d31ff924-19e2-1f5a-fc62-ff9d31d700f2",
+  "vllm_gpu_uuid": "GPU-d31ff924-19e2-1f5a-fc62-ff9d31d700f2"
+}

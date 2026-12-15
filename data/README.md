@@ -30,6 +30,8 @@
 
 [构建脚本](../scripts/data/build_sft_coldstart.py)从 17,001 条跨来源答案一致的记录中筛选。先排除与 RL 池题面重合的样本，再用题面指纹、竞赛题号和文本相似度对照六套评测与开发集。筛选后对导出样本重新计算相似度，阈值与实测最大值见[统计文件](../configs/sft_coldstart_manifest.json)。这些检查能发现相同题面和部分改写，不能排除所有语义重复。答案一致也不保证中间推导正确。
 
+两轮训练共监督 2,139,504 个 token。用 DAPO 开发集选出第二轮，后续两条 RL 路线共用[同一份 SFT 权重](https://github.com/lostpaidaxing/grpo-math-posttraining/releases/tag/v0.3.0-sft-coldstart)。监督量单独记录，不占用每组 200 万 token 的在线生成预算。见[训练账本](../results/colab_phase3_sft/extracted_results/sft_coldstart/train_SFT/sft_summary.json)。
+
 重建时需准备本地 Qwen3-4B-Base 分词器、训练依赖和 scikit-learn，在下方数据处理步骤后运行 `python scripts/data/build_sft_coldstart.py`。
 
 ## 从原始数据重新处理

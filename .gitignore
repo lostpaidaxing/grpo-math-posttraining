@@ -70,6 +70,18 @@ writer.lock
 !/results/colab_phase3_sft/extracted_results/**/*.jsonl
 /results/colab_phase3_sft/extracted_results/**/*.draws.jsonl
 /results/colab_phase3_sft/extracted_results/sft_coldstart/*/B
+
+# Only seed-specific predictions and training metrics. Baselines are shared.
+!/results/colab_phase3_rl_s42/
+!/results/colab_phase3_drgrpo_s42/
+/results/colab_phase3_*_s42/*
+!/results/colab_phase3_*_s42/extracted_results/
+/results/colab_phase3_*_s42/extracted_results/**
+!/results/colab_phase3_*_s42/extracted_results/seed_42/
+!/results/colab_phase3_*_s42/extracted_results/seed_42/**/
+!/results/colab_phase3_*_s42/extracted_results/seed_42/**/*.json
+!/results/colab_phase3_*_s42/extracted_results/seed_42/**/*.jsonl
+/results/colab_phase3_*_s42/extracted_results/seed_42/**/*.draws.jsonl
 *.tar.gz
 *.safetensors
 *.pt

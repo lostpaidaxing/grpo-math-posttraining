@@ -1,0 +1,53 @@
+{
+  "label": "SFT_Frontier_DrGRPO",
+  "base_model": "models/Qwen/Qwen3-4B-Base",
+  "adapter": {
+    "path": "/content/grpo_work/eval_merged_tmp",
+    "kind": "full_dir"
+  },
+  "backend": "vllm",
+  "precision": "bf16",
+  "cap": 1024,
+  "limit": 0,
+  "results": {
+    "math500": {
+      "questions": 500,
+      "strict_correct": 371,
+      "strict_accuracy": 0.742,
+      "loose_correct": 371,
+      "loose_accuracy": 0.742,
+      "parsed_count": 477,
+      "parse_rate": 0.954,
+      "truncated_count": 22,
+      "truncation_rate": 0.044,
+      "infra_failure_count": 0,
+      "context_exceeded_count": 0,
+      "stop_reasons": {
+        "boxed_line": 476,
+        "cap": 22,
+        "eos": 2
+      },
+      "statuses": {
+        "verified": 476,
+        "missing_final_answer": 21,
+        "empty_box": 1,
+        "pred_parse_failed": 1,
+        "unclosed_box": 1
+      },
+      "generated_tokens": 224075,
+      "physical_tokens": 224551,
+      "mean_tokens": 448.15,
+      "mean_physical_tokens": 449.102,
+      "wall_seconds": 41.58,
+      "by_topic_strict_accuracy": {
+        "Algebra": 0.9274,
+        "Counting & Probability": 0.6579,
+        "Geometry": 0.6829,
+        "Intermediate Algebra": 0.4845,
+        "Number Theory": 0.8065,
+        "Prealgebra": 0.878,
+        "Precalculus": 0.6071
+      }
+    }
+  }
+}
